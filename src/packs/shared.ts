@@ -30,6 +30,22 @@ const atLineStart = (text: string, i: number) => i === 0 || text[i - 1] === "\n"
 // A dash that opens a line has no clause before it to join, so it is dropped.
 const dashFix = (text: string, s: number, e: number) => (atLineStart(text, s) ? "" : atLineEnd(text, e) ? "," : ", ");
 
+// Each dash with the blanks on both sides, as /[ \t]*\u2014[ \t]*/g would match it. The scan is by hand
+// because a leading [ \t]* is retried at every blank, which is quadratic on a masked view's long blank runs.
+function dashSpans(view: string, dash: string): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  const blank = (c: string | undefined) => c === " " || c === "\t";
+  let last = 0;
+  for (let i = view.indexOf(dash); i >= 0; i = view.indexOf(dash, last)) {
+    let s = i, e = i + 1;
+    while (s > last && blank(view[s - 1])) s--;
+    while (blank(view[e])) e++;
+    out.push([s, e]);
+    last = e;
+  }
+  return out;
+}
+
 export function dashRules(lang: "en" | "id"): Rule[] {
   const em = customRule(
     {
@@ -38,10 +54,7 @@ export function dashRules(lang: "en" | "id"): Rule[] {
       howToFix: "Use a full stop, a comma, parentheses for a real aside, or a colon before a list.",
     },
     (input, rule) =>
-      [...input.masked.matchAll(/[ \t]*\u2014[ \t]*/g)].map((m) => {
-        const end = m.index! + m[0].length;
-        return finding(rule, input, m.index!, end, dashFix(input.text, m.index!, end));
-      }),
+      dashSpans(input.masked, "\u2014").map(([s, e]) => finding(rule, input, s, e, dashFix(input.text, s, e))),
   );
   const en = customRule(
     {
@@ -50,10 +63,8 @@ export function dashRules(lang: "en" | "id"): Rule[] {
       howToFix: "Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop.",
     },
     (input, rule) =>
-      [...input.masked.matchAll(/[ \t]*\u2013[ \t]*/g)].map((m) => {
-        const s = m.index!;
-        const e = s + m[0].length;
-        const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && m[0].length === 1;
+      dashSpans(input.masked, "\u2013").map(([s, e]) => {
+        const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && e - s === 1;
         return finding(rule, input, s, e, numeric ? "-" : dashFix(input.text, s, e));
       }),
   );

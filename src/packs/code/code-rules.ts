@@ -17,9 +17,16 @@ function stringAt(src: Source, q: number): string {
   return src.code.slice(q + 1, end < 0 ? src.code.length : end);
 }
 
+// Offset of the first match of re at or after i, or -1. No slice: a copy of the rest per call is quadratic.
+function searchFrom(view: string, re: RegExp, i: number): number {
+  const g = new RegExp(re.source, "g");
+  g.lastIndex = i;
+  return g.exec(view)?.index ?? -1;
+}
+
 // The first argument of the call whose "(" ends at i, when it is a string literal.
 function firstString(src: Source, i: number): string | undefined {
-  const q = src.bare.slice(i).search(/\S/) + i;
+  const q = searchFrom(src.bare, /\S/, i);
   return /["'`]/.test(src.bare[q] ?? "") ? stringAt(src, q) : undefined;
 }
 
@@ -54,7 +61,8 @@ const debugLeftover = sourceRule(
         return hit(/(?<![\w$\\>:])(?:var_dump|print_r|dd|dump)\s*\(/g, (m) => {
           if (/function\s+$/.test(bare.slice(Math.max(0, m.index! - 20), m.index!))) return false;
           // A dump() method that hands off to the dump() helper is the feature, not a leftover (Laravel).
-          const fn = [...bare.slice(0, m.index!).matchAll(/\bfunction\s+(\w+)/g)].at(-1)?.[1];
+          const f = bare.lastIndexOf("function", m.index!);
+          const fn = f < 0 ? undefined : /^function\s+(\w+)/.exec(bare.slice(f, f + 80))?.[1];
           if (fn && /^(?:dd|ddd|var_dump)$|^dump/i.test(fn)) return false;
           // print_r($x, true) returns the text instead of printing it, which is how it feeds a logger.
           const args = bare.slice(m.index!, blockClose(bare, m.index! + m[0].length, "(", ")"));
@@ -77,7 +85,7 @@ const debugOutput = sourceRule(
     if (src.lang === "go")
       return [...bare.matchAll(/\bfmt\.Print\w*\s*\(/g)].filter((m) => firstString(src, m.index! + m[0].length)?.startsWith("DEBUG")).map(at);
     if (src.lang === "sh")
-      return [...bare.matchAll(/(?<=^|[;&|][ \t]{0,8})[ \t]*set[ \t]+(?:-[A-Za-z]*x[A-Za-z]*|-o[ \t]+xtrace)\b/gm)].map(at);
+      return [...bare.matchAll(/(?<=^[ \t]{0,40}|[;&|][ \t]{0,8})set[ \t]+(?:-[A-Za-z]*x[A-Za-z]*|-o[ \t]+xtrace)\b/gm)].map(at);
     return [...bare.matchAll(CONSOLE)]
       .filter((m) => m[1] === "log" && !isDebugCall(src, m))
       .map(at);
@@ -147,8 +155,8 @@ const emojiOutput = sourceRule(
       if (m[0].endsWith("(")) to = blockClose(bare, from, "(", ")");
       else {
         // A statement form runs to the end of the line, or a ; or a pipe (sh, php).
-        const rest = bare.slice(from).search(src.lang === "php" ? /;|\?>/ : /[;|&\n]/);
-        to = rest < 0 ? bare.length : from + rest;
+        const stop = searchFrom(bare, src.lang === "php" ? /;|\?>/ : /[;|&\n]/, from);
+        to = stop < 0 ? bare.length : stop;
       }
       for (const e of code.slice(from, to).matchAll(EMOJI)) {
         const s = from + e.index!;
@@ -201,7 +209,8 @@ const tsEscapeHatch = sourceRule(
   (input, src, r) => {
     const at = (m: RegExpMatchArray) => finding(r, input, m.index!, m.index! + m[0].length);
     return [
-      ...[...input.masked.matchAll(/(?<=(?:\/\/|\/\*+)[ \t]*)@ts-(?:ignore|nocheck)\b/g)].map(at),
+      // The opener is checked on a short slice: an unbounded lookbehind is quadratic on the blank code runs.
+      ...[...input.masked.matchAll(/@ts-(?:ignore|nocheck)\b/g)].filter((m) => /(?:\/\/|\/\*+)[ \t]{0,20}$/.test(input.masked.slice(Math.max(0, m.index! - 40), m.index!))).map(at),
       ...[...src.bare.matchAll(/\bas[ \t]+any(?![\w$])/g)].filter((m) => !inSpecifiers(src.bare, m.index!)).map(at),
     ];
   },

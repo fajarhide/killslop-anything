@@ -40,6 +40,8 @@ Aturannya deterministik. Pemeriksaan berjalan offline, di CI atau di git hook, d
 | Halaman web yang dibaca | ekstensi browser, demo web | direncanakan, rilis 4 hingga 5 |
 | Motion dan video | aturan timeline, diff klip | direncanakan, rilis 5 |
 
+Isi tiap rilis yang direncanakan ada di [ROADMAP.md](ROADMAP.md).
+
 ## Sebelum dan sesudah
 
 Tiap pasangan di bawah berasal dari folder [showcase/](showcase/prose-id/2/before.md). `killslop check` menunjuk baris dan aturan yang kena; `killslop diff` mencetak patch beserta perubahan skornya.

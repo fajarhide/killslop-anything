@@ -40,6 +40,8 @@ The rules are deterministic. They run offline, in CI or in a git hook, and every
 | Web pages being read | browser extension, web demo | planned, release 4 to 5 |
 | Motion and video | timeline rules, clip diff | planned, release 5 |
 
+What each planned release adds is in [ROADMAP.md](ROADMAP.md).
+
 ## Before and after
 
 Each pair below comes from [showcase/](showcase/prose-en/2/before.md). `killslop check` points at exact lines and rules; `killslop diff` prints the patch and score change.

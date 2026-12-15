@@ -15,7 +15,7 @@ Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandi
 
 <p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 47 aturan."></p>
 
-killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
+killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
 
 [Mulai cepat](#mulai-cepat) · [Contoh](#sebelum-dan-sesudah) · [Perintah](#perintah) · [Pakai di CI](#pakai-di-ci) · [Skill agen](#skill-agen) · [Aturan](#aturan) · [Tanya jawab](#tanya-jawab) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -58,8 +58,12 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 <p align="center"><img src="assets/compare-commit.png" width="100%" alt="Perbandingan pesan commit. Sebelum: skor 100 dengan 9 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
 
+### Kode sumber
+
+<p align="center"><img src="assets/compare-code.png" width="100%" alt="Perbandingan kode TypeScript. Sebelum: skor 100 dengan 11 temuan (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). Sesudah: skor 0 dengan 0 temuan, catch kosong kini melempar ulang semua error kecuali file yang tidak ada."></p>
+
 <details>
-<summary>Contoh lain: prosa Inggris, isi PR, README proyek</summary>
+<summary>Contoh lain: prosa Inggris, isi PR, README proyek, Go dan Terraform</summary>
 
 ### Prosa Inggris
 
@@ -77,6 +81,10 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 <p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Perbandingan README proyek versi Indonesia. Sebelum: skor 100 dengan 8 temuan (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). Sesudah: skor 0 dengan 0 temuan, langsung menyebut metrik cache dan rasio hit."></p>
 
+### Go dan Terraform
+
+[showcase/code/2](showcase/code/2) berisi fungsi Go dengan gaya obrolan, langkah bernomor, dan `if err != nil {}` yang kosong. [showcase/code/3](showcase/code/3) berisi modul Terraform yang deskripsinya hanya mengulang nama variabel. Skor keduanya turun dari 100 ke 0.
+
 </details>
 
 ## Yang diperiksa
@@ -87,10 +95,11 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 | `prose-id` | Prosa berbahasa Indonesia | 17 |
 | `commit` | Pesan commit git | 13 |
 | `pr` | Deskripsi pull request | 10 |
+| `code` | Komentar dan sisa kode di Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform | 19 |
 
-Pack dipilih otomatis: pesan git memakai `commit`, teks lain memakai `prose-en` atau `prose-id` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
+Pack dipilih otomatis: pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en` atau `prose-id` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
 
-Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh.
+Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah.
 
 ## Perintah
 
@@ -98,6 +107,7 @@ Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diper
 killslop check catatan.md docs/*.md        # temuan dan skor dari 0 sampai 100
 killslop check --max-score 10 docs/*.md    # exit 1 jika ada file berskor di atas 10
 killslop check --git HEAD                  # periksa pesan commit terakhir
+killslop check src/                        # semua file kode dan Markdown di src/
 gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix catatan.md                    # cetak perbaikan aman sebagai diff
 killslop fix --write catatan.md            # tulis perbaikannya ke file
@@ -123,7 +133,7 @@ Tambahkan satu langkah di job GitHub Actions supaya build gagal saat dokumentasi
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-Repo ini menjalankan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya sendiri di tiap push.
+Repo ini menjalankan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya sendiri di tiap push, ditambah pack `code` pada kodenya sendiri.
 
 ## Hook commit
 
@@ -139,7 +149,8 @@ Hook mengikuti `core.hooksPath` dan memakai `npx --yes killslop-anything` bila `
 
 CLI menemukan masalahnya. Coding agent Anda menulis ulang, dipandu resep tiap pack.
 
-- **Claude Code**: salin [skill/killslop](skill/killslop/SKILL.md) ke `~/.claude/skills/`.
+- **Agen apa pun yang mendukung skill**: `npx skills add fajarhide/killslop-anything`.
+- **Claude Code**: atau salin [skill/killslop](skill/killslop/SKILL.md) ke `~/.claude/skills/`.
 - **Codex, Cursor, dan agen lain**: membaca [AGENTS.md](AGENTS.md).
 
 Lalu minta dengan kalimat biasa:
@@ -147,6 +158,7 @@ Lalu minta dengan kalimat biasa:
 ```text
 Rapikan AI slop di README.id.md lalu tampilkan diff-nya
 Bersihkan pesan commit terakhir tanpa mengubah riwayat git
+Hapus AI slop dari komentar di src/ tanpa mengubah kodenya
 Periksa isi PR #12 dengan --pack pr dan rapikan bagian yang kena
 ```
 
@@ -157,16 +169,16 @@ Agen menjalankan `check`, menulis ulang hanya bagian yang ditandai (kode, URL, d
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="Alur kerja killslop-anything: 1 Mask menutupi blok kode, inline code, URL, dan komentar HTML; 2 Check memilih satu pack dan memberi skor 0 sampai 100 per 1.000 kata; 3 Fix menjalankan perbaikan mekanis atau agen menulis ulang rentang yang ditandai lalu menghasilkan diff sebelum dan sesudah."></p>
 
 1. **Masking**: kode, URL, target tautan, dan komentar HTML dikosongkan di tempat, jadi nomor baris dan kolom tetap tepat.
-2. **Pilih satu pack**: `--pack` diprioritaskan, pesan git memakai `commit`, teks lain memakai `prose-en` atau `prose-id` dari detektor bahasa.
+2. **Pilih satu pack**: `--pack` diprioritaskan, pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya, teks lain memakai `prose-en` atau `prose-id` dari detektor bahasa.
 3. **Periksa dan beri skor**: tiap aturan melaporkan rentang yang tepat sebagai `error`, `warn`, atau `info`, dan file mendapat skor per 1.000 kata.
 4. **Perbaiki atau tulis ulang**: `fix` menerapkan penggantian yang aman; agen Anda menangani kalimat dan struktur, lalu `diff` memastikan skornya turun.
 
 ## Aturan
 
-Rilis 1 berisi 47 aturan unik. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
+Ada 66 aturan unik: 47 dari rilis 1 dan 19 di pack `code`. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
 
 <details>
-<summary>Daftar lengkap 47 aturan per pack</summary>
+<summary>Daftar lengkap 66 aturan per pack</summary>
 
 #### `prose-en` (20 aturan)
 
@@ -233,6 +245,32 @@ Rilis 1 berisi 47 aturan unik. `commit` meminjam tiga aturan bersama dari `prose
 | `commit.hedging` | `info` | ya | `should hopefully`, `might potentially`, `could possibly` |
 | `commit.empty-section` | `warn` | ya | Heading dengan isi kosong, `None`, `N/A`, atau `-` |
 
+#### `code` (19 aturan)
+
+| ID Aturan | Tingkat | Autofix | Yang diperiksa |
+| --- | --- | --- | --- |
+| `code.placeholder` | `error` | tidak | Kode yang belum ditulis: `// ... rest of code`, `// existing code here`, `// your code here` |
+| `code.todo-macro` | `warn` | tidak | `todo!()` di Rust di luar kode tes |
+| `code.assistant-signoff` | `warn` | tidak | Balasan obrolan di komentar: `Hope this helps`, `let me know if`, `as you can see` |
+| `code.restating-comment` | `warn` | tidak | Komentar yang mengulang baris berikutnya, misalnya `// increment counter` di atas `counter++` |
+| `code.dash` | `warn` | ya | Em dash atau en dash di komentar |
+| `code.debug-leftover` | `warn` | tidak | `debugger`, `console.debug`, `console.log("here")`, `dbg!`, `var_dump`, `dd(`, `spew.Dump` |
+| `code.emoji-output` | `warn` | tidak | Emoji di teks yang dicetak: `echo "✅ Done!"` |
+| `code.tf-restating-description` | `warn` | tidak | `description = "The instance type"` pada variabel Terraform `instance_type` |
+| `code.change-narration` | `info` | tidak | Cerita perubahan: `// Added retry to handle timeout`, `// Updated as requested` |
+| `code.assistant-voice` | `info` | tidak | `Let's`, `Note that`, `This function is responsible for`, `robust`, `seamless`, `leverage` |
+| `code.swallowed-error` | `info` | tidak | `catch (e) {}`, `Err(_) => {}`, `if err != nil {}` kosong tanpa komentar di dalamnya |
+| `code.debug-output` | `info` | tidak | Keluaran yang mungkin sisa debug: `console.log` biasa, `fmt.Print*("DEBUG` di Go, `set -x` |
+| `code.banner` | `info` | ya | Komentar pemisah: `// ===== Helpers =====` |
+| `code.end-marker` | `info` | ya | `// end if`, `} // end for` |
+| `code.empty-label` | `info` | tidak | `// Main logic`, `# Helper functions`, `// Variables` |
+| `code.step-narration` | `info` | tidak | `// Step 1: ...`, `// Step 2: ...` |
+| `code.vague-todo` | `info` | tidak | `// TODO: improve this`, `# FIXME later` |
+| `code.emoji-comment` | `info` | tidak | Emoji di komentar |
+| `code.ts-escape-hatch` | `info` | tidak | `@ts-ignore`, `@ts-nocheck`, `as any` |
+
+`change-narration`, `assistant-voice`, dan `swallowed-error` bertingkat `info` karena kode buatan manusia yang rapi juga memakai bentuk yang sama ("Note that", `catch` kosong yang disengaja). Temuannya tetap muncul di laporan, tetapi tidak menggagalkan build.
+
 </details>
 
 ## Akurasi
@@ -241,27 +279,32 @@ Menandai tulisan yang bagus lebih buruk daripada melewatkan satu ciri, jadi saat
 
 | Pemeriksaan | Cakupan | Standar lolos |
 | --- | --- | --- |
-| Fixture aturan | 47 aturan, 133 file fixture (`56` EN, `52` ID, `25` commit) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
-| Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit) | Nol temuan `error` maupun `warn` |
-| Showcase | 7 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
+| Fixture aturan | 66 aturan, 239 file fixture (`56` EN, `52` ID, `25` commit, `106` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
+| Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit) dan 74 file kode dari 15 proyek open source, semuanya dari sebelum 2022 | Nol temuan `error` maupun `warn` |
+| Showcase | 10 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
+
+Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open source besar (tiga per bahasa, di tag sebelum 2022). Hasilnya nol temuan `error` di ketujuh bahasa.
 
 ## Tanya jawab
 
 - **Apakah alat ini membantu tulisan lolos detektor AI?** Tidak, dan tidak akan. Aturannya menandai kebiasaan yang membuat tulisan kabur, yang bisa dicek pembaca baris demi baris. Alat ini tidak menebak siapa penulisnya.
 - **Apakah teks saya dikirim ke luar?** Tidak. `check`, `fix`, `diff`, dan hook berjalan lokal dan offline.
 - **Apakah `fix` menyentuh blok kode atau URL?** Tidak. Keduanya di-mask sebelum aturan atau perbaikan berjalan.
+- **Apakah `fix` mengubah kode sumber saya?** Tidak. Di file kode, `fix` hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar. Sisanya dikerjakan agen Anda lewat resep.
 - **Kenapa `--pack commit` menandai baris pertama deskripsi PR saya?** `commit` membaca baris 1 sebagai baris subjek git. Pakai `--pack pr` untuk isi PR.
 - **Bahasanya salah tebak pada draf pendek.** Pakai `--pack prose-en` atau `--pack prose-id`. Draf campur bahasa menjalankan satu pack prosa, tidak pernah keduanya.
 - **Bagaimana cara memperbarui?** `npx killslop-anything@latest check ...` atau `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama; sisanya direncanakan dengan urutan ini:
+"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, dan 0.2.0 menambah kode; sisanya direncanakan dengan urutan ini:
 
 | Wilayah | Status |
 | --- | --- |
 | Prosa Inggris, prosa Indonesia, pesan commit, dan isi PR | rilis 1, sudah tersedia |
-| Kode dan web UI | rilis 2 |
+| Kode | rilis 2, sudah tersedia di 0.2.0 |
+| Web UI | rilis 2, berikutnya |
+| Prosa Mandarin (`prose-zh`) | direncanakan |
 | Dokumentasi, diagram, dan GitHub Action | rilis 3 |
 | Leaderboard model dan demo web | rilis 4 |
 | Ekstensi browser, motion, dan video | rilis 5 |
@@ -274,7 +317,7 @@ Isi tiap rilis, dan alasan wilayah lain belum keluar, ada di [ROADMAP.md](ROADMA
 
 ## Kredit
 
-Ide aturan berasal dari proyek berikut, seluruhnya berlisensi MIT atau Apache-2.0. Aturan di sini ditulis ulang dari awal.
+Ide aturan berasal dari proyek berikut. Aturan di sini ditulis ulang dari awal.
 
 - [no-ai-slop](https://github.com/petergyang/no-ai-slop) (MIT): daftar kata dan sebagian besar pola Inggris
 - [stop-slop](https://github.com/hardikpandya/stop-slop) (MIT)
@@ -285,6 +328,7 @@ Ide aturan berasal dari proyek berikut, seluruhnya berlisensi MIT atau Apache-2.
 - [unslop-anything](https://github.com/erkamyaman/unslop-anything) (MIT)
 - [anti-slop oleh dmmulroy](https://github.com/dmmulroy/anti-slop) (MIT)
 - [humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) (MIT): sikap menolak penghindaran detektor
+- [desloppify](https://github.com/peteromallet/desloppify) (lisensi khusus): hanya ide untuk pack `code`, tanpa menyalin kode atau daftar frasa
 
 ## Lisensi
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0
+
+The `code` pack: AI slop in source code comments and leftovers.
+
+- Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform, picked by file extension or a shell `#!` line. `--lang` sets the language for stdin.
+- 19 rules, from `code.placeholder` (error) for elided code such as `// ... rest of code` to `code.assistant-signoff`, `code.restating-comment`, `code.debug-leftover`, `code.emoji-output` and `code.tf-restating-description` (warn).
+- `code.assistant-voice`, `code.swallowed-error` and `code.change-narration` are `info`, because careful human code uses the same shapes and they fired on the clean corpus.
+- `check`, `fix` and `diff` accept directories. The walk follows `.gitignore` inside a git work tree and skips vendored and generated files.
+- `fix` only deletes banner and end-marker comments and replaces dashes inside comments. It never changes code or strings.
+- Wider run before release: 27,540 files in 21 open-source projects at tags from before 2022, 0 errors across all seven languages.
+- The skill and `AGENTS.md` carry a recipe for every code rule. The skill installs with `npx skills add fajarhide/killslop-anything`.
+
 ## 0.1.1
 
 Fixes from the release 1 review:

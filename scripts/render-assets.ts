@@ -33,6 +33,7 @@ const NAMED: Record<string, { out: string; title: string }> = {
   "pr/1": { out: "compare-pr.png", title: "PR body, before and after" },
   "prose-en/1": { out: "compare-readme-en.png", title: "Project README (English), before and after" },
   "prose-id/2": { out: "compare-readme-id.png", title: "Project README (Indonesian), before and after" },
+  "code/1": { out: "compare-code.png", title: "Source code comments, before and after" },
 };
 const PACK_TITLE: Record<string, string> = {
   "prose-en": "English prose",

@@ -10,7 +10,7 @@ The owner picked the languages for reach and for the gap in the market: Go, Rust
 
 ## Goals
 
-- A `code` pack with the 16 rules below, run by the same `check`, `fix` and `diff` commands.
+- A `code` pack with the 19 rules below, run by the same `check`, `fix` and `diff` commands.
 - Files are picked up by extension, so `npx killslop-anything check src/` style usage works with no flags.
 - Autofix only where it cannot change what the program does: deleting a comment line, replacing a dash inside a comment.
 - Meets the bar in ROADMAP.md: every rule has must-flag and near-miss fixtures, a clean corpus gives zero `error` and `warn`, and `showcase/code/` has before and after pairs.
@@ -78,10 +78,11 @@ All rule ids start with `code.`. Comment rules run on the `comments` view, code 
 | Id | Catches | Examples | Severity | Autofix |
 | --- | --- | --- | --- | --- |
 | `code.placeholder` | elided or unwritten code | `// ... rest of code`, `// existing code here`, `// your code here` | error | no |
-| `code.placeholder` (Rust macros) | `todo!()` outside test code | `todo!()`. `unimplemented!()` is left alone, since trait stubs use it on purpose | warn | no |
-| `code.change-narration` | comments that tell the story of the edit | `// Added retry to handle timeout`, `// Updated as requested`, `// Fixed the bug where`, `// Now uses` | warn | no |
+| `code.todo-macro` | `todo!()` outside test code | `todo!()`. `unimplemented!()` is left alone, since trait stubs use it on purpose | warn | no |
+| `code.change-narration` | comments that tell the story of the edit | `// Added retry to handle timeout`, `// Updated as requested`, `// Fixed the bug where`, `// Now uses` | info (was warn; demoted after the clean corpus, see below) | no |
 | `code.restating-comment` | a comment that repeats the next code line | `// increment counter` over `counter++`, `# Create the S3 bucket` over `resource "aws_s3_bucket"` | warn | no: the match is a heuristic, so a wrong delete would lose information. The recipe handles it |
-| `code.assistant-voice` | chat voice in comments | `// Let's`, `// Note that`, `// This function is responsible for`, `robust`, `seamlessly`, `leverage` | warn | no |
+| `code.assistant-voice` | chat voice in comments | `// Let's`, `// Note that`, `// This function is responsible for`, `robust`, `seamlessly`, `leverage` | info (was warn; demoted after the clean corpus, see below) | no |
+| `code.assistant-signoff` | chat reply phrases in comments, split out of assistant-voice | `// Hope this helps`, `// let me know if`, `// As you can see`, `// I've added` | warn | no |
 | `code.dash` | em or en dash in a comment | `// retry, then fail` written with an em dash | warn | yes, same fix as the prose packs |
 | `code.banner` | separator banners | `// ===== Helpers =====`, `# ----------` | info | delete line |
 | `code.end-marker` | end-of-block markers | `// end if`, `# end function`, `} // end for` | info | delete the comment (and the line if it is alone) |
@@ -95,15 +96,17 @@ All rule ids start with `code.`. Comment rules run on the `comments` view, code 
 | Id | Catches | Per language | Severity |
 | --- | --- | --- | --- |
 | `code.debug-leftover` | debugging left in, only the forms that are debugging and nothing else | JS/TS `debugger`, `console.debug`, and `console.*("[Tag] ...")` or `console.log("here")` style markers; Rust `dbg!`; PHP `var_dump`, `print_r`, `dd(`, `dump(`; Go `spew.Dump` | warn |
-| `code.debug-leftover` (ambiguous forms) | forms that real programs also use for output | JS/TS bare `console.log`, Go `fmt.Print*("DEBUG`, Bash `set -x` | info |
-| `code.swallowed-error` | an error caught and dropped, with no comment inside the empty body (a comment explaining why counts as handled) | JS/TS/PHP `catch (e) {}` and `catch {}` with an empty body; Rust `Err(_) => {}`, `Err(_) => ()`; Go `if err != nil {}` empty, `_ = err` | warn |
+| `code.debug-output` | forms that real programs also use for output | JS/TS bare `console.log`, Go `fmt.Print*("DEBUG`, Bash `set -x` | info |
+| `code.swallowed-error` | an error caught and dropped, with no comment inside the empty body (a comment explaining why counts as handled) | JS/TS/PHP `catch (e) {}` and `catch {}` with an empty body; Rust `Err(_) => {}`, `Err(_) => ()`; Go `if err != nil {}` empty, `_ = err` | info (was warn; demoted after the clean corpus, see below) |
 | `code.emoji-output` | emoji in printed text | `echo "✅ Done!"`, `console.log("🚀 Starting")`, `fmt.Println("🎉 ...")`, `println!("✨")` | warn |
 | `code.tf-restating-description` | a Terraform description that only repeats the name | `variable "instance_type" { description = "The instance type" }` | warn |
 | `code.ts-escape-hatch` | turning the type checker off | `@ts-ignore`, `@ts-nocheck`, `as any` | info |
 
+**Severity changes from the clean corpus.** `code.change-narration`, `code.assistant-voice` and `code.swallowed-error` fired on human code from before 2022 (mux, express, rxjs, zod and others: "Note that", "Let's", a deliberate empty `catch`, a human "Added 3 lines" note). Narrowing them further would have lost their point, so they are `info`, and the zero `error` and `warn` bar on clean code wins over the first severity in the tables. The assistant sign-off phrases had zero hits on 27,540 real files, so they became their own `warn` rule, `code.assistant-signoff`.
+
 Lists of phrases (narration verbs, assistant voice, empty labels) are written in our own words. Ideas from desloppify are reimplemented, never copied, because its license is custom.
 
-**Restating comment heuristic (starting point, tuned on the corpus):** split the comment and the next non-blank code line into lowercase words, splitting camelCase and snake_case; drop stop words and articles; flag when the comment has 1 to 6 remaining words and every one of them appears in the code line (allowing simple stems such as `increment` for `++` and `create` for `resource`/`new`). Doc comments (`///`, `/** */`, `#` lines directly above a Terraform block's `description`) are out of scope for this rule.
+**Restating comment heuristic (tuned on the corpus):** split the comment and the next non-blank code line into lowercase words, splitting camelCase and snake_case; drop stop words and articles. The match is two-way: flag only when the comment has 1 to 6 remaining words and every one of them appears in the code line (allowing simple stems such as `increment` for `++` and `create` for `resource`/`new`), and every name in the code line also appears in the comment. The second direction cut hits on 2,459 real files from 181 to 4. Doc comments (`///`, `/** */`, `#` lines directly above a Terraform block's `description`) are out of scope for this rule.
 
 ### Fixes
 

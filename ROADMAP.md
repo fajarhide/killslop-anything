@@ -4,9 +4,9 @@ killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: Eng
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
-## Why seven areas are not out yet
+## Why five areas are not out yet
 
-Each area needs something release 1 did not have to build:
+Five of the ten areas are out after 0.3.0. Each of the other five needs something the released packs did not have to build:
 
 - **A different parser.** Prose is lines of text. Code needs a syntax tree per language, UI needs CSS and markup, diagrams need a graph, video needs a timeline.
 - **A renderer for the before and after.** A text diff is enough for prose. UI, diagrams and video only make sense as two screenshots, two images or two clips, which means a headless browser or a render step.

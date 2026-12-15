@@ -45,7 +45,7 @@ Research notes from 2026-12-15. The strongest single source is zh.wikipedia `Wik
 
 ### Picking the pack
 
-- `detectLanguage` returns `"zh"` when Han characters make up at least 20% of the letters (`\p{L}`) in the masked text. Fenced code and URLs are already masked, so a Chinese README full of English code still counts as Chinese. The builder may tune the 20% with tests.
+- `detectLanguage` returns `"zh"` when Han characters make up at least 35% of the letters (`\p{L}`) in the masked text. Fenced code and URLs are already masked, so a Chinese README full of English code still counts as Chinese. The bar started at 20% and moved to 35% after the final review: a balanced English and Chinese file measured 27% and lost its English findings, while the lowest Chinese corpus file measured 41%.
 - `choosePack` keeps its order. A Chinese `.md` or `.txt` file, or stdin, gets `prose-zh`. `--pack prose-zh` works as usual.
 - `Pack.lang` gains `"zh"`.
 

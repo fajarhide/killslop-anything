@@ -8,8 +8,9 @@ const P = "prose.zh";
 const re = (s: string, f = "gm") => new RegExp(s, f);
 
 // The closing "hope this helps" sentence, Simplified and Traditional, up to its stop. The tail is bounded to stay linear.
+// An ASCII dot ends it unless a letter or digit follows at once, so v1.2 and example.com stay inside.
 const HOPE = re(
-  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助[^。！？!?\\n]{0,60}[。！？!?]*`,
+  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助(?:[^。！？.!?\\n]|\\.(?=[A-Za-z0-9])){0,60}[。！？.!?]*`,
 );
 const LEFTOVERS = [
   re(`${ZH_SENT}[当當]然可以[！!]`),
@@ -26,9 +27,11 @@ const blank = (c: string | undefined) => c === " " || c === "\t";
 // A sentence that is a whole paragraph takes the break before it, or after it at the start of the text.
 function hopeFix(text: string, ends: Set<number>, s: number, e: number): [number, number] | undefined {
   const stopped = /[。！？.!?]$/.test(text.slice(s, e));
-  while (blank(text[e]) || text[e] === "\r") e++;
-  if (!ends.has(e) && e < text.length) return;
-  if (!stopped && e < text.length) return;
+  while (blank(text[e])) e++;
+  // A CRLF line end is looked past for the checks but kept, so the file keeps its line endings.
+  const k = text[e] === "\r" ? e + 1 : e;
+  if (!ends.has(k) && k < text.length) return;
+  if (!stopped && k < text.length) return;
   if (s === 0) while (/\s/.test(text[e] ?? "")) e++;
   else if (text[s - 1] === "\n") while (s > 0 && /\s/.test(text[s - 1])) s--;
   return [s, e];

@@ -4,7 +4,7 @@
 
 The `prose-zh` pack: AI slop in Chinese prose, Simplified and Traditional.
 
-- Picked by language when Han characters are at least 20% of the letters. Kana or hangul above 1% keeps Japanese and Korean on the English pack.
+- Picked by language when Han characters are at least 35% of the letters, so a file that is half English and half Chinese stays on the English pack. Kana or hangul above 1% keeps Japanese and Korean on the English pack.
 - Words are counted with `Intl.Segmenter`, so the score works without spaces between words.
 - 11 rules. `prose.zh.assistant-leftover` and `prose.zh.citation-artifact` are `warn` and have a fix: the closing `希望这些内容对你有帮助` sentence is deleted, and `utm_source=chatgpt.com` and `turn0search0` tokens are removed. `prose.zh.emoji-heading` is `warn`. The other eight are `info`.
 - Five density rules report only when a file has 3 or more matches and the rate per 1,000 words reaches the threshold: `not-but` 4, `stock-phrase` 4, `bold-label` 4, `inflated-significance` 1.5, `dash-density` 10.5. `connector-opener` needs 3 matching paragraphs and 40% of all paragraphs.

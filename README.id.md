@@ -1,19 +1,19 @@
 <div align="center">
 
-# killslop-anything
+<h1><img src="assets/wordmark.svg" width="440" alt="killslop-anything"></h1>
 
 Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandingan sebelum dan sesudah.
 
 [English](README.md) · Bahasa Indonesia
 
-[![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=f5a623&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
-[![Node.js](https://img.shields.io/badge/Node.js-18.3%2B-339933?style=flat-square&logo=node.js&logoColor=white)](#mulai-cepat)
-[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+[![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0b1220)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=b6ff3b&labelColor=0b1220&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
+[![Node.js](https://img.shields.io/badge/Node.js-18.3%2B-b6ff3b?style=flat-square&labelColor=0b1220&logo=node.js&logoColor=white)](#mulai-cepat)
+[![MIT license](https://img.shields.io/badge/license-MIT-b6ff3b?style=flat-square&labelColor=0b1220)](LICENSE)
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: draft.md berskor 100 dengan frasa pengisi yang ditandai. Sesudah: prosa lugas berskor 0 dengan 11 temuan selesai diperbaiki."></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 47 aturan."></p>
 
 killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
 
@@ -52,26 +52,26 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 ### Prosa Indonesia
 
-<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Perbandingan prosa Indonesia. Sebelum: skor 100 dengan 12 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
+<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Perbandingan prosa Indonesia. Sebelum: skor 100 dengan 12 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
 
 ### Pesan commit
 
-<p align="center"><img src="assets/compare-commit.png" width="100%" alt="Perbandingan pesan commit. Sebelum: skor 100 dengan 9 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
+<p align="center"><img src="assets/compare-commit.png" width="100%" alt="Perbandingan pesan commit. Sebelum: skor 100 dengan 9 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
 
 <details>
 <summary>Contoh lain: prosa Inggris, isi PR, README proyek</summary>
 
 ### Prosa Inggris
 
-<p align="center"><img src="assets/compare-prose.png" width="100%" alt="Perbandingan prosa Inggris. Sebelum: skor 100 dengan 11 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
+<p align="center"><img src="assets/compare-prose.png" width="100%" alt="Perbandingan prosa Inggris. Sebelum: skor 100 dengan 11 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
 
 ### Isi PR
 
-<p align="center"><img src="assets/compare-pr.png" width="100%" alt="Perbandingan isi PR. Sebelum: skor 100 dengan 13 temuan. Sesudah: skor 0 dengan 0 temuan, langsung menjelaskan alasan perubahan, fallback, dan hasil uji."></p>
+<p align="center"><img src="assets/compare-pr.png" width="100%" alt="Perbandingan isi PR. Sebelum: skor 100 dengan 13 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan, langsung menjelaskan alasan perubahan, fallback, dan hasil uji."></p>
 
 ### README proyek (Inggris)
 
-<p align="center"><img src="assets/compare-readme-en.png" width="100%" alt="Perbandingan README proyek versi Inggris. Sebelum: skor 100 dengan 11 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
+<p align="center"><img src="assets/compare-readme-en.png" width="100%" alt="Perbandingan README proyek versi Inggris. Sebelum: skor 100 dengan 11 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
 
 ### README proyek (Indonesia)
 

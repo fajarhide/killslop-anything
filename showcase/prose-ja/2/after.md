@@ -1,6 +1,6 @@
 # 設定ファイル
 
-`app.toml` は `~/.config/app/app.toml` に TOML 形式で書きます。保存すると自動で読み込まれます。
+`app.toml` は `~/.config/app/app.toml` に置き、TOML 形式で書きます。保存すると自動で読み込まれます。
 
 `log_level` で出力の量を変えられます。指定できる値は `debug`、`info`、`warn` で、初期値は `info` です。本番では `warn` がおすすめです。
 

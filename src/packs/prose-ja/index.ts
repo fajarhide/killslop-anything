@@ -115,7 +115,7 @@ const firstSecondLast = customRule(
   },
 );
 
-// Provisional bars, tuned on test/corpus/clean/ja later.
+// Bars tuned on test/corpus/clean/ja: at least MIN matches and PER_K per 1,000 words, both required.
 const MIN = 3, PER_K = 4;
 // The gap stays inside one sentence and is bounded so each start scans at most 40 characters.
 const GAP = "[^。！？!?\\n]{1,40}?";

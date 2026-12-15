@@ -186,13 +186,13 @@ Per rule:
 - `seo-closer`: end the post on the last real point instead of いかがでしたか.
 - `first-second-last`: keep まず, 次に, 最後に only where the steps really happen in that order. Otherwise join the points into sentences.
 - `era-opener`: delete the 現代社会において or 近年…が注目を集めています opener and start with the fact.
-- `stock-phrase`: cut と言えるでしょう, 重要なのは, 注目すべきは, 結論として and the like, and keep the claim. Flagged at 3 or more and 4 per 1,000 words.
-- `inflated-significance`: replace 重要な役割を果たす, 欠かせない存在, 大きな可能性を秘めている with the concrete effect from the original, or cut the claim. Flagged at 3 or more and 4 per 1,000 words.
-- `not-but`: say the point directly. 単なるXではなくY and XではなくYこそ become Y. Flagged at 3 or more such frames and 4 per 1,000 words.
-- `connector-opener`: vary or drop the paragraph openers さらに, 加えて, 一方で, そのため, また、. Flagged when at least 3 paragraphs open with one and they make up at least 40% of the paragraphs.
+- `stock-phrase`: cut と言えるでしょう, 重要なのは, 注目すべきは, 結論として and the like, and keep the claim. Flagged at 3 or more and at least 4 per 1,000 words, both required.
+- `inflated-significance`: replace 重要な役割を果たす, 欠かせない存在, 大きな可能性を秘めている with the concrete effect from the original, or cut the claim. Flagged at 3 or more and at least 4 per 1,000 words, both required.
+- `not-but`: say the point directly. 単なるXではなくY and XではなくYこそ become Y. Flagged at 3 or more such frames and at least 4 per 1,000 words, both required.
+- `connector-opener`: vary or drop the paragraph openers さらに, 加えて, 一方で, そのため, 結論として, 総じて, また、. Flagged when at least 3 paragraphs open with one and they make up at least 40% of the paragraphs.
 - `ending-repeat`: merge or reorder sentences so the endings vary, for example join two です。 sentences with が or て. Flagged when 4 or more sentences in a row in one paragraph end with the same last 5 characters before the stop.
-- `dash-density`: keep one ―― where a real pause is meant and use 、 or 。 elsewhere. A run of dashes counts once. Flagged at 3 or more and 4 per 1,000 words.
-- `bold-label`: write the points as sentences or a plain list without bold labels. Flagged at 3 or more bold labels with a colon and 4 per 1,000 words.
+- `dash-density`: keep one ―― where a real pause is meant and use 、 or 。 elsewhere. A run of dashes counts once. Flagged at 3 or more and at least 4 per 1,000 words, both required.
+- `bold-label`: write the points as sentences or a plain list without bold labels. Flagged at 3 or more bold labels with a colon and at least 4 per 1,000 words, both required.
 
 | Rule | Severity | Why it reads as slop | Fix |
 | --- | --- | --- | --- |

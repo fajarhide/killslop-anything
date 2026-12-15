@@ -11,7 +11,7 @@ A GitHub Action: `uses: fajarhide/killslop-anything@v0`.
 - The PR body check is skipped when the PR author is a bot.
 - The action runs the npm version in `package.json` at its ref, installed into a temp dir with `--ignore-scripts`, never from the PR checkout. When `dist/cli.js` exists at the action path it runs that instead, which is how this repo tests its own branch.
 - `check --format text|json|github`. `github` prints workflow annotations, errors first, and appends a Markdown report to `$GITHUB_STEP_SUMMARY` when it is set. `--json` stays as a short form of `--format json`.
-- `--files-from <list>` on `check` and `fix` reads paths one per line, through the same filter as a directory walk. A line may carry line ranges, `path:3-7,12`, and then only findings that start in a range count, and the score uses only those. JSON output gains `older`, the count of findings left out by the ranges.
+- `--files-from <list>` on `check` and `fix` reads paths one per line, through the same filter as a directory walk. A path inside a directory the walk skips (dot directories, `node_modules`, `vendor`, `dist`, `build`, `target`, `.terraform`) is left out with a note. A line may carry line ranges, `path:3-7,12`, and then only findings that start in a range count, and the score uses only those. JSON output gains `older`, the count of findings left out by the ranges.
 - `.github/FUNDING.yml` adds a sponsor link.
 
 ## 0.3.0

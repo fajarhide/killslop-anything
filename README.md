@@ -137,7 +137,9 @@ The GitHub Action checks the PR body with the `pr` pack and the lines a pull req
 
 ```yaml
 name: killslop
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
   pull-requests: read

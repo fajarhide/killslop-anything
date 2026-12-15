@@ -138,7 +138,9 @@ GitHub Action ini memeriksa isi PR dengan pack `pr` dan baris yang ditambahkan p
 
 ```yaml
 name: killslop
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
   pull-requests: read

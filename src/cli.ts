@@ -13,7 +13,7 @@ import { installHook, uninstallHook } from "./hook";
 import { loadCommitFile, loadGitMessage } from "./loaders/git";
 import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
-import { acceptsPath, expandPaths } from "./loaders/walk";
+import { acceptsPath, expandPaths, skipDir } from "./loaders/walk";
 import { getPack, packs } from "./packs";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
@@ -106,7 +106,7 @@ function readFilesFrom(list: string, pack?: Pack): { paths: string[]; ranges: Ma
   const paths: string[] = [];
   for (const path of ranges.keys()) {
     const st = lstatSync(resolve(path), { throwIfNoEntry: false });
-    const why = !st ? "missing" : !st.isFile() ? "not a regular file" : !acceptsPath(path, pack) ? "not a file type this pack reads" : undefined;
+    const why = path.split("/").slice(0, -1).some(skipDir) ? "in a skipped directory" : !st ? "missing" : !st.isFile() ? "not a regular file" : !acceptsPath(path, pack) ? "not a file type this pack reads" : undefined;
     if (why) note(`${path}: ${why}, skipped`);
     else paths.push(path);
   }

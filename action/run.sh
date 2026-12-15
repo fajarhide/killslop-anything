@@ -92,7 +92,7 @@ post_comment() {
 }
 
 if [ "${INPUT_COMMENT:-false}" = true ] && [ -s "$tmp/summary.md" ] && ! post_comment; then
-  echo "::notice::killslop: could not post a comment (read-only token on fork PRs)"
+  echo "::notice::killslop: could not post a comment (read-only token on fork PRs, or a body over the GitHub size limit)"
 fi
 
 for rc in "$rc_body" "$rc_files"; do

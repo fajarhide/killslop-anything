@@ -8,7 +8,7 @@ const MARKDOWN = new Set([".md", ".mdx", ".markdown"]);
 const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", ".terraform"]);
 const GENERATED = /Code generated.*DO NOT EDIT|@generated/is;
 
-const skipDir = (n: string) => n.startsWith(".") || SKIP_DIRS.has(n);
+export const skipDir = (n: string) => n.startsWith(".") || SKIP_DIRS.has(n);
 
 function listFiles(dir: string): string[] {
   // Git exports these to hooks; a relative GIT_DIR would make ls-files fail in `dir` and fall back to the plain walk.

@@ -141,7 +141,9 @@ killslop rules --pack prose-zh             # 列出某个规则包的规则
 
 ```yaml
 name: killslop
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
   pull-requests: read

@@ -194,7 +194,7 @@ test("run.sh: comment true posts the summary with the marker, or updates the exi
 test("run.sh: a 403 on the comment gives a notice and does not change the exit code", () => {
   const r = harness({ INPUT_COMMENT: "true", STUB_GH_403: "1" });
   expect(r.code).toBe(0);
-  expect(r.out).toContain("::notice::killslop: could not post a comment (read-only token on fork PRs)");
+  expect(r.out).toContain("::notice::killslop: could not post a comment (read-only token on fork PRs, or a body over the GitHub size limit)");
   expect(harness({ INPUT_COMMENT: "true", STUB_GH_403: "1", STUB_RC_FILES: "1", INPUT_FAIL_ON: "error" }).code).toBe(1);
 });
 

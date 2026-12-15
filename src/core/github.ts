@@ -38,7 +38,7 @@ export function githubAnnotations(report: ReportEntry[]): string {
   return lines.length ? lines.join("\n") + "\n" : "";
 }
 
-const md = (s: string) => s.replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\r?\n/g, " ");
+const md = (s: string) => s.replace(/[\\`*_[\]<>|]/g, "\\$&").replace(/\r?\n/g, " ").replace(/@/g, "@\u200b");
 
 export function githubSummary(report: ReportEntry[], notes: string[]): string {
   const out = ["## killslop", "", "| path | pack | score | findings |", "| --- | --- | --- | --- |"];

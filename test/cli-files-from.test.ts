@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -75,4 +75,25 @@ test("fix --write --files-from fixes only findings inside the range", () => {
   const lines = readFileSync(join(d, "a.md"), "utf8").split("\n");
   expect(lines[0]).toContain("\u2014");
   expect(lines[1]).not.toContain("\u2014");
+});
+
+test("files under a directory a walk skips are left out with a note", () => {
+  const d = setup("vendor/x.md:1\ndist/a.js:1\n");
+  for (const [dir, f] of [["vendor", "x.md"], ["dist", "a.js"]]) {
+    mkdirSync(join(d, dir));
+    writeFileSync(join(d, dir, f), DASH);
+  }
+  const r = run(["check", "--json", "--files-from", "list"], d);
+  expect(JSON.parse(r.out)).toEqual([]);
+  expect(r.err).toContain("vendor/x.md: in a skipped directory, skipped");
+  expect(r.err).toContain("dist/a.js: in a skipped directory, skipped");
+  expect(r.code).toBe(0);
+});
+
+test("a multi-range spec keeps findings in any of its ranges", () => {
+  const d = setup("a.md:1-2,4\n");
+  writeFileSync(join(d, "a.md"), `${DASH}ok\n${DASH}${DASH}`);
+  const j = JSON.parse(run(["check", "--json", "--files-from", "list"], d).out);
+  expect(j[0].findings.map((f: { location: { line: number } }) => f.location.line)).toEqual([1, 4]);
+  expect(j[0].older).toBe(1);
 });

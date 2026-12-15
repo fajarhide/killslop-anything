@@ -89,3 +89,9 @@ test("--format json matches --json and an unknown format is a usage error", () =
   expect(both.code).toBe(2);
   expect(both.err).toContain('unknown --format "xml"');
 });
+
+test("summary breaks @ so a path cannot mention a user", () => {
+  const s = githubSummary([entry([f("warn")], { path: "@alice/a.md" })], ["@bob.md: missing, skipped"]);
+  expect(s).not.toMatch(/@(alice|bob)/);
+  expect(s).toContain("@​alice/a.md");
+});

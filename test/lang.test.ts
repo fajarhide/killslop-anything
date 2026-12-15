@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { choosePack } from "../src/core/choose";
+import { maskText } from "../src/core/mask";
 import { detectLanguage } from "../src/lang";
 import { loadText } from "../src/loaders/text";
 
@@ -26,8 +27,20 @@ test("detectLanguage: Chinese with code and an English sentence stays zh", () =>
   expect(detectLanguage(t)).toBe("zh");
 });
 
-test("detectLanguage: Japanese stays en", () => {
-  expect(detectLanguage("これは日本語の文章です。漢字も使います。")).toBe("en");
+test("detectLanguage: Japanese", () => {
+  expect(detectLanguage("近年、AIの活用が注目を集めています。私たちの生活は大きく変わりつつあります。")).toBe("ja");
+});
+
+test("detectLanguage: Japanese with a fenced block and an English sentence stays ja", () => {
+  const t = "近年、AIの活用が注目を集めています。私たちの生活は大きく変わりつつあります。\n\n```sh\nnpm i -D killslop-anything\n```\n\nInstall the tool and run it on every draft you write today.";
+  expect(detectLanguage(maskText(t, "markdown"))).toBe("ja");
+});
+
+test("detectLanguage: kana share decides between zh, ja and en", () => {
+  expect(detectLanguage("值得注意的是，人工智能正在改变我们的生活。")).toBe("zh");
+  expect(detectLanguage("我".repeat(396) + "アップル")).toBe("zh"); // 1.00% kana
+  expect(detectLanguage("我".repeat(395) + "アップル" + "ア")).toBe("en"); // 1.25% kana
+  expect(detectLanguage("我".repeat(380) + "ア".repeat(20))).toBe("en"); // 5% kana
 });
 
 test("choosePack: README files stay on their language packs", () => {

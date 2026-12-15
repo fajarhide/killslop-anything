@@ -100,8 +100,9 @@ const firstSecondLast = customRule(
     const out: Finding[] = [];
     for (const [s, e] of zhParagraphs(input.masked)) {
       const para = input.masked.slice(s, e);
-      // Only at a sentence, clause or line start: 休まず and 読まずに are negatives, まずい means "bad".
-      const a = /(?<=^|[。！？.!?」）"')、，,\n][ \t]{0,3})(?:まず(?![いかく])|第一に)/.exec(para);
+      // Only at a sentence or line start: 休まず and 読まずに are negatives, まずい means "bad",
+      // and a mid-sentence まず after 、 describes an order of steps (the Python tutorial's name lookup).
+      const a = /(?<=^|[。！？.!?」）"')\n][ \t]{0,3})(?:まず(?![いかく])|第一に)/.exec(para);
       const b = a && /次に|第二に/.exec(para.slice(a.index + a[0].length));
       const bi = b ? a!.index + a![0].length + b.index : -1;
       const c = b && /最後に/.exec(para.slice(bi + b[0].length));
@@ -180,9 +181,12 @@ const connectorOpener = customRule(
   },
 );
 
-// The four characters before the stop include the verb stem, so できます。 and 表示されます。 differ.
+// The five characters before the stop include the verb stem, so しています。 and 表示されます。 differ,
+// and so do もできます。 and ができます。, which the Python tutorial alternates.
 // Splitting on stops keeps a long line with no stop linear; a [^。]+[。] scan would retry from every start.
-const STOP = /[。！？]/g;
+// An ASCII . ends a sentence only before whitespace or the end, so 3.5 stays whole.
+const STOP = /[。！？!?]|\.(?=\s|$)/g;
+const KEY = 5;
 
 const endingRepeat = customRule(
   {
@@ -200,12 +204,14 @@ const endingRepeat = customRule(
       const para = input.masked.slice(s, e);
       let prev = 0;
       for (const m of para.matchAll(STOP)) {
-        const body = para.slice(prev, m.index);
+        // Blanks before the stop are not part of the ending.
+        const body = para.slice(prev, m.index).trimEnd();
+        const end = prev + body.length;
         prev = m.index! + 1;
-        // Sentences shorter than four characters never count and break the run.
-        const k = body.trim().length >= 4 ? body.slice(-4) : "";
+        // Sentences shorter than the key never count and break the run.
+        const k = body.trim().length >= KEY ? body.slice(-KEY) : "";
         if (k !== key) { flush(); key = k; }
-        if (k) run.push([s + m.index! - 4, s + prev]);
+        if (k) run.push([s + end - KEY, s + prev]);
       }
       flush();
     }

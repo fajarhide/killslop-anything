@@ -1,0 +1,1 @@
+<!-- clean-3.md quotes a sentence of the Python tutorial in Japanese (python/python-docs-ja, tutorial/controlflow.po at 8b8263922273, PSF License): a lookup order inside one sentence, with まず after 、. -->

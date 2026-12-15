@@ -10,4 +10,4 @@ Use these steps when asked to clean up AI-sounding prose, a commit message, a PR
 
 Never rewrite git history. For a commit, print the improved message and let the user amend it.
 
-List every rule with `npx killslop-anything rules`, or one pack with `--pack <id>` (prose-en, prose-id, commit, pr, code).
+List every rule with `npx killslop-anything rules`, or one pack with `--pack <id>` (prose-en, prose-id, prose-zh, commit, pr, code).

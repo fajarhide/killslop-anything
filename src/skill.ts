@@ -36,7 +36,7 @@ ${loop("below")}
 
 ${packs.map((p) => `- \`${p.id}\`: ${p.name}`).join("\n")}
 
-The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\` or \`prose-id\` by language.
+The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\` or \`prose-zh\` by language.
 
 ${packs.map((p) => `## Pack ${p.id}\n\n${demote(p.recipe)}\n\n${ruleTable(p)}`).join("\n\n")}
 `;

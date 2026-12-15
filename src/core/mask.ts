@@ -19,7 +19,21 @@ function blankAll(chars: string[], source: string, re: RegExp): void {
   for (const m of source.matchAll(re)) blank(chars, m.index!, m.index! + m[0].length);
 }
 
+// Code only: comments, fenced and indented code, and inline code. URLs and link targets stay.
+export function maskCode(text: string, format: "plain" | "markdown"): string {
+  return codeUnits(text, format).join("");
+}
+
 export function maskText(text: string, format: "plain" | "markdown"): string {
+  const units = codeUnits(text, format);
+  blankAll(units, units.join(""), LINK_TARGET_RE);
+  // Anchored with a capture group, not a lookbehind: a lookbehind here scans back over long lines on Node.
+  for (const m of units.join("").matchAll(REF_DEF_RE)) blank(units, m.index! + m[1].length, m.index! + m[0].length);
+  blankAll(units, units.join(""), URL_RE);
+  return units.join("");
+}
+
+function codeUnits(text: string, format: "plain" | "markdown"): string[] {
   // [...text] splits by code point; offsets below are UTF-16, so work on code units instead.
   const units = text.split("");
   if (format === "markdown") {
@@ -57,9 +71,5 @@ export function maskText(text: string, format: "plain" | "markdown"): string {
     }
   }
   blankAll(units, units.join(""), INLINE_CODE_RE);
-  blankAll(units, units.join(""), LINK_TARGET_RE);
-  // Anchored with a capture group, not a lookbehind: a lookbehind here scans back over long lines on Node.
-  for (const m of units.join("").matchAll(REF_DEF_RE)) blank(units, m.index! + m[1].length, m.index! + m[0].length);
-  blankAll(units, units.join(""), URL_RE);
-  return units.join("");
+  return units;
 }

@@ -21,11 +21,12 @@ Never rewrite git history. For a commit, print the improved message and let the 
 
 - `prose-en`: Prose (English)
 - `prose-id`: Prose (Indonesian)
+- `prose-zh`: Prose (Chinese)
 - `commit`: Commit messages
 - `pr`: PR bodies
 - `code`: Source code comments and leftovers
 
-The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en` or `prose-id` by language.
+The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id` or `prose-zh` by language.
 
 ## Pack prose-en
 
@@ -124,6 +125,18 @@ Per rule:
 | `prose.id.listicle-opener` | info | A listicle opener announcing a list instead of giving it. | Give the list. |
 | `prose.id.promo-words` | info | Press-release words that sound like progress and carry no fact. | Say what changed, with the number if there is one. |
 | `prose.id.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
+
+## Pack prose-zh
+
+### Rewrite recipe: Chinese prose
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.zh.assistant-leftover` | warn | Chat-assistant phrases left in the text. | Delete them. |
+| `prose.zh.citation-artifact` | warn | Tracking tags and citation tokens a chatbot leaves when its answer is pasted. | Remove the parameter or the token. |
+| `prose.zh.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
+| `prose.zh.era-opener` | info | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
+| `prose.zh.first-second-last` | info | A three-step scaffold that orders points without connecting them. | Keep the steps that are real steps; join the rest. |
 
 ## Pack commit
 

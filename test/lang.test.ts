@@ -36,3 +36,8 @@ test("choosePack: README files stay on their language packs", () => {
     expect(choosePack(input, {}).id).toBe(id);
   }
 });
+
+test("choosePack: Chinese text picks prose-zh", () => {
+  const input = loadText({ path: "note.md", text: "部署分三步。首先备份数据库，然后停止旧版本的服务，最后启动新版本并检查日志。" });
+  expect(choosePack(input, {}).id).toBe("prose-zh");
+});

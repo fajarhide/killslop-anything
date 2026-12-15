@@ -10,7 +10,7 @@ The `code` pack: AI slop in source code comments and leftovers.
 - `check`, `fix` and `diff` accept directories. The walk follows `.gitignore` inside a git work tree and skips vendored and generated files.
 - `fix` only deletes banner and end-marker comments and replaces dashes inside comments. It never changes code or strings.
 - Wider run before release: 27,540 files in 21 open-source projects at tags from before 2022, 0 errors across all seven languages.
-- The skill and `AGENTS.md` carry a recipe for every code rule. The skill installs with `npx skills add fajarhide/killslop-anything`.
+- The skill carries a recipe for every code rule, and `AGENTS.md` points to it. The skill installs with `npx skills add fajarhide/killslop-anything`.
 
 ## 0.1.1
 

@@ -120,7 +120,7 @@ For source input the score divides by the words in `text` (comments and code), n
 
 ### Recipe
 
-`src/packs/code/recipe.md` tells the agent how to handle each rule without autofix: write the missing code or flag it to the user for `code.placeholder`, rewrite narration as the reason the code exists or delete it, remove debug lines, handle or explicitly propagate swallowed errors, write a Terraform description that says what the value is for. `skill/killslop/SKILL.md` and `AGENTS.md` are regenerated from it.
+`src/packs/code/recipe.md` tells the agent how to handle each rule without autofix: write the missing code or flag it to the user for `code.placeholder`, rewrite narration as the reason the code exists or delete it, remove debug lines, handle or explicitly propagate swallowed errors, write a Terraform description that says what the value is for. `skill/killslop/SKILL.md` is regenerated from it; `AGENTS.md` points agents to the skill for the recipes.
 
 ### Tests and the bar
 

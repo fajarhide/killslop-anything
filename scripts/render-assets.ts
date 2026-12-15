@@ -249,8 +249,8 @@ function posterHtml(s: Sample, rules: number): string {
     <div class="eyebrow">Offline · deterministic · <b>zero model calls</b></div>
     <div style="font-size:52px;font-weight:800;line-height:1.04;letter-spacing:-0.035em">Find AI slop, fix it, <span class="lime">show the diff.</span></div>
     <div style="display:grid;gap:10px">
-      <div class="check"><span><b>${rules} rules</b> across English, Indonesian, commits and PRs</span></div>
-      <div class="check"><span><b>Skips</b> fenced code, inline code, URLs and comments</span></div>
+      <div class="check"><span><b>${rules} rules</b> across prose, commits, PRs and code</span></div>
+      <div class="check"><span><b>Skips</b> fenced code, inline code and URLs in prose</span></div>
       <div class="check"><span><b>Proves</b> the fix with a before and after diff and score</span></div>
     </div>
     <span class="pill" style="align-self:flex-start;font-size:19px;padding:14px 22px">npx killslop-anything check README.md</span>

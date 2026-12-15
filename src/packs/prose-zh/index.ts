@@ -171,7 +171,7 @@ const dashDensity = densityRule(
     id: `${P}.dash-density`, name: "破折号过多", severity: "info",
     why: "Dashes used as a rhythm habit.", howToFix: "Keep one where a pause is meant; use a comma or full stop elsewhere.",
   },
-  { patterns: [/\u2014{2,}|[\u2014\u2013]/g], min: MIN, perK: 3.5 },
+  { patterns: [/\u2014{2,}|[\u2014\u2013]/g], min: MIN, perK: 10.5 },
 );
 
 const boldLabel = densityRule(

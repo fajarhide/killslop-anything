@@ -1,29 +1,44 @@
 # Clean Chinese corpus sources
 
 Human-written Chinese, all published before 2022. `scripts/fetch-zh-corpus.sh` holds the
-selection rule and rebuilds this folder. The rule was fixed before any threshold tuning:
+selection rule and rebuilds this folder; it stops unless it writes all 51 files.
+The rule was fixed before any threshold tuning:
 
 - Official texts: ten State Council regulations and notices from gov.cn. The text is the
-  paragraphs of the page's content block, one paragraph per `<p>`.
+  paragraphs of the page's content block. One `<p>` often holds several paragraphs, so it is
+  split at `<br>`, line breaks and runs of two or more U+3000.
+- Literature: five short stories by Lu Xun and two essays by Zhu Ziqing, at a pinned
+  zh.wikisource revision, in the original traditional characters. The text is the `<p>`
+  paragraphs of the rendered page, without page numbers and footnote marks. They hold
+  dialogue in quotes and essay openings.
 - Technical docs: in each repo at its pinned commit (dated before 2022-01-01), the first 4
   Markdown files by sorted path under the listed directory that hold at least 800 Han
-  characters. Copied verbatim.
+  characters. Copied verbatim. The vuejs/docs-next-zh-cn files are a community translation
+  of English docs; the other repos are mostly written in Chinese.
 - Each text is split at blank lines outside code fences into parts of at most about 6,000
   characters. A short last part joins the one before it. A part is kept when it has at least
   800 characters and 400 Han characters.
 
 No file here may be edited or dropped to make a rule pass.
 
-## Copyright basis for the official texts
+## Copyright basis
 
-Article 5 of the Copyright Law of the People's Republic of China (2010 and 2020 texts) says the law does not apply to laws, regulations, resolutions,
-decisions and orders of state organs, other documents of a legislative, administrative or
-judicial nature, and their official translations. The State Council regulations (条例) and
-notices and opinions (通知, 意见) below are such documents. They were fetched from gov.cn on 2026-12-15.
+Official texts: Article 5 of the Copyright Law of the People's Republic of China (2010 and
+2020 texts) says the law does not apply to laws, regulations, resolutions, decisions and
+orders of state organs, other documents of a legislative, administrative or judicial nature,
+and their official translations. The State Council regulations (条例) and notices and opinions
+(通知, 意见) below are such documents. They were fetched from gov.cn on 2026-12-15. The date
+column is the posting date in the page URL.
 
-## Official texts (21 files from 10 documents)
+Literature: the PRC term is the author's life plus 50 years (Article 21 of the 2010 text,
+Article 23 of the 2020 text), so Lu Xun's works entered the public domain in China at the end
+of 1986 and Zhu Ziqing's at the end of 1998. All were first published between 1919 and 1927,
+before 1931, so they are also public domain in the United States. zh.wikisource marks each page
+public domain. Fetched on 2026-12-15.
 
-| file | document | published | license |
+## Official texts (23 files from 10 documents)
+
+| file | document | posted | license |
 | --- | --- | --- | --- |
 | `gov-9440-1.md` | [国务院关于促进云计算创新发展培育信息产业新业态的意见](http://www.gov.cn/zhengce/content/2015-01/30/content_9440.htm) | 2015-01-30 | No copyright (Article 5) |
 | `gov-9784-1.md` | [国务院关于印发《中国制造2025》的通知](http://www.gov.cn/zhengce/content/2015-05/19/content_9784.htm) | 2015-05-19 | No copyright (Article 5) |
@@ -31,6 +46,8 @@ notices and opinions (通知, 意见) below are such documents. They were fetche
 | `gov-9784-3.md` | [国务院关于印发《中国制造2025》的通知](http://www.gov.cn/zhengce/content/2015-05/19/content_9784.htm) | 2015-05-19 | No copyright (Article 5) |
 | `gov-9784-4.md` | [国务院关于印发《中国制造2025》的通知](http://www.gov.cn/zhengce/content/2015-05/19/content_9784.htm) | 2015-05-19 | No copyright (Article 5) |
 | `gov-10002-1.md` | [国务院关于积极推进“互联网+”行动的指导意见](http://www.gov.cn/zhengce/content/2015-07/04/content_10002.htm) | 2015-07-04 | No copyright (Article 5) |
+| `gov-10002-2.md` | [国务院关于积极推进“互联网+”行动的指导意见](http://www.gov.cn/zhengce/content/2015-07/04/content_10002.htm) | 2015-07-04 | No copyright (Article 5) |
+| `gov-10002-3.md` | [国务院关于积极推进“互联网+”行动的指导意见](http://www.gov.cn/zhengce/content/2015-07/04/content_10002.htm) | 2015-07-04 | No copyright (Article 5) |
 | `gov-10137-1.md` | [国务院关于印发促进大数据发展行动纲要的通知](http://www.gov.cn/zhengce/content/2015-09/05/content_10137.htm) | 2015-09-05 | No copyright (Article 5) |
 | `gov-10137-2.md` | [国务院关于印发促进大数据发展行动纲要的通知](http://www.gov.cn/zhengce/content/2015-09/05/content_10137.htm) | 2015-09-05 | No copyright (Article 5) |
 | `gov-10137-3.md` | [国务院关于印发促进大数据发展行动纲要的通知](http://www.gov.cn/zhengce/content/2015-09/05/content_10137.htm) | 2015-09-05 | No copyright (Article 5) |
@@ -46,6 +63,19 @@ notices and opinions (通知, 意见) below are such documents. They were fetche
 | `gov-5467278-1.md` | [保障农民工工资支付条例](http://www.gov.cn/zhengce/content/2020-01/07/content_5467278.htm) | 2020-01-07 | No copyright (Article 5) |
 | `gov-5467278-2.md` | [保障农民工工资支付条例](http://www.gov.cn/zhengce/content/2020-01/07/content_5467278.htm) | 2020-01-07 | No copyright (Article 5) |
 | `gov-5631671-1.md` | [关键信息基础设施安全保护条例](http://www.gov.cn/zhengce/content/2021-08/17/content_5631671.htm) | 2021-08-17 | No copyright (Article 5) |
+
+## Literature (8 files from 7 works)
+
+| file | work | first published | author | license |
+| --- | --- | --- | --- | --- |
+| `luxun-kongyiji-1.md` | [孔乙己](https://zh.wikisource.org/w/index.php?oldid=2605389) | 1919 | Lu Xun (魯迅), died 1936 | Public domain |
+| `luxun-yao-1.md` | [藥](https://zh.wikisource.org/w/index.php?oldid=2523886) | 1919 | Lu Xun (魯迅), died 1936 | Public domain |
+| `luxun-guxiang-1.md` | [故鄉](https://zh.wikisource.org/w/index.php?oldid=2570945) | 1921 | Lu Xun (魯迅), died 1936 | Public domain |
+| `luxun-shexi-1.md` | [社戲](https://zh.wikisource.org/w/index.php?oldid=10605419) | 1922 | Lu Xun (魯迅), died 1936 | Public domain |
+| `luxun-zhufu-1.md` | [祝福](https://zh.wikisource.org/w/index.php?oldid=2523954) | 1924 | Lu Xun (魯迅), died 1936 | Public domain |
+| `luxun-zhufu-2.md` | [祝福](https://zh.wikisource.org/w/index.php?oldid=2523954) | 1924 | Lu Xun (魯迅), died 1936 | Public domain |
+| `zhuziqing-beiying-1.md` | [背影](https://zh.wikisource.org/w/index.php?oldid=2570094) | 1925 | Zhu Ziqing (朱自清), died 1948 | Public domain |
+| `zhuziqing-hetang-1.md` | [荷塘月色](https://zh.wikisource.org/w/index.php?oldid=2570152) | 1927 | Zhu Ziqing (朱自清), died 1948 | Public domain |
 
 ## Technical docs (20 files from 4 repos)
 

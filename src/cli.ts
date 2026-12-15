@@ -1,30 +1,33 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { appendFileSync, existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { choosePack } from "./core/choose";
 import { applyFixes } from "./core/fix";
+import { githubAnnotations, githubSummary } from "./core/github";
 import { renderDiff } from "./core/render";
 import { check } from "./core/run";
 import { score } from "./core/score";
-import type { Pack, TextInput } from "./core/types";
+import type { Finding, Pack, TextInput } from "./core/types";
 import { installHook, uninstallHook } from "./hook";
 import { loadCommitFile, loadGitMessage } from "./loaders/git";
 import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
-import { expandPaths } from "./loaders/walk";
+import { acceptsPath, expandPaths, skipDir } from "./loaders/walk";
 import { getPack, packs } from "./packs";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
-  killslop check [files|dirs... | -] [--pack <id>] [--lang <l>] [--git <ref>] [--json] [--max-score N]
-  killslop fix [files|dirs... | -] [--pack <id>] [--lang <l>] [--write]
+  killslop check [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--git <ref>] [--format text|json|github] [--json] [--max-score N]
+  killslop fix [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--write]
   killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
   killslop hook install [--block] [--force] | hook uninstall
 
 Packs: ${packs.map((p) => p.id).join(", ")}
 --lang sets the source language for stdin or an unknown extension: ${Object.keys(LANGS).join(", ")}
+--format github prints workflow annotations and appends a report to $GITHUB_STEP_SUMMARY when set.
+--files-from reads one path per line, optionally path:<ranges> (3-7,12) to judge only those lines.
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
 
 class UsageError extends Error {}
@@ -64,6 +67,60 @@ function load(path: string, pack?: string, lang?: Lang): { input: TextInput; pac
 
 let skipped = false;
 let named = new Set<string>();
+// Every skipped-file note of this run, kept so an output format can list them.
+const notes: string[] = [];
+
+function note(msg: string) {
+  notes.push(msg);
+  process.stderr.write(`killslop: ${msg}\n`);
+}
+
+type Ranges = Array<[number, number]> | null; // null keeps every line
+const RANGES = /^\d+(-\d+)?(,\d+(-\d+)?)*$/;
+
+// Each line is `path` or `path:3-7,12`. Ranges are read only after the last colon, so a path may hold one.
+// Listed files a directory walk would not take, or that are missing, get a note and never exit 2.
+function readFilesFrom(list: string, pack?: Pack): { paths: string[]; ranges: Map<string, Ranges> } {
+  const ranges = new Map<string, Ranges>();
+  let text: string;
+  try {
+    text = readFileSync(list, "utf8");
+  } catch (e) {
+    throw new UsageError(`${list}: ${(e as NodeJS.ErrnoException).code ?? "cannot read"}`);
+  }
+  for (const line of text.split(/\r?\n/)) {
+    if (!line) continue;
+    const i = line.lastIndexOf(":");
+    const spec = i > 0 ? line.slice(i + 1) : "";
+    const path = RANGES.test(spec) ? line.slice(0, i) : line;
+    const r: Ranges = RANGES.test(spec)
+      ? spec.split(",").map((part) => {
+          const [a, b = a] = part.split("-").map(Number);
+          return [a, b] as [number, number];
+        })
+      : null;
+    const prev = ranges.get(path);
+    // A bare path anywhere in the list keeps the whole file.
+    ranges.set(path, prev === null || r === null ? null : [...(prev ?? []), ...r]);
+  }
+  const paths: string[] = [];
+  for (const path of ranges.keys()) {
+    const st = lstatSync(resolve(path), { throwIfNoEntry: false });
+    // Judge directories relative to cwd, so ./a.md and an absolute path through ~/.cache are not skipped.
+    const rel = relative(process.cwd(), resolve(path));
+    const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
+    const why = !outside && rel.split(sep).slice(0, -1).some(skipDir) ? "in a skipped directory" : !st ? "missing" : !st.isFile() ? "not a regular file" : !acceptsPath(path, pack) ? "not a file type this pack reads" : undefined;
+    if (why) note(`${path}: ${why}, skipped`);
+    else paths.push(path);
+  }
+  return { paths, ranges };
+}
+
+function inRanges(f: Finding, r: Ranges | undefined): boolean {
+  if (!r) return true;
+  const line = "line" in f.location ? f.location.line : undefined;
+  return line === undefined || r.some(([a, b]) => line >= a && line <= b);
+}
 
 // A file that cannot be read is reported and skipped, so one binary file does not hide the others.
 // The run still exits 2 when the file was named; one found by a directory walk only gets the note.
@@ -72,7 +129,7 @@ function tryLoad(path: string, pack?: string, lang?: Lang): Array<{ input: TextI
     return [load(path, pack, lang)];
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    process.stderr.write(`killslop: ${e.message}\n`);
+    note(e.message);
     if (named.has(path)) skipped = true;
     return [];
   }
@@ -91,8 +148,10 @@ function main(argv: string[]): number {
       lang: { type: "string" },
       git: { type: "string" },
       json: { type: "boolean" },
+      format: { type: "string" },
       "max-score": { type: "string" },
       write: { type: "boolean" },
+      "files-from": { type: "string" },
       block: { type: "boolean" },
       force: { type: "boolean" },
       help: { type: "boolean", short: "h" },
@@ -108,8 +167,17 @@ function main(argv: string[]): number {
     throw new UsageError(`unknown --lang "${values.lang}". Known: ${Object.keys(LANGS).join(", ")}`);
   const lang = values.lang as Lang | undefined;
   const color = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
-  const raw = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
-  const paths = raw && (cmd === "check" || cmd === "fix") ? expandPaths(raw, process.cwd(), values.pack ? getPack(values.pack) : undefined) : raw;
+  const filesFrom = values["files-from"];
+  const raw = rest.length ? rest : values.git || filesFrom !== undefined ? [] : process.stdin.isTTY ? null : ["-"];
+  const packArg = values.pack ? getPack(values.pack) : undefined;
+  let paths = raw && (cmd === "check" || cmd === "fix") ? expandPaths(raw, process.cwd(), packArg) : raw;
+  let ranges = new Map<string, Ranges>();
+  if (filesFrom !== undefined && (cmd === "check" || cmd === "fix")) {
+    const listed = readFilesFrom(filesFrom, packArg);
+    ranges = listed.ranges;
+    paths = [...new Set([...paths!, ...listed.paths])];
+    if (paths.length === 0 && !values.git) process.stderr.write("killslop: no files matched\n");
+  }
   implicitStdin = rest.length === 0 && !values.git;
   named = new Set(raw);
 
@@ -121,6 +189,9 @@ function main(argv: string[]): number {
 
   if (cmd === "check") {
     if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
+    if (values.format !== undefined && !["text", "json", "github"].includes(values.format))
+      throw new UsageError(`unknown --format "${values.format}". Known: text, json, github`);
+    const format = values.json ? "json" : (values.format ?? "text");
     const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
     if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
     const loaded = paths.flatMap((p) => tryLoad(p, values.pack, lang));
@@ -130,13 +201,22 @@ function main(argv: string[]): number {
     }
     let code = 0;
     const report = loaded.map(({ input, pack }) => {
-      const findings = check(input, [pack]);
+      const all = check(input, [pack]);
+      const findings = all.filter((f) => inRanges(f, ranges.get(input.path ?? "")));
       const s = score(findings, input);
       if (findings.some((f) => f.severity === "error") || (maxScore !== undefined && s > maxScore)) code = 1;
-      return { path: label(input, "<stdin>"), pack: pack.id, score: s, findings };
+      return { path: label(input, "<stdin>"), pack: pack.id, score: s, findings, older: all.length - findings.length };
     });
-    if (values.json) process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    else
+    if (format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    else if (format === "github") {
+      process.stdout.write(githubAnnotations(report));
+      const sum = process.env.GITHUB_STEP_SUMMARY;
+      if (sum) {
+        // Start on a fresh line when the file so far does not end with one.
+        const prev = existsSync(sum) ? readFileSync(sum, "utf8") : "";
+        appendFileSync(sum, (prev && !prev.endsWith("\n") ? "\n" : "") + githubSummary(report, notes));
+      }
+    } else
       for (const r of report) {
         for (const f of r.findings) {
           const loc = f.location.kind === "text" ? `${f.location.line}:${f.location.col}` : "";
@@ -148,9 +228,9 @@ function main(argv: string[]): number {
   }
 
   if (cmd === "fix") {
-    if (!raw || raw.length === 0) throw new UsageError("no input: pass files, directories or - for stdin");
+    if (!raw || (raw.length === 0 && filesFrom === undefined)) throw new UsageError("no input: pass files, directories or - for stdin");
     for (const { input, pack } of paths!.flatMap((p) => tryLoad(p, values.pack, lang))) {
-      const result = applyFixes(input.text, check(input, [pack]));
+      const result = applyFixes(input.text, check(input, [pack]).filter((f) => inRanges(f, ranges.get(input.path ?? ""))));
       if (values.write && input.path) {
         if (result.text !== input.text) writeFileSync(input.path, result.text);
         process.stdout.write(`${input.path}: ${result.applied} fixed, ${result.skipped} skipped\n`);

@@ -1,6 +1,6 @@
 # Roadmap
 
-killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2, and 0.3.0 added Chinese prose. This file says what comes next, in order, and why the other areas are not out yet.
+killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2. 0.3.0 added Chinese prose, and 0.4.0 added the GitHub Action from release 3. This file says what comes next, in order, and why the other areas are not out yet.
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
@@ -59,7 +59,7 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 
 **Diagrams.** Rules over Mermaid source first: labels that are full sentences, too many nodes in one view, decorative emoji, every node the same shape. Rendering the before and after as images is optional, for the same reason as screenshots.
 
-**GitHub Action.** Runs `check` with the `pr` pack on the PR body and with the matching pack on changed docs and code, then posts one comment with the findings.
+**GitHub Action.** Done in 0.4.0, moved ahead of the rest of release 3. `uses: fajarhide/killslop-anything@v0` checks the PR body with the `pr` pack and the lines a pull request adds with the pack each file picks. Findings show as annotations and in the job summary, and the PR comment is opt-in. Only added lines are judged. The step passes unless `fail-on` is set.
 
 ## Release 4: models and the web demo
 

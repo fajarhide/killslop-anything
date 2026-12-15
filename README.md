@@ -36,7 +36,7 @@ Node 18 or newer.
 ```sh
 killslop check notes.md docs/*.md       # findings and a score from 0 to 100
 killslop check --git HEAD               # the last commit message
-gh pr view 12 --json body -q .body | killslop check --pack commit -
+gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix notes.md                   # safe mechanical fixes, printed as a diff
 killslop fix --write notes.md           # same, written to the file
 killslop diff before.md after.md        # before and after with the score change
@@ -45,7 +45,7 @@ killslop rules --pack prose-id          # every rule in a pack
 
 `check` exits 1 when a finding has severity `error` (dashes, for now) or when the score is above `--max-score N`, and 2 on bad input. `--json` prints machine-readable output.
 
-Each input gets one pack. `--pack` wins; commit messages get `commit`; other text gets `prose-en` or `prose-id` depending on the language. Code blocks, inline code, URLs and HTML comments are never checked.
+Each input gets one pack. `--pack` wins (use `--pack pr` for a PR body, which has no subject line); commit messages get `commit`; other text gets `prose-en` or `prose-id` depending on the language. Code blocks, inline code, URLs and HTML comments are never checked.
 
 ## Commit hook
 
@@ -69,7 +69,7 @@ Copy `skill/killslop` into `~/.claude/skills/` for Claude Code. Codex and Cursor
 | --- | --- |
 | English prose | 20 rules, release 1 |
 | Indonesian prose | 16 rules, release 1 |
-| Commit messages and PR bodies | 10 rules plus the dash and word rules, release 1 |
+| Commit messages and PR bodies | 10 rules plus the dash and word rules (`commit`); the same minus the subject-line rules for PR bodies (`pr`), release 1 |
 | Web UI | planned, release 2 |
 | Code | planned, release 2 |
 | Docs | planned, release 3 |

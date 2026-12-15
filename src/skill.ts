@@ -1,6 +1,6 @@
 import type { Pack } from "./core/types";
 
-const LOOP = `1. Run \`npx killslop-anything check --json <file>\` (or pipe text with \`-\`). For a commit message use \`--pack commit\`; for the last commit use \`--git HEAD\`.
+const LOOP = `1. Run \`npx killslop-anything check --json <file>\` (or pipe text with \`-\`). For a commit message use \`--pack commit\`, for a PR body \`--pack pr\`, and for the last commit \`--git HEAD\`.
 2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
 3. Run \`check\` again on the result. Repeat until no \`error\` findings are left and the warnings that remain are ones the writer would keep.
 4. Show the before and after: save both versions and run \`npx killslop-anything diff <before> <after>\`. Its last line is the score change, for example \`score 72 -> 8 (9 findings fixed)\`.

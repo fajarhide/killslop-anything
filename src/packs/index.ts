@@ -1,9 +1,9 @@
 import type { Pack } from "../core/types";
 import { proseEn } from "./prose-en";
 import { proseId } from "./prose-id";
-import { commit } from "./commit";
+import { commit, pr } from "./commit";
 
-export const packs: Pack[] = [proseEn, proseId, commit];
+export const packs: Pack[] = [proseEn, proseId, commit, pr];
 
 export function getPack(id: string): Pack {
   const p = packs.find((x) => x.id === id);

@@ -52,8 +52,8 @@ function load(path: string, pack?: string): { input: TextInput; pack: Pack } {
   const isCommitFile = src.path !== undefined && basename(src.path) === "COMMIT_EDITMSG";
   let input = isCommitFile ? loadCommitFile(src.path!) : loadText(src);
   const chosen = choosePack(input, { pack });
-  // The commit pack only reads git messages.
-  if (chosen.id === "commit" && input.kind !== "git-message") input = { ...input, kind: "git-message" };
+  // The commit and pr packs only read git messages.
+  if ((chosen.id === "commit" || chosen.id === "pr") && input.kind !== "git-message") input = { ...input, kind: "git-message" };
   return { input, pack: chosen };
 }
 

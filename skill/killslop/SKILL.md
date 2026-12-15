@@ -9,7 +9,7 @@ Deterministic rules find the slop; you rewrite the flagged spans. The CLI never 
 
 ## Loop
 
-1. Run `npx killslop-anything check --json <file>` (or pipe text with `-`). For a commit message use `--pack commit`; for the last commit use `--git HEAD`.
+1. Run `npx killslop-anything check --json <file>` (or pipe text with `-`). For a commit message use `--pack commit`, for a PR body `--pack pr`, and for the last commit `--git HEAD`.
 2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
 3. Run `check` again on the result. Repeat until no `error` findings are left and the warnings that remain are ones the writer would keep.
 4. Show the before and after: save both versions and run `npx killslop-anything diff <before> <after>`. Its last line is the score change, for example `score 72 -> 8 (9 findings fixed)`.
@@ -21,7 +21,8 @@ Never rewrite git history. For a commit, print the improved message and let the 
 
 - `prose-en`: Prose (English)
 - `prose-id`: Prose (Indonesian)
-- `commit`: Commit messages and PR bodies
+- `commit`: Commit messages
+- `pr`: PR bodies
 
 The CLI picks one pack per input: `--pack` wins, git messages get `commit`, other text gets `prose-en` or `prose-id` by language.
 
@@ -153,6 +154,43 @@ Per rule:
 | `commit.subject-length` | warn | Long subjects get cut off in git log, GitHub and email. | Keep the subject under 72 characters; move detail to the body. |
 | `commit.subject-period` | info | A subject is a title, not a sentence. | Drop the period. |
 | `commit.generic-subject` | warn | A subject like 'Update' says nothing a reader of git log can use. | Say what changed and where: 'Fix login redirect loop'. |
+| `commit.restates-diff` | warn | The diff already says what was added; the message should say why. | Replace it with the reason for the change. |
+| `commit.summary-section` | warn | A Summary heading followed by Changes repeats itself; so does 'In summary'. | Drop the summary and keep the reason and the changes. |
+| `commit.key-changes` | warn | A template heading generated text adds by default. | List the changes without the label, or drop the list. |
+| `commit.emoji-bullets` | warn | Emoji bullets are a generated-PR look. | Use plain list items. |
+| `commit.filler-adjectives` | warn | Adjectives that praise the change instead of describing it. | Say what it does, with a number if there is one. |
+| `commit.hedging` | info | Stacked hedges hide whether the fix was verified. | Say what was tested, or say plainly it was not. |
+| `commit.empty-section` | warn | A heading with 'None' or 'N/A' under it is template filler. | Delete the section. |
+
+## Pack pr
+
+### Rewrite recipe: commit messages and PR bodies
+
+Rewrite only what `killslop check` flagged. Never rewrite git history: print the improved message, or edit the PR body when asked.
+
+- Subject: under 72 characters, imperative ("Fix", "Add"), no trailing period, says what changed and where.
+- Body: why the change was needed, then anything a reviewer must know (risk, migration, what was tested). Short is better.
+- Never add claims about testing, numbers or impact that are not in the original or the diff.
+- Keep issue references, trailers (Co-authored-by, Signed-off-by) and code exactly as they are.
+
+Per rule:
+
+- `subject-length`: shorten; move detail to the body.
+- `subject-period`: drop the period.
+- `generic-subject`: name the change: "Fix login redirect loop", not "fix bug".
+- `restates-diff`: replace "This commit adds X" with why X was needed.
+- `summary-section`, `key-changes`: drop the template headings; keep a plain list if it helps.
+- `emoji-bullets`: plain list items.
+- `filler-adjectives`: say what it does instead of praising it.
+- `hedging`: say what was verified, or say plainly it was not.
+- `empty-section`: delete the section.
+- `prose.en.*`: as in the English prose recipe.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.en.em-dash` | error | Em dashes used as a rhythm crutch are the most common tell of machine-written prose. | Use a full stop, a comma, parentheses for a real aside, or a colon before a list. |
+| `prose.en.en-dash` | error | En dashes in running text read as machine punctuation. | Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop. |
+| `prose.en.banned-words` | warn | These words show up far more in model output than in human writing and carry little meaning. | Use the plain word (use, help, strong) or a concrete fact. |
 | `commit.restates-diff` | warn | The diff already says what was added; the message should say why. | Replace it with the reason for the change. |
 | `commit.summary-section` | warn | A Summary heading followed by Changes repeats itself; so does 'In summary'. | Drop the summary and keep the reason and the changes. |
 | `commit.key-changes` | warn | A template heading generated text adds by default. | List the changes without the label, or drop the list. |

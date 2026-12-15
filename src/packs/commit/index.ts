@@ -72,4 +72,8 @@ const rules: Rule[] = [
     })),
 ];
 
-export const commit: Pack = { id: "commit", name: "Commit messages and PR bodies", inputKinds: ["git-message"], rules, recipe };
+export const commit: Pack = { id: "commit", name: "Commit messages", inputKinds: ["git-message"], rules, recipe };
+
+// A PR body has no subject line, so the rules that read the first line as one do not apply.
+const SUBJECT_RULES = new Set([`${P}.subject-length`, `${P}.subject-period`, `${P}.generic-subject`]);
+export const pr: Pack = { id: "pr", name: "PR bodies", inputKinds: ["git-message"], rules: rules.filter((r) => !SUBJECT_RULES.has(r.id)), recipe };

@@ -7,13 +7,18 @@
   "bin": {
     "killslop": "dist/cli.js"
   },
-  "files": ["dist", "skill", "AGENTS.md"],
+  "files": [
+    "dist",
+    "skill",
+    "AGENTS.md"
+  ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "test": "bun test",
-    "build": "bun build src/cli.ts --target node --outfile dist/cli.js"
+    "build": "bun build src/cli.ts --target node --outfile dist/cli.js",
+    "build:skill": "bun scripts/build-skill.ts"
   },
   "devDependencies": {
     "@types/diff": "^7.0.2",

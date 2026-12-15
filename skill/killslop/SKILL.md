@@ -1,0 +1,162 @@
+---
+name: killslop
+description: Find and fix AI slop in English or Indonesian prose, commit messages and PR bodies, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message or PR description, or to check whether text reads as AI-written.
+---
+
+# killslop
+
+Deterministic rules find the slop; you rewrite the flagged spans. The CLI never calls a model.
+
+## Loop
+
+1. Run `npx killslop-anything check --json <file>` (or pipe text with `-`). For a commit message use `--pack commit`; for the last commit use `--git HEAD`.
+2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
+3. Run `check` again on the result. Repeat until no `error` findings are left and the warnings that remain are ones the writer would keep.
+4. Show the before and after: save both versions and run `npx killslop-anything diff <before> <after>`. Its last line is the score change, for example `score 72 -> 8 (9 findings fixed)`.
+5. Safe mechanical fixes (dashes, "utilize", "in order to") can be applied with `npx killslop-anything fix --write <file>`.
+
+Never rewrite git history. For a commit, print the improved message and let the user amend it.
+
+## Packs
+
+- `prose-en`: Prose (English)
+- `prose-id`: Prose (Indonesian)
+- `commit`: Commit messages and PR bodies
+
+The CLI picks one pack per input: `--pack` wins, git messages get `commit`, other text gets `prose-en` or `prose-id` by language.
+
+## Pack prose-en
+
+### Rewrite recipe: English prose
+
+Rewrite only the spans `killslop check` flagged. Keep everything else byte for byte.
+
+- Keep the meaning. Never add a fact, number, name, source or example that is not in the original.
+- Keep the writer's voice: their words, bluntness, humor and doubts. Do not polish a rough draft into a generic one.
+- Keep code, inline code, URLs and quoted text exactly as they are.
+- End on the last concrete point. Do not add a closing summary.
+
+Per rule:
+
+- `em-dash`, `en-dash`: use a full stop, a comma, parentheses for a real aside, or a colon before a list. Ranges take "to" or a hyphen.
+- `banned-words`: use the plain word (use, help, strong, explore) or replace the word with the concrete fact it stands for.
+- `binary-contrast`: state the second half directly. "It's not X, it's Y" becomes "Y".
+- `throat-clearing`, `faux-insight`, `empty-phrase`, `rhetorical-setup`, `sycophancy`: delete the phrase and start with the point.
+- `in-order-to`: write "to".
+- `superficial-ing`: replace the trailing clause with what the fact lets the reader do, or delete it.
+- `puffery`: state the fact. Drop "pivotal", "testament", "crucial role".
+- `weasel`: name the source if the original has one; otherwise drop the attribution or the claim.
+- `summary-ending`: delete the recap paragraph, or reduce it to the next action.
+- `colon-reveal`: write one plain sentence.
+- `negative-listing`: say what it is.
+- `emoji-heading`: remove the emoji.
+- `bold-sprinkle`: keep bold on one term at most.
+- `fake-strong-verb`: use "is", or say what it does.
+- `transition-opener`: join the sentences or drop the word.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.en.em-dash` | error | Em dashes used as a rhythm crutch are the most common tell of machine-written prose. | Use a full stop, a comma, parentheses for a real aside, or a colon before a list. |
+| `prose.en.en-dash` | error | En dashes in running text read as machine punctuation. | Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop. |
+| `prose.en.banned-words` | warn | These words show up far more in model output than in human writing and carry little meaning. | Use the plain word (use, help, strong) or a concrete fact. |
+| `prose.en.binary-contrast` | warn | Setting up a straw man to knock down is a stock rhetorical move of generated text. | State Y directly. |
+| `prose.en.throat-clearing` | warn | Openers like this delay the point. | Delete the opener and start with the claim. |
+| `prose.en.faux-insight` | warn | Casts the writer as the lone expert instead of making the claim. | Cut the setup; make the claim. |
+| `prose.en.empty-phrase` | warn | Filler that delays the point. | Delete it and keep the rest of the sentence. |
+| `prose.en.in-order-to` | info | Three words where one works. | Write 'to'. |
+| `prose.en.superficial-ing` | warn | A trailing participle that claims meaning without showing it. | Say what the fact lets the reader do, or cut it. |
+| `prose.en.puffery` | warn | Tells the reader something matters instead of showing why. | State the fact and let the reader judge. |
+| `prose.en.weasel` | info | A claim with no source. | Name the source or cut the claim. |
+| `prose.en.summary-ending` | warn | The reader was just there; a recap adds nothing. | End on the last concrete point or next step. |
+| `prose.en.colon-reveal` | info | Fake drama: a label, a colon, then the point. | Write it as one plain sentence. |
+| `prose.en.rhetorical-setup` | warn | A question or tease standing in for the point. | Make the point. |
+| `prose.en.negative-listing` | warn | 'Not a X. Not a Y. A Z.' is a stock build-up. | Just say Z. |
+| `prose.en.sycophancy` | warn | Chat-assistant filler left in the text. | Delete it. |
+| `prose.en.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
+| `prose.en.bold-sprinkle` | info | Bold on many words in one paragraph stops meaning anything. | Keep bold for one term or none. |
+| `prose.en.fake-strong-verb` | info | A dressed-up 'is'. | Use 'is', or say what it does. |
+| `prose.en.transition-opener` | info | Additionally, Furthermore and Moreover stack sentences without connecting them. | Join the sentences or drop the word. |
+
+## Pack prose-id
+
+### Rewrite recipe: Indonesian prose
+
+Rewrite only the spans `killslop check` flagged. Keep everything else byte for byte. Write the rewrite in Indonesian, in the register of the original (casual stays casual, formal stays formal).
+
+- Keep the meaning. Never add a fact, number, name, source or example that is not in the original.
+- Keep the writer's voice, including slang and code-switching that was already there.
+- Keep code, inline code, URLs and quoted text exactly as they are.
+- End on the last concrete point. Do not add a closing summary or "semoga bermanfaat".
+
+Per rule:
+
+- `em-dash`, `en-dash`: use a full stop or a comma. Ranges take "sampai" or a hyphen.
+- `sycophancy`, `mari-kita`, `di-era`, `empty-phrase`, `filler`: delete the phrase and start with the point.
+- `binary-contrast`: state the second half directly. "Ini bukan soal X, melainkan Y" becomes "Y".
+- `summary-ending`: delete the recap paragraph, or reduce it to the next action.
+- `puffery`: state the fact. Drop "peran penting", "tonggak", "bukti nyata".
+- `stock-words`: use the plain word (penting, perlu, lengkap, naik banyak) or the number behind it.
+- `superficial-analysis`: say what the fact lets the reader do, or cut the sentence.
+- `weasel`: name the source and year if the original has them; otherwise drop the attribution.
+- `transition-opener`: join the sentences or drop the word.
+- `listicle-opener`: give the list directly.
+- `emoji-heading`: remove the emoji.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.id.em-dash` | error | Em dashes used as a rhythm crutch are the most common tell of machine-written prose. | Use a full stop, a comma, parentheses for a real aside, or a colon before a list. |
+| `prose.id.en-dash` | error | En dashes in running text read as machine punctuation. | Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop. |
+| `prose.id.sycophancy` | warn | Chat-assistant pleasantries left in the text. | Delete them. |
+| `prose.id.mari-kita` | warn | A stock opener translated from 'let's dive in'. | Start with the point. |
+| `prose.id.di-era` | warn | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
+| `prose.id.binary-contrast` | warn | A straw man set up to be knocked down. | State Y directly. |
+| `prose.id.empty-phrase` | warn | Filler that delays the point. | Delete it and keep the rest of the sentence. |
+| `prose.id.summary-ending` | warn | The reader was just there; a recap adds nothing. | End on the last concrete point or next step. |
+| `prose.id.puffery` | warn | Tells the reader something matters instead of showing why. | State the fact. |
+| `prose.id.stock-words` | warn | Loanwords that model output overuses and that say little. | Use the plain Indonesian word or the concrete fact. |
+| `prose.id.superficial-analysis` | warn | Claims meaning without showing it. | Say what the fact lets the reader do, or cut it. |
+| `prose.id.weasel` | info | A claim with no source. | Name the source or cut the claim. |
+| `prose.id.transition-opener` | info | Stock transitions stack sentences without connecting them. | Join the sentences or drop the word. |
+| `prose.id.filler` | info | Bureaucratic filler. | Delete it. |
+| `prose.id.listicle-opener` | info | A listicle opener announcing a list instead of giving it. | Give the list. |
+| `prose.id.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
+
+## Pack commit
+
+### Rewrite recipe: commit messages and PR bodies
+
+Rewrite only what `killslop check` flagged. Never rewrite git history: print the improved message, or edit the PR body when asked.
+
+- Subject: under 72 characters, imperative ("Fix", "Add"), no trailing period, says what changed and where.
+- Body: why the change was needed, then anything a reviewer must know (risk, migration, what was tested). Short is better.
+- Never add claims about testing, numbers or impact that are not in the original or the diff.
+- Keep issue references, trailers (Co-authored-by, Signed-off-by) and code exactly as they are.
+
+Per rule:
+
+- `subject-length`: shorten; move detail to the body.
+- `subject-period`: drop the period.
+- `generic-subject`: name the change: "Fix login redirect loop", not "fix bug".
+- `restates-diff`: replace "This commit adds X" with why X was needed.
+- `summary-section`, `key-changes`: drop the template headings; keep a plain list if it helps.
+- `emoji-bullets`: plain list items.
+- `filler-adjectives`: say what it does instead of praising it.
+- `hedging`: say what was verified, or say plainly it was not.
+- `empty-section`: delete the section.
+- `prose.en.*`: as in the English prose recipe.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.en.em-dash` | error | Em dashes used as a rhythm crutch are the most common tell of machine-written prose. | Use a full stop, a comma, parentheses for a real aside, or a colon before a list. |
+| `prose.en.en-dash` | error | En dashes in running text read as machine punctuation. | Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop. |
+| `prose.en.banned-words` | warn | These words show up far more in model output than in human writing and carry little meaning. | Use the plain word (use, help, strong) or a concrete fact. |
+| `commit.subject-length` | warn | Long subjects get cut off in git log, GitHub and email. | Keep the subject under 72 characters; move detail to the body. |
+| `commit.subject-period` | info | A subject is a title, not a sentence. | Drop the period. |
+| `commit.generic-subject` | warn | A subject like 'Update' says nothing a reader of git log can use. | Say what changed and where: 'Fix login redirect loop'. |
+| `commit.restates-diff` | warn | The diff already says what was added; the message should say why. | Replace it with the reason for the change. |
+| `commit.summary-section` | warn | A Summary heading followed by Changes repeats itself; so does 'In summary'. | Drop the summary and keep the reason and the changes. |
+| `commit.key-changes` | warn | A template heading generated text adds by default. | List the changes without the label, or drop the list. |
+| `commit.emoji-bullets` | warn | Emoji bullets are a generated-PR look. | Use plain list items. |
+| `commit.filler-adjectives` | warn | Adjectives that praise the change instead of describing it. | Say what it does, with a number if there is one. |
+| `commit.hedging` | info | Stacked hedges hide whether the fix was verified. | Say what was tested, or say plainly it was not. |
+| `commit.empty-section` | warn | A heading with 'None' or 'N/A' under it is template filler. | Delete the section. |

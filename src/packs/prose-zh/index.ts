@@ -7,9 +7,9 @@ import recipe from "./recipe.md" with { type: "text" };
 const P = "prose.zh";
 const re = (s: string, f = "gm") => new RegExp(s, f);
 
-// The closing "hope this helps" sentence, Simplified and Traditional, with what trails it up to the stop.
+// The closing "hope this helps" sentence, Simplified and Traditional, up to its stop. The tail is bounded to stay linear.
 const HOPE = re(
-  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助[^。！？!?\\n]{0,10}[。！？!?～~]*`,
+  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助[^。！？!?\\n]{0,60}[。！？!?]*`,
 );
 const LEFTOVERS = [
   re(`${ZH_SENT}[当當]然可以[！!]`),
@@ -22,11 +22,15 @@ const LEFTOVERS = [
 
 const blank = (c: string | undefined) => c === " " || c === "\t";
 
-// The fix deletes the sentence only when it closes a line; a sentence alone on its line takes the whitespace before it too.
-function hopeFix(text: string, s: number, e: number): [number, number] | undefined {
-  while (blank(text[e])) e++;
-  if (e < text.length && text[e] !== "\n" && text[e] !== "\r") return;
-  if (s === 0 || text[s - 1] === "\n") while (s > 0 && /\s/.test(text[s - 1])) s--;
+// The fix deletes the sentence only when it ends with a stop (or the text) and closes its paragraph.
+// A sentence that is a whole paragraph takes the break before it, or after it at the start of the text.
+function hopeFix(text: string, ends: Set<number>, s: number, e: number): [number, number] | undefined {
+  const stopped = /[。！？.!?]$/.test(text.slice(s, e));
+  while (blank(text[e]) || text[e] === "\r") e++;
+  if (!ends.has(e) && e < text.length) return;
+  if (!stopped && e < text.length) return;
+  if (s === 0) while (/\s/.test(text[e] ?? "")) e++;
+  else if (text[s - 1] === "\n") while (s > 0 && /\s/.test(text[s - 1])) s--;
   return [s, e];
 }
 
@@ -37,10 +41,11 @@ const assistantLeftover = customRule(
   },
   (input, rule) => {
     const out: Finding[] = [];
+    const ends = new Set(zhParagraphs(input.masked).map(([, e]) => e));
     for (const m of input.masked.matchAll(HOPE)) {
       const s = m.index!, e = s + m[0].length;
       const lead = m[0].length - m[0].trimStart().length;
-      const span = hopeFix(input.text, s, e);
+      const span = hopeFix(input.text, ends, s, e);
       out.push(span ? finding(rule, input, span[0], span[1], "") : finding(rule, input, s + lead, e));
     }
     for (const p of LEFTOVERS) for (const m of input.masked.matchAll(p)) out.push(finding(rule, input, m.index!, m.index! + m[0].length));
@@ -49,8 +54,9 @@ const assistantLeftover = customRule(
 );
 
 // Runs on the raw text: the masker blanks every URL, and these tokens live in URLs.
-const UTM = /[?&]utm_source=(?:chatgpt\.com|openai(?:\.com)?)(?=[&#\s)\]>"'<]|$)/g;
-const TURN = /(?<![A-Za-z0-9])(?:[-]?(?:cite)?[-]?turn\d+(?:search|news|view|fetch|file|image|product|forum|academia)\d+[-]?)+/g;
+// The value ends at any character a URL value cannot continue with: CJK, full-width or closing punctuation, a final dot.
+const UTM = /[?&]utm_source=(?:chatgpt\.com|openai(?:\.com)?)(?![\w~%+\-\/=]|\.\w)/g;
+const TURN = /(?<![A-Za-z0-9])(?:[\ue200-\ue2ff]?(?:cite)?[\ue200-\ue2ff]?turn\d+(?:search|news|view|fetch|file|image|product|forum|academia)\d+[\ue200-\ue2ff]?)+/g;
 
 const citationArtifact = customRule(
   {
@@ -72,14 +78,17 @@ const citationArtifact = customRule(
     for (const m of text.matchAll(TURN)) {
       let s = m.index!;
       if (inCode(s)) continue;
+      let e = m.index! + m[0].length;
       while (blank(text[s - 1])) s--;
-      out.push(finding(rule, input, s, m.index! + m[0].length, ""));
+      // At line start the token takes the blanks after it, so no stray space is left.
+      if (s === 0 || text[s - 1] === "\n") while (blank(text[e])) e++;
+      out.push(finding(rule, input, s, e, ""));
     }
     return out;
   },
 );
 
-const ERA = /^在(?:(?:[当當]今|[这這][个個])[^。！？\n]{0,20}?[时時]代|[^。！？\n]{1,20}?(?:飞速|飛速|迅速|快速|高速|蓬勃)[发發]展的今天)/;
+const ERA = /^在(?:(?:[当當]今|[这這][个個])[^。！？\n]{0,20}?[时時]代(?![码碼])|[^。！？\n]{1,20}?(?:飞速|飛速|迅速|快速|高速|蓬勃)[发發]展的今天)/;
 
 const eraOpener = customRule(
   {

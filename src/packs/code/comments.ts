@@ -200,11 +200,14 @@ const banner = wholeCommentRule(
   "alone",
 );
 
+const END_KW = "if|else|for|foreach|while|loop|function|func|fn|method|class|switch|case|struct|impl|module|namespace|try|catch|block|interface|trait|match|select";
 const endMarker = wholeCommentRule(
   { id: `${P}.end-marker`, name: "end-of-block marker", severity: "info",
     why: "Markers like `// end if` repeat what the closing brace and the indentation already show.",
     howToFix: "Delete the marker; if the block is too long to follow, split it." },
-  /^(?:\/\/+|#+|\/\*+)[ \t]*end[ \t]*(?:of[ \t]+(?:the[ \t]+)?)?(?:if|else|for|foreach|while|loop|function|func|fn|method|class|switch|case|struct|impl|module|namespace|try|catch|block|interface|trait|match|select)\b(?:[ \t]+[\w.:$]+(?:\(\))?)?[ \t.;]*(?:\*+\/)?$/i,
+  new RegExp(String.raw`^(?:\/\/+|#+|\/\*+)[ \t]*(?:end|End|END)[ \t]*(?:of[ \t]+(?:the[ \t]+)?)?(?:${END_KW}|${END_KW.toUpperCase()})\b` +
+    // Case-sensitive on purpose: a name only counts after function, method or class, and only when it looks like code.
+    String.raw`(?:(?<=function|method|class|FUNCTION|METHOD|CLASS)[ \t]+(?:[A-Za-z_$][\w$]*\(\)|[a-z$]*[A-Z_$0-9][\w$]*))?[ \t.;]*(?:\*+\/)?$`),
   "always",
 );
 

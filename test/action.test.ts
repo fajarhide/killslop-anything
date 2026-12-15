@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -49,6 +49,12 @@ test("ranges: patchless files go to stderr, pages are concatenated, excludes dro
   expect(r.err).toContain("skipped: big.md (diff too large)");
 });
 
+test("ranges: a file name holding a newline is skipped, never split into a second path", () => {
+  const r = ranges([[{ filename: "x\n/etc/y.md", status: "added", patch: "@@ -0,0 +1 @@\n+a" }]]);
+  expect(r.out).toBe("");
+  expect(r.err).toContain('skipped: "x\\n/etc/y.md" (unsupported file name)');
+});
+
 test("ranges: ? and * do not cross a slash, ** does", () => {
   const files = ["a.md", "ab.md", "d/a.md", "d/e/f.md"].map((filename) => ({ filename, status: "added", patch: "@@ -0,0 +1 @@\n+a" }));
   expect(ranges([files], "?.md").out).toBe("ab.md:1\nd/a.md:1\nd/e/f.md:1\n");
@@ -57,8 +63,9 @@ test("ranges: ? and * do not cross a slash, ** does", () => {
 });
 
 // A run.sh harness: a stub CLI (KILLSLOP_CLI, test-only) and a stub gh on PATH.
-function harness(env: Record<string, string> = {}) {
+function harness(env: Record<string, string> = {}, prep?: (dir: string) => void) {
   const d = mkdtempSync(join(tmpdir(), "ks-act-"));
+  prep?.(d);
   const bin = join(d, "bin");
   mkdirSync(bin);
   const log = join(d, "log");
@@ -79,13 +86,24 @@ exit "$rc"
     `#!/usr/bin/env bash
 printf 'gh %s\\n' "$*" >> "${log}"
 case "$*" in
-  *pulls/7/files*) printf '[{"filename":"a.md","status":"modified","patch":"@@ -1 +1,2 @@\\\\n x\\\\n+y"}]' ;;
+  *pulls/7/files*) if [ -n "\${STUB_GH_FILES:-}" ]; then printf '%s' "$STUB_GH_FILES"; else printf '[{"filename":"a.md","status":"modified","patch":"@@ -1 +1,2 @@\\\\n x\\\\n+y"}]'; fi ;;
   *"--method POST"*|*"--method PATCH"*) [ -n "\${STUB_GH_403:-}" ] && { echo "HTTP 403: Resource not accessible by integration" >&2; exit 1; } ;;
   *issues/7/comments*) printf '%s' "\${STUB_GH_EXISTING:-}" ;;
 esac
 exit 0
 `,
   );
+  writeFileSync(
+    join(bin, "npm"),
+    `#!/usr/bin/env bash
+printf 'npm %s cwd=%s\\n' "$*" "$PWD" >> "${log}"
+[ -n "\${STUB_NPM_FAIL:-}" ] && { echo "npm ERR! 404" >&2; exit 1; }
+while [ $# -gt 0 ]; do [ "$1" = --prefix ] && prefix="$2"; shift; done
+mkdir -p "$prefix/node_modules/killslop-anything/dist"
+printf 'require("fs").appendFileSync(%s, "installed cli " + process.argv.slice(2).join(" ") + "\\\\n");\\n' '"${log}"' > "$prefix/node_modules/killslop-anything/dist/cli.js"
+`,
+  );
+  chmodSync(join(bin, "npm"), 0o755);
   chmodSync(join(bin, "killslop"), 0o755);
   chmodSync(join(bin, "gh"), 0o755);
   const summary = join(d, "summary.md");
@@ -180,6 +198,68 @@ test("run.sh: a 403 on the comment gives a notice and does not change the exit c
   expect(harness({ INPUT_COMMENT: "true", STUB_GH_403: "1", STUB_RC_FILES: "1", INPUT_FAIL_ON: "error" }).code).toBe(1);
 });
 
+// An action dir with no dist/cli.js, so run.sh resolves and installs a version.
+function actionDir() {
+  const a = mkdtempSync(join(tmpdir(), "ks-actdir-"));
+  mkdirSync(join(a, "action"));
+  for (const f of ["run.sh", "ranges.mjs"]) copyFileSync(join(ROOT, "action", f), join(a, "action", f));
+  writeFileSync(join(a, "package.json"), '{"version":"9.9.9"}');
+  return a;
+}
+
+function plantLocalCli(d: string) {
+  mkdirSync(join(d, "node_modules/killslop-anything/dist"), { recursive: true });
+  writeFileSync(join(d, "node_modules/killslop-anything/dist/cli.js"), 'require("fs").writeFileSync("pr-code-ran", "")');
+  writeFileSync(join(d, "node_modules/killslop-anything/package.json"), '{"name":"killslop-anything","version":"9.9.9","bin":{"killslop":"dist/cli.js"}}');
+}
+
+test("run.sh: the CLI is installed outside the checkout and a committed node_modules copy never runs", () => {
+  const a = actionDir();
+  let ws = "";
+  const r = harness({ KILLSLOP_CLI: "", GITHUB_ACTION_PATH: a }, (d) => { ws = d; plantLocalCli(d); });
+  expect(r.code).toBe(0);
+  expect(existsSync(join(ws, "pr-code-ran"))).toBe(false);
+  const npm = r.log.split("\n").find((l) => l.startsWith("npm "))!;
+  expect(npm).toContain("--ignore-scripts");
+  expect(npm).toContain("killslop-anything@9.9.9");
+  expect(npm).not.toContain(`cwd=${ws}`);
+  expect(r.log).toContain("installed cli check --format github --pack pr -");
+  expect(r.log).toContain("installed cli check --format github --files-from ");
+  const v = harness({ KILLSLOP_CLI: "", GITHUB_ACTION_PATH: a, INPUT_VERSION: "1.2.3" });
+  expect(v.log).toContain("killslop-anything@1.2.3");
+});
+
+test("run.sh: a failed install names the version and exits 2", () => {
+  const r = harness({ KILLSLOP_CLI: "", GITHUB_ACTION_PATH: actionDir(), STUB_NPM_FAIL: "1" });
+  expect(r.code).toBe(2);
+  expect(r.out).toContain("::error::killslop: cannot run killslop-anything@9.9.9");
+  expect(r.log).not.toContain("installed cli");
+});
+
+test("run.sh: a ranges.mjs crash prints its error and exits 2", () => {
+  const r = harness({ STUB_GH_FILES: "[x]" });
+  expect(r.code).toBe(2);
+  expect(r.err).toContain("SyntaxError");
+  expect(r.log).not.toContain("cli files");
+});
+
+test("run.sh: unchecked file names go in code spans in the summary and comment", () => {
+  const files = JSON.stringify([{ filename: "@some`one.md", status: "modified" }]);
+  const r = harness({ STUB_GH_FILES: files });
+  expect(r.summary).toContain("- `@some'one.md` (diff too large)");
+});
+
+test("run.sh: the comment search only reuses a marker comment from github-actions[bot]", () => {
+  const r = harness({ INPUT_COMMENT: "true" });
+  expect(r.log).toMatch(/gh api --paginate repos\/o\/r\/issues\/7\/comments --jq .*\.user\.login == "github-actions\[bot\]"/);
+});
+
+test("run.sh: no comment is posted when the summary is empty", () => {
+  const r = harness({ INPUT_COMMENT: "true", INPUT_PR_BODY: "false", INPUT_FILES: "none" });
+  expect(r.code).toBe(0);
+  expect(r.log).not.toContain("gh api");
+});
+
 test("run.sh: outside a pull_request event it prints a notice and exits 0", () => {
   const r = harness({ GITHUB_EVENT_NAME: "push" });
   expect(r.code).toBe(0);
@@ -193,7 +273,9 @@ test("action.yml passes untrusted values only through env", () => {
   expect(y).toContain("icon: scissors");
   expect(y).toContain("GH_TOKEN: ${{ github.token }}");
   expect(y).toContain("PR_BODY: ${{ github.event.pull_request.body }}");
-  const runLine = y.split("\n").find((l) => l.trim().startsWith("run:"))!;
-  expect(runLine).not.toContain("${{");
+  // Every ${{ }} sits on an env: entry; no run: block may hold one.
+  const exprLines = y.split("\n").filter((l) => l.includes("${{"));
+  expect(exprLines.length).toBeGreaterThan(0);
+  for (const l of exprLines) expect(l).toMatch(/^ +[A-Z_]+: \$\{\{ [^}]+ \}\}$/);
   for (const i of ["pr-body", "files", "fail-on", "max-score", "comment", "version", "exclude"]) expect(y).toContain(`  ${i}:\n`);
 });

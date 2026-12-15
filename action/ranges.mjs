@@ -60,7 +60,13 @@ function toRanges(lines) {
 const excludes = (process.env.KILLSLOP_EXCLUDE ?? "").split("\n").map((s) => s.trim()).filter(Boolean).map(globToRegExp);
 let list = "";
 for (const f of pages(readFileSync(0, "utf8"))) {
-  if (f.status === "removed" || excludes.some((re) => re.test(f.filename))) continue;
+  if (f.status === "removed") continue;
+  // A newline in a name would inject extra lines (any path) into the list.
+  if (/[\r\n]/.test(f.filename)) {
+    process.stderr.write(`skipped: ${JSON.stringify(f.filename)} (unsupported file name)\n`);
+    continue;
+  }
+  if (excludes.some((re) => re.test(f.filename))) continue;
   if (f.patch === undefined) {
     if (f.additions !== 0) process.stderr.write(`skipped: ${f.filename} (diff too large)\n`);
     continue;

@@ -13,7 +13,7 @@ inputs:
     description: "`changed` checks the lines the PR adds; `none` skips files."
     default: changed
   fail-on:
-    description: "`none` never fails on findings, `error` fails on any error-level finding, `score` fails when a score is above max-score."
+    description: "`none` never fails on findings, `error` fails on any error-level finding, `score` fails when any score is above max-score or any finding is an error."
     default: none
   max-score:
     description: Used only with fail-on score.

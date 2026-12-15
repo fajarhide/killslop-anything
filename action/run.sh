@@ -39,11 +39,13 @@ else
   if [ -z "$version" ]; then
     version="$(node -p 'require(process.argv[1]).version' "$action_path/package.json")"
   fi
-  cli=(npx --yes "killslop-anything@$version")
-  if ! "${cli[@]}" rules >/dev/null 2>&1; then
+  # Install outside the checkout: npx would prefer a node_modules copy the PR commits.
+  if ! (cd "$tmp" && npm install --prefix "$tmp/cli" --no-save --ignore-scripts --no-audit --no-fund "killslop-anything@$version") >"$tmp/npm.log" 2>&1; then
+    cat "$tmp/npm.log" >&2
     echo "::error::killslop: cannot run killslop-anything@$version"
     exit 2
   fi
+  cli=(node "$tmp/cli/node_modules/killslop-anything/dist/cli.js")
 fi
 
 args=(check --format github)
@@ -62,10 +64,15 @@ fi
 rc_files=0
 if [ "$files_mode" = changed ]; then
   gh api --paginate "repos/$repo/pulls/$pr/files" >"$tmp/api.json"
-  KILLSLOP_EXCLUDE="${INPUT_EXCLUDE:-}" node "$action_path/action/ranges.mjs" <"$tmp/api.json" >"$tmp/list" 2>"$tmp/skipped"
+  if ! KILLSLOP_EXCLUDE="${INPUT_EXCLUDE:-}" node "$action_path/action/ranges.mjs" <"$tmp/api.json" >"$tmp/list" 2>"$tmp/skipped"; then
+    cat "$tmp/skipped" >&2
+    exit 2
+  fi
   if [ -s "$tmp/skipped" ]; then
     cat "$tmp/skipped" >&2
-    { printf '\nNot checked:\n\n'; sed 's/^/- /' "$tmp/skipped"; } >>"$tmp/files.md"
+    # Names go in code spans so they cannot ping users or render as Markdown; a backtick becomes '.
+    # shellcheck disable=SC2016
+    { printf '\nNot checked:\n\n'; sed -e "s/\`/'/g" -e 's/^skipped: \(.*\) (\([^()]*\))$/- `\1` (\2)/' "$tmp/skipped"; } >>"$tmp/files.md"
   fi
   GITHUB_STEP_SUMMARY="$tmp/files.md" "${cli[@]}" "${args[@]}" --files-from "$tmp/list" || rc_files=$?
 fi
@@ -76,7 +83,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then cat "$tmp/summary.md" >>"$GITHUB_STEP
 post_comment() {
   local id
   { printf '<!-- killslop -->\n'; cat "$tmp/summary.md"; } >"$tmp/comment.md"
-  id="$(gh api --paginate "repos/$repo/issues/$pr/comments" --jq '.[] | select(.body | startswith("<!-- killslop -->")) | .id' | head -n 1)" || return 1
+  id="$(gh api --paginate "repos/$repo/issues/$pr/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- killslop -->"))) | .id' | head -n 1)" || return 1
   if [ -n "$id" ]; then
     gh api --method PATCH "repos/$repo/issues/comments/$id" -F "body=@$tmp/comment.md" >/dev/null || return 1
   else
@@ -84,12 +91,13 @@ post_comment() {
   fi
 }
 
-if [ "${INPUT_COMMENT:-false}" = true ] && ! post_comment; then
+if [ "${INPUT_COMMENT:-false}" = true ] && [ -s "$tmp/summary.md" ] && ! post_comment; then
   echo "::notice::killslop: could not post a comment (read-only token on fork PRs)"
 fi
 
 for rc in "$rc_body" "$rc_files"; do
   if [ "$rc" -gt 1 ]; then exit "$rc"; fi
 done
+# The CLI exits 1 for an error-level finding and for a score above --max-score alike.
 if [ "$fail_on" != none ] && { [ "$rc_body" -eq 1 ] || [ "$rc_files" -eq 1 ]; }; then exit 1; fi
 exit 0

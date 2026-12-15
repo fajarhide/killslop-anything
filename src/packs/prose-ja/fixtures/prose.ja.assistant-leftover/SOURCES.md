@@ -1,0 +1,1 @@
+<!-- flag.md translates "Absolutely! Here's an in-depth essay" and the "Certainly!" opener quoted under "Collaborative communication" in English Wikipedia, Wikipedia:Signs of AI writing. flag-4.md follows its "Statements about knowledge cutoffs" section. -->

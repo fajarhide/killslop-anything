@@ -54,3 +54,19 @@ test("choosePack: Chinese text picks prose-zh", () => {
   const input = loadText({ path: "note.md", text: "部署分三步。首先备份数据库，然后停止旧版本的服务，最后启动新版本并检查日志。" });
   expect(choosePack(input, {}).id).toBe("prose-zh");
 });
+
+test("choosePack: Japanese text picks prose-ja", () => {
+  const input = loadText({ path: "note.md", text: "デプロイは三段階です。まずデータベースをバックアップし、次に古いサービスを止め、最後に新しい版を起動します。" });
+  expect(choosePack(input, {}).id).toBe("prose-ja");
+});
+
+test("detectLanguage: ja needs 15% kana and 35% Han plus kana", () => {
+  expect(detectLanguage("我".repeat(85) + "ア".repeat(15))).toBe("ja");
+  expect(detectLanguage("我".repeat(86) + "ア".repeat(14))).not.toBe("ja"); // 14% kana
+  expect(detectLanguage("ア".repeat(15) + "我".repeat(20) + "x".repeat(65))).toBe("ja");
+  expect(detectLanguage("ア".repeat(15) + "我".repeat(19) + "x".repeat(66))).not.toBe("ja"); // 34% Han plus kana
+});
+
+test("detectLanguage: halfwidth prolonged sound mark counts as kana", () => {
+  expect(detectLanguage("我".repeat(85) + "ｰ".repeat(15))).toBe("ja");
+});

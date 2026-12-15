@@ -22,6 +22,7 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `prose-en`: Prose (English)
 - `prose-id`: Prose (Indonesian)
 - `prose-zh`: Prose (Chinese)
+- `prose-ja`: Prose (Japanese)
 - `commit`: Commit messages
 - `pr`: PR bodies
 - `code`: Source code comments and leftovers
@@ -164,6 +165,35 @@ Per rule:
 | `prose.zh.connector-opener` | info | Paragraph after paragraph opens with the same kind of connector. | Vary the openers or drop them. |
 | `prose.zh.dash-density` | info | Dashes used as a rhythm habit. | Keep one where a pause is meant; use a comma or full stop elsewhere. |
 | `prose.zh.bold-label` | info | A bold label and a colon on every line turns prose into a slide. | Write the points as sentences or a plain list. |
+
+## Pack prose-ja
+
+### Rewrite recipe: Japanese prose
+
+Rewrite only the spans `killslop check` flagged. Keep everything else byte for byte. Write the rewrite in Japanese, in the register of the original.
+
+- Keep the meaning. Never add a fact, number, name, source or example that is not in the original.
+- Keep code, inline code, URLs and quoted text exactly as they are.
+
+Per rule:
+
+- `assistant-leftover`: delete the chat leftover (もちろんです！, 素晴らしい質問ですね, AI言語モデルとして, 私の知識は…時点).
+- `helpful-closer`: end on the last real point instead of 参考になれば幸いです or ご不明な点があれば. Keep it if the writer would say it.
+- `citation-artifact`: remove the `utm_source=chatgpt.com` parameter or the `turn0search0` style token. Both have a fix.
+- `emoji-heading`: remove the emoji from the heading.
+- `seo-closer`: end the post on the last real point instead of いかがでしたか.
+- `first-second-last`: keep まず, 次に, 最後に only where the steps really happen in that order. Otherwise join the points into sentences.
+- `era-opener`: delete the 現代社会において or 近年…が注目を集めています opener and start with the fact.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `prose.ja.assistant-leftover` | warn | Chat-assistant phrases left in the text. | Delete them. |
+| `prose.ja.helpful-closer` | info | A courtesy closer that AI ends almost every answer with. | End on the last real point, or keep it if you would say it yourself. |
+| `prose.ja.citation-artifact` | warn | Tracking tags and citation tokens a chatbot leaves when its answer is pasted. | Remove the parameter or the token. |
+| `prose.ja.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
+| `prose.ja.seo-closer` | info | The SEO-blog sign-off question that adds nothing. | End the post on the last real point. |
+| `prose.ja.first-second-last` | info | A three-step scaffold that orders points without connecting them. | Keep the steps that are real steps; join the rest. |
+| `prose.ja.era-opener` | info | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
 
 ## Pack commit
 

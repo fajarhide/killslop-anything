@@ -10,7 +10,7 @@ const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 export function detectLanguage(text: string): "en" | "id" | "zh" | "ja" {
   const letters = count(text, /\p{L}/gu);
   if (letters > 0) {
-    const kana = count(text, /[\p{Script=Hiragana}\p{Script=Katakana}ー]/gu);
+    const kana = count(text, /[\p{Script=Hiragana}\p{Script=Katakana}ーｰ]/gu);
     const han = count(text, /\p{Script=Han}/gu);
     const other = count(text, /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu);
     if (kana / letters >= 0.15 && (han + kana) / letters >= 0.35) return "ja";

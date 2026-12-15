@@ -3,8 +3,8 @@ import type { Finding, Input, Severity } from "./types";
 const WEIGHT: Record<Severity, number> = { error: 10, warn: 4, info: 1 };
 const WORD_FLOOR = 50;
 
-const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+/gu;
-const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
+const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ーｰ]+/gu;
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}ーｰ]/u;
 const segmenters = new Map<string, { ctor: unknown; seg: Intl.Segmenter }>();
 
 // CJK runs count dictionary words from Intl.Segmenter (ja when the run has kana, else zh), or one per character when it is missing.

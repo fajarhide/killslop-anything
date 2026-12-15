@@ -1,0 +1,3 @@
+Bump timeout to 30 s
+
+The test took 22 s on CI; 10 s was too tight.

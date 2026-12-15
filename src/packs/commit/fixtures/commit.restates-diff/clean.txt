@@ -1,0 +1,3 @@
+Add rate limiter
+
+The API fell over at 500 rps last Friday. Limit each key to 100 rps.

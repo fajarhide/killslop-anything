@@ -1,0 +1,4 @@
+Add cache
+
+- ✅ cache reads
+- 🚀 faster startup

@@ -1,0 +1,3 @@
+Add rate limiter
+
+This commit adds a rate limiter to the API.

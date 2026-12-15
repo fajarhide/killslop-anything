@@ -1,0 +1,3 @@
+Improve logging
+
+Adds enhanced error handling.

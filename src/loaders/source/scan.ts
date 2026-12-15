@@ -95,6 +95,12 @@ export function scan(text: string, lang: Lang): Views {
       continue;
     }
 
+    // Shell `\'`, `\"` and `\#` outside quotes are literal characters, not a quote or comment.
+    if (spec.shellHash && c === "\\") {
+      prev = i + 1;
+      i += 2;
+      continue;
+    }
     if (lineCommentAt(text, i, spec)) {
       let end = text.indexOf("\n", i);
       if (end < 0) end = n;

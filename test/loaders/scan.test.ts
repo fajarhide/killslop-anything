@@ -147,6 +147,12 @@ test("sh: $'...' with an escaped quote", () => {
   expect(views("echo $'it\\'s' # c", "sh").comments.trim()).toBe("# c");
 });
 
+test("sh: a backslash outside quotes escapes the next character", () => {
+  expect(views("echo it\\'s # c\n'x # y'", "sh").comments.trim()).toBe("# c");
+  expect(views('echo say\\"hi # c\n"x # y"', "sh").comments.trim()).toBe("# c");
+  expect(views("echo \\# x # c", "sh").comments.trim()).toBe("# c");
+});
+
 test("tf: #, // and /* */ are comments; ${} inside strings is code", () => {
   const v = views('a = "${b} # no" # yes', "tf");
   expect(v.comments.trim()).toBe("# yes");

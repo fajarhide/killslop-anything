@@ -18,7 +18,7 @@ const run = (args: string[], stdin = "") => {
 // The published CLI runs on Node, whose regex engine backtracks where Bun's does not.
 function nodeCheck(text: string): { ms: number; code: number | null; out: string; err: string } {
   const dir = mkdtempSync(join(tmpdir(), "ks-node-"));
-  const out = join(dir, "cli.js");
+  const out = join(dir, "cli.mjs"); // .mjs: Node 18 does not detect ESM in a .js file without package.json
   const b = Bun.spawnSync(["bun", "build", CLI, "--target", "node", "--outfile", out]);
   if (b.exitCode !== 0) throw new Error(b.stderr.toString());
   const f = join(dir, "in.md");

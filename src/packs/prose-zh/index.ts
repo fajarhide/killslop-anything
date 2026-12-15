@@ -8,9 +8,9 @@ const P = "prose.zh";
 const re = (s: string, f = "gm") => new RegExp(s, f);
 
 // The closing "hope this helps" sentence, Simplified and Traditional, up to its stop. The tail is bounded to stay linear.
-// An ASCII dot ends it unless a letter or digit follows at once, so v1.2 and example.com stay inside.
+// An ASCII dot ends it unless a Latin letter or digit sits on both sides, so v1.2 and example.com stay inside.
 const HOPE = re(
-  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助(?:[^。！？.!?\\n]|\\.(?=[A-Za-z0-9])){0,60}[。！？.!?]*`,
+  `${ZH_SENT}[ \\t]{0,3}希望(?:[这這]些?(?:内容|內容|信息|資訊|回答|答案)?|以上的?(?:内容|內容|信息|資訊|回答)?)?(?:能|可以)?[对對][你您][们們]?有所?[帮幫]助(?:[^。！？.!?\\n]|(?<=[A-Za-z0-9])\\.(?=[A-Za-z0-9])){0,60}[。！？.!?]*`,
 );
 const LEFTOVERS = [
   re(`${ZH_SENT}[当當]然可以[！!]`),

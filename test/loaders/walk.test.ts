@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getPack } from "../../src/packs";
@@ -69,4 +69,29 @@ test("git mode drops deleted tracked files and skipped directories", () => {
   execFileSync("git", ["add", "-A"], { cwd: d });
   rmSync(join(d, "gone.go"));
   expect(names(d, expandPaths([d], "/"))).toEqual(["a.go"]);
+});
+
+test("a walk takes no .txt files unless a prose pack is given", () => {
+  const d = tree({ "a.go": "", "r.md": "", "golden.txt": "", "CMakeLists.txt": "" });
+  expect(names(d, expandPaths([d], "/"))).toEqual(["a.go", "r.md"]);
+});
+
+test("git mode skips symlinks, so fix --write cannot write through one", () => {
+  const out = tree({ "target.ts": "" });
+  const d = tree({ "a.ts": "" });
+  symlinkSync(join(out, "target.ts"), join(d, "link.ts"));
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  expect(names(d, expandPaths([d], "/"))).toEqual(["a.ts"]);
+});
+
+test("GIT_DIR from a hook does not make the walk ignore .gitignore", () => {
+  const d = tree({ ".gitignore": "src/gen/\n", "src/a.ts": "", "src/gen/out.ts": "" });
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  const saved = { ...process.env };
+  Object.assign(process.env, { GIT_DIR: ".git", GIT_WORK_TREE: ".", GIT_INDEX_FILE: ".git/index" });
+  try {
+    expect(names(d, expandPaths([join(d, "src")], "/"))).toEqual(["src/a.ts"]);
+  } finally {
+    for (const k of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+  }
 });

@@ -50,6 +50,17 @@ test("binary file is rejected with exit 2", () => {
   expect(r.err).toContain("binary");
 });
 
+test("a non-UTF-8 file found in a directory walk is skipped without exit 2; named directly it exits 2", () => {
+  const d = tmp();
+  writeFileSync(join(d, "latin.php"), Buffer.from("<?php // caf\xe9\n", "latin1"));
+  writeFileSync(join(d, "ok.ts"), "export const a = 1;\n");
+  const r = run(["check", d]);
+  expect(r.err).toContain("not valid UTF-8");
+  expect(r.out).toContain("ok.ts: score 0");
+  expect(r.code).toBe(0);
+  expect(run(["check", join(d, "latin.php")]).code).toBe(2);
+});
+
 test("missing file exits 2", () => {
   expect(run(["check", "/nonexistent/x.md"]).code).toBe(2);
 });

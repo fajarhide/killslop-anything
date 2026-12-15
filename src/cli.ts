@@ -63,15 +63,17 @@ function load(path: string, pack?: string, lang?: Lang): { input: TextInput; pac
 }
 
 let skipped = false;
+let named = new Set<string>();
 
-// A file that cannot be read is reported and skipped, so one binary file does not hide the others. The run still exits 2.
+// A file that cannot be read is reported and skipped, so one binary file does not hide the others.
+// The run still exits 2 when the file was named; one found by a directory walk only gets the note.
 function tryLoad(path: string, pack?: string, lang?: Lang): Array<{ input: TextInput; pack: Pack }> {
   try {
     return [load(path, pack, lang)];
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     process.stderr.write(`killslop: ${e.message}\n`);
-    skipped = true;
+    if (named.has(path)) skipped = true;
     return [];
   }
 }
@@ -109,6 +111,7 @@ function main(argv: string[]): number {
   const raw = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
   const paths = raw && (cmd === "check" || cmd === "fix") ? expandPaths(raw, process.cwd(), values.pack ? getPack(values.pack) : undefined) : raw;
   implicitStdin = rest.length === 0 && !values.git;
+  named = new Set(raw);
 
   if (cmd === "rules") {
     for (const p of values.pack ? [getPack(values.pack)] : packs)

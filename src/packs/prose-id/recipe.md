@@ -18,5 +18,6 @@ Per rule:
 - `superficial-analysis`: say what the fact lets the reader do, or cut the sentence.
 - `weasel`: name the source and year if the original has them; otherwise drop the attribution.
 - `transition-opener`: join the sentences or drop the word.
+- `promo-words`: say what changed, with the number from the original if it has one; otherwise use the plain verb (ada, pakai, naik).
 - `listicle-opener`: give the list directly.
 - `emoji-heading`: remove the emoji.

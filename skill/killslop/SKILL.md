@@ -100,6 +100,7 @@ Per rule:
 - `superficial-analysis`: say what the fact lets the reader do, or cut the sentence.
 - `weasel`: name the source and year if the original has them; otherwise drop the attribution.
 - `transition-opener`: join the sentences or drop the word.
+- `promo-words`: say what changed, with the number from the original if it has one; otherwise use the plain verb (ada, pakai, naik).
 - `listicle-opener`: give the list directly.
 - `emoji-heading`: remove the emoji.
 
@@ -110,7 +111,7 @@ Per rule:
 | `prose.id.sycophancy` | warn | Chat-assistant pleasantries left in the text. | Delete them. |
 | `prose.id.mari-kita` | warn | A stock opener translated from `let's dive in`. | Start with the point. |
 | `prose.id.di-era` | warn | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
-| `prose.id.binary-contrast` | warn | A straw man set up to be knocked down. | State Y directly. |
+| `prose.id.binary-contrast` | info | A straw man set up to be knocked down. | State Y directly. |
 | `prose.id.empty-phrase` | warn | Filler that delays the point. | Delete it and keep the rest of the sentence. |
 | `prose.id.summary-ending` | warn | The reader was just there; a recap adds nothing. | End on the last concrete point or next step. |
 | `prose.id.puffery` | warn | Tells the reader something matters instead of showing why. | State the fact. |
@@ -120,6 +121,7 @@ Per rule:
 | `prose.id.transition-opener` | info | Stock transitions stack sentences without connecting them. | Join the sentences or drop the word. |
 | `prose.id.filler` | info | Bureaucratic filler. | Delete it. |
 | `prose.id.listicle-opener` | info | A listicle opener announcing a list instead of giving it. | Give the list. |
+| `prose.id.promo-words` | info | Press-release words that sound like progress and carry no fact. | Say what changed, with the number if there is one. |
 | `prose.id.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
 
 ## Pack commit

@@ -21,7 +21,7 @@ English · [Bahasa Indonesia](README.id.md)
 
 The rules are deterministic. They run offline, in CI or in a git hook, and every finding names a line and a rule you can look up. Rewriting the flagged text is left to the coding agent you already use (Claude Code, Codex, Cursor) through the skill in this repo, so the tool itself never calls a model and costs nothing to run.
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: draft.md at score 100 with highlighted filler phrases. After: clean direct prose at score 0 with 11 findings fixed. Beside it: Find AI slop, fix it, show the diff. 46 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before/after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: draft.md at score 100 with highlighted filler phrases. After: clean direct prose at score 0 with 11 findings fixed. Beside it: Find AI slop, fix it, show the diff. 47 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before/after diff and score. npx killslop-anything check README.md"></p>
 
 ## What it covers
 
@@ -30,7 +30,7 @@ The rules are deterministic. They run offline, in CI or in a git hook, and every
 | Area | Entry points | Status |
 | --- | --- | --- |
 | English prose | `prose-en` (20 rules), CLI, skill | release 1 |
-| Indonesian prose | `prose-id` (16 rules), CLI, skill | release 1 |
+| Indonesian prose | `prose-id` (17 rules), CLI, skill | release 1 |
 | Commit messages and PR bodies | `commit` (13 rules), `pr` (10 rules), `commit-msg` hook, skill | release 1 |
 | Web UI | source and rendered page diff | planned, release 2 |
 | Code | AST rules and code diff | planned, release 2 |
@@ -153,17 +153,17 @@ The skill follows five steps:
 
 ## Rules
 
-Release 1 ships 46 unique rules across four packs (`commit` borrows three shared rules from `prose-en`; `pr` is `commit` without the three subject-line rules).
+Release 1 ships 47 unique rules across four packs (`commit` borrows three shared rules from `prose-en`; `pr` is `commit` without the three subject-line rules).
 
 | Pack | Rules | Autofix | Notes |
 | --- | --- | --- | --- |
 | `prose-en` | 20 | 5 rules | English prose (`2 error`, `12 warn`, `6 info`) |
-| `prose-id` | 16 | 2 rules | Indonesian prose (`2 error`, `10 warn`, `4 info`) |
+| `prose-id` | 17 | 2 rules | Indonesian prose (`2 error`, `9 warn`, `6 info`) |
 | `commit` | 13 | 3 shared | 10 commit rules + shared `em-dash`, `en-dash`, `banned-words` |
 | `pr` | 10 | 3 shared | Same as `commit` minus `subject-length`, `subject-period`, `generic-subject` |
 
 <details>
-<summary>All 46 rules by pack</summary>
+<summary>All 47 rules by pack</summary>
 
 #### `prose-en` (20 rules)
 
@@ -190,25 +190,26 @@ Release 1 ships 46 unique rules across four packs (`commit` borrows three shared
 | `prose.en.fake-strong-verb` | `info` | no | `serves as a` / `stands as a` instead of `is` |
 | `prose.en.transition-opener` | `info` | no | Sentence-starting `Additionally,`, `Furthermore,`, `Moreover,` |
 
-#### `prose-id` (16 rules)
+#### `prose-id` (17 rules)
 
 | Rule ID | Severity | Autofix | Checks |
 | --- | --- | --- | --- |
 | `prose.id.em-dash` | `error` | yes | Em dashes in Indonesian prose |
 | `prose.id.en-dash` | `error` | yes | En dashes in Indonesian prose |
-| `prose.id.sycophancy` | `warn` | no | `Tentu saja!`, `Pertanyaan yang bagus`, `Semoga bermanfaat!` |
-| `prose.id.mari-kita` | `warn` | no | `Mari kita selami/bahas/jelajahi/telusuri/kupas` |
+| `prose.id.sycophancy` | `warn` | no | `Tentu saja!`, `Pertanyaan yang bagus`, `Semoga bermanfaat!`, `Semoga membantu ya` |
+| `prose.id.mari-kita` | `warn` | no | `Mari kita selami/jelajahi/telusuri/kupas` |
 | `prose.id.di-era` | `warn` | no | `di era digital/modern/saat ini`, `di dunia yang terus berkembang` |
-| `prose.id.binary-contrast` | `warn` | no | `bukan hanya X, melainkan Y` / `ini bukan soal X, melainkan Y` |
+| `prose.id.binary-contrast` | `info` | no | `bukan hanya X(,) melainkan Y` / `ini bukan soal X, melainkan Y` |
 | `prose.id.empty-phrase` | `warn` | no | `perlu dicatat bahwa`, `penting untuk diingat`, `tidak dapat dipungkiri` |
 | `prose.id.summary-ending` | `warn` | no | Trailing `Pada akhirnya,`, `Kesimpulannya,`, `Singkatnya,` paragraph |
 | `prose.id.puffery` | `warn` | no | `memainkan peran penting`, `menjadi bukti nyata`, `tonggak penting` |
-| `prose.id.stock-words` | `warn` | no | `krusial`, `esensial`, `holistik`, `transformatif`, `komprehensif`, `lanskap` |
+| `prose.id.stock-words` | `warn` | no | `krusial`, `esensial`, `holistik`, `transformatif`, `lanskap` |
 | `prose.id.superficial-analysis` | `warn` | no | `Hal ini menunjukkan/mencerminkan/menegaskan bahwa` |
 | `prose.id.weasel` | `info` | no | `para ahli sepakat` or `studi menunjukkan` without a year nearby |
-| `prose.id.transition-opener` | `info` | no | Sentence-starting `Selain itu,`, `Lebih lanjut,`, `Tidak hanya itu,` |
+| `prose.id.transition-opener` | `info` | no | Sentence-starting `Selain itu,`, `Lebih lanjut,`, `Tidak hanya itu,`, `Tak hanya itu,`; paragraph-starting `Dengan demikian,`, `Oleh karena itu,` |
 | `prose.id.filler` | `info` | no | `dalam hal ini`, `terkait dengan hal tersebut`, `Adapun` |
 | `prose.id.listicle-opener` | `info` | no | `Berikut adalah beberapa/daftar` |
+| `prose.id.promo-words` | `info` | no | `menghadirkan`, `hadir untuk`, `kian`, `ekosistem`, `sinergi`, `optimal`, `memanfaatkan`, `mulus` |
 | `prose.id.emoji-heading` | `warn` | no | Decorative emoji inside Markdown headings |
 
 #### `commit` (13 rules) and `pr` (10 rules)
@@ -241,7 +242,7 @@ Checked in the test suite (`test/packs/fixtures.test.ts`, `test/corpus.test.ts`,
 
 | Check | Coverage | Bar |
 | --- | --- | --- |
-| Rule fixtures | 46 unique rules across 125 fixture files (`56` EN, `44` ID, `25` commit) | Every rule flags its `flag*` files, applies `.fixed` exact diffs, and leaves `clean*` files untouched |
+| Rule fixtures | 47 unique rules across 133 fixture files (`56` EN, `52` ID, `25` commit) | Every rule flags its `flag*` files, applies `.fixed` exact diffs, and leaves `clean*` files untouched |
 | Clean human corpus | 40 samples (`10` English, `10` Indonesian, `20` commit messages) | `0` `error` or `warn` findings across the entire corpus |
 | Showcase pairs | 7 pairs (`2` EN prose, `2` ID prose, `2` commit, `1` PR body) | `after` scores lower than `before` with `0` `error` findings |
 | Repo self-check in CI | `README.md`, `README.id.md`, `CHANGELOG.md`, `AGENTS.md`, `skill/killslop/SKILL.md` | Must pass `killslop check` (exit 0) and `check-dashes.ts` on every push |

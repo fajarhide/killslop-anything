@@ -1,6 +1,6 @@
 # Review: Indonesian rules (prose-id)
 
-For the owner to check before release 1. For each rule: what it flags, and the sample texts it must flag and must leave alone. Mark anything that reads as normal Indonesian, or a tell that is missing.
+Reviewed by the owner on 2026-12-15; the changes from that review are listed in CHANGELOG.md. For each rule: what it flags, and the sample texts it must flag and must leave alone.
 
 ## prose.id.em-dash (error)
 
@@ -44,17 +44,23 @@ Must flag (`flag-3.md`):
 > 
 > Semoga bermanfaat!
 
+Must flag (`flag-4.md`):
+
+> Cache-nya kedaluwarsa setelah satu jam.
+> 
+> Semoga membantu ya!
+
 Must flag (`flag.md`):
 
 > Tentu saja! Cache-nya kedaluwarsa setelah satu jam.
 
 ## prose.id.mari-kita (warn)
 
-mari kita selami. A stock opener translated from 'let's dive in'. Fix: Start with the point.
+mari kita selami. A stock opener translated from `let's dive in`. Fix: Start with the point.
 
 Must not flag (`clean.md`):
 
-> Ayo makan dulu. Mari kita mulai rapatnya jam dua.
+> Ayo makan dulu. Mari kita mulai rapatnya jam dua. Mari kita bahas anggarannya besok.
 
 Must flag (`flag.md`):
 
@@ -76,7 +82,7 @@ Must flag (`flag.md`):
 
 > Di era digital seperti sekarang, kecepatan adalah segalanya.
 
-## prose.id.binary-contrast (warn)
+## prose.id.binary-contrast (info)
 
 bukan X, melainkan Y. A straw man set up to be knocked down. Fix: State Y directly.
 
@@ -87,6 +93,10 @@ Must not flag (`clean.md`):
 Must flag (`flag-2.md`):
 
 > Fitur ini bukan hanya cepat, tetapi juga murah.
+
+Must flag (`flag-3.md`):
+
+> Fitur ini bukan hanya cepat tetapi juga murah.
 
 Must flag (`flag.md`):
 
@@ -154,7 +164,7 @@ kata serapan klise. Loanwords that model output overuses and that say little. Fi
 
 Must not flag (`clean.md`):
 
-> Foto lanskap alam itu diambil pagi hari. Biayanya turun 40%.
+> Foto lanskap alam itu diambil pagi hari. Biayanya turun 40%. Latensinya turun secara signifikan menurut uji t. Dokumentasinya komprehensif.
 
 Must flag (`flag-2.md`):
 
@@ -196,9 +206,23 @@ Must flag (`flag.md`):
 
 selain itu. Stock transitions stack sentences without connecting them. Fix: Join the sentences or drop the word.
 
+Must not flag (`clean-2.md`):
+
+> Build-nya cepat. Dengan demikian, antreannya pendek.
+
 Must not flag (`clean.md`):
 
 > Build-nya cepat, hasilnya di-cache, dan gratis.
+
+Must flag (`flag-2.md`):
+
+> Tak hanya itu, build-nya gratis.
+
+Must flag (`flag-3.md`):
+
+> Build-nya cepat.
+> 
+> Oleh karena itu, kami pakai di semua repo.
 
 Must flag (`flag.md`):
 
@@ -231,6 +255,22 @@ Must not flag (`clean.md`):
 Must flag (`flag.md`):
 
 > Berikut adalah beberapa tips untuk mempercepat build.
+
+## prose.id.promo-words (info)
+
+kata promosi. Press-release words that sound like progress and carry no fact. Fix: Say what changed, with the number if there is one.
+
+Must not flag (`clean.md`):
+
+> Build-nya turun dari 9 menit ke 4 menit setelah cache dipasang.
+
+Must flag (`flag-2.md`):
+
+> Sinergi tim membuat ekosistem kami optimal.
+
+Must flag (`flag.md`):
+
+> Kami menghadirkan fitur baru yang kian mulus.
 
 ## prose.id.emoji-heading (warn)
 

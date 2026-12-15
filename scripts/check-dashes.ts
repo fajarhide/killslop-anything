@@ -9,7 +9,9 @@ for (const f of files) {
   if (ALLOWED.some((r) => r.test(f))) continue;
   let text: string;
   try {
-    text = readFileSync(f, "utf8");
+    const buf = readFileSync(f);
+    if (buf.subarray(0, 8192).includes(0)) continue;
+    text = buf.toString("utf8");
   } catch {
     continue;
   }

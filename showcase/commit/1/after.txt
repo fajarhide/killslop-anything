@@ -1,0 +1,4 @@
+Add retry with jitter to the payment client
+
+Workers retried at the same moment after a provider outage and hit it
+together. Wait 1 to 3 s, doubling after each attempt, up to 5 tries.

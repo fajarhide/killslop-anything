@@ -1,0 +1,3 @@
+Make dark mode follow the system setting
+
+Users can still pick light or dark in settings; that choice wins.

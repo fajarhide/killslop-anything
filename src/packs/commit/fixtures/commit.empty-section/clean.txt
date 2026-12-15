@@ -1,0 +1,3 @@
+## Breaking changes
+
+The config key `cache` is renamed to `cache_ttl`.

@@ -1,0 +1,3 @@
+Bump timeout for the export job to 30 s
+
+Exports over 50k rows took 22 s on CI and failed at the old 10 s limit.

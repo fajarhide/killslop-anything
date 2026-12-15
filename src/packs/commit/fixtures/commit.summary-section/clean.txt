@@ -1,0 +1,7 @@
+## Why
+
+Reads were slow.
+
+## Changes
+
+- cache reads for 60 s

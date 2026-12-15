@@ -1,0 +1,4 @@
+Rename cache to cache_ttl in the config
+
+Breaking: old configs need the key renamed. The loader prints an error
+naming the old key so the fix is obvious.

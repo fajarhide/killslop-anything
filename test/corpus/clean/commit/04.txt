@@ -1,0 +1,4 @@
+Remove the unused profile-by-email cache
+
+Nothing has read it since the invite feature was removed in 2024.
+Frees about 300 MB per server.

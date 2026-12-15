@@ -1,0 +1,31 @@
+{
+  "name": "killslop-anything",
+  "version": "0.1.0",
+  "description": "Find and fix AI slop in anything: prose (English and Indonesian), commit messages, PR bodies. Shows a before and after.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "killslop": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "AGENTS.md"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "test": "bun test",
+    "build": "bun build src/cli.ts --target node --outfile dist/cli.js",
+    "build:skill": "bun scripts/build-skill.ts",
+    "prepublishOnly": "bun run build:skill && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "bun-types": "^1.4.5"
+  },
+  "dependencies": {
+    "diff": "^9.0.0"
+  }
+}

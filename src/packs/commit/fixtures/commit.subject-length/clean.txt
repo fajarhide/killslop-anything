@@ -1,0 +1,3 @@
+Refresh auth tokens before they expire
+
+The body can be as long as it needs to be, because only the subject line has a length limit in this rule.

@@ -1,0 +1,4 @@
+Fix login redirect loop after session expiry
+
+The middleware redirected to /login, which redirected back when the
+expired cookie was still present. Clear the cookie before redirecting.

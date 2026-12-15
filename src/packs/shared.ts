@@ -1,0 +1,83 @@
+import { finding } from "../core/rule";
+import type { Input, Rule, Severity } from "../core/types";
+
+// Lookbehind for "start of a sentence": line start (patterns use the m flag), after . ! ? or after a list marker.
+// Quantifiers are bounded: masked code is long whitespace runs, and an unbounded \s+ here is quadratic on Node.
+export const SENT = String.raw`(?<=^|[.!?]["')\]]?[ \t]{1,3}|^[ \t]{0,6}(?:[-*+]|\d+[.)])[ \t]{1,3})`;
+
+export interface RuleMeta { id: string; name: string; severity: Severity; why: string; howToFix: string }
+
+export function customRule(meta: RuleMeta, detect: (input: Input, rule: Rule) => ReturnType<Rule["detect"]>): Rule {
+  const rule: Rule = { ...meta, appliesTo: ["text", "git-message"], detect: (input) => detect(input, rule) };
+  return rule;
+}
+
+// Paragraphs as [start, end) offsets in the masked text.
+export function paragraphs(masked: string): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  const re = /[^\n]+(?:\n[^\S\n]*[^\s][^\n]*)*/g;
+  for (const m of masked.matchAll(re)) if (m[0].trim()) out.push([m.index!, m.index! + m[0].length]);
+  return out;
+}
+
+function caseLike(original: string, replacement: string): string {
+  return original[0] === original[0].toUpperCase() ? replacement[0].toUpperCase() + replacement.slice(1) : replacement;
+}
+
+const atLineEnd = (text: string, i: number) => i >= text.length || text[i] === "\r" || text[i] === "\n";
+
+export function dashRules(lang: "en" | "id"): Rule[] {
+  const em = customRule(
+    {
+      id: `prose.${lang}.em-dash`, name: "em dash", severity: "error",
+      why: "Em dashes used as a rhythm crutch are the most common tell of machine-written prose.",
+      howToFix: "Use a full stop, a comma, parentheses for a real aside, or a colon before a list.",
+    },
+    (input, rule) =>
+      [...input.masked.matchAll(/[ \t]*\u2014[ \t]*/g)].map((m) => {
+        const end = m.index! + m[0].length;
+        return finding(rule, input, m.index!, end, atLineEnd(input.text, end) ? "," : ", ");
+      }),
+  );
+  const en = customRule(
+    {
+      id: `prose.${lang}.en-dash`, name: "en dash", severity: "error",
+      why: "En dashes in running text read as machine punctuation.",
+      howToFix: "Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop.",
+    },
+    (input, rule) =>
+      [...input.masked.matchAll(/[ \t]*\u2013[ \t]*/g)].map((m) => {
+        const s = m.index!;
+        const e = s + m[0].length;
+        const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && m[0].length === 1;
+        return finding(rule, input, s, e, numeric ? "-" : atLineEnd(input.text, e) ? "," : ", ");
+      }),
+  );
+  return [em, en];
+}
+
+export { caseLike };
+
+export function emojiHeadingRule(prefix: string): Rule {
+  return patternRuleLite(prefix + ".emoji-heading", "emoji in heading", "warn",
+    "Decorative emoji in headings is a template look.", "Remove the emoji.",
+    /^#{1,6} [^\n]*\p{Extended_Pictographic}[^\n]*/gmu);
+}
+
+function patternRuleLite(id: string, name: string, severity: Severity, why: string, howToFix: string, pattern: RegExp): Rule {
+  return customRule({ id, name, severity, why, howToFix }, (input, rule) =>
+    [...input.masked.matchAll(pattern)].map((m) => finding(rule, input, m.index!, m.index! + m[0].length)));
+}
+
+// The last paragraph opens with a recap word. Needs at least two paragraphs.
+export function summaryEndingRule(id: string, starters: RegExp, why: string, howToFix: string): Rule {
+  return customRule({ id, name: "summary ending", severity: "warn", why, howToFix }, (input, rule) => {
+    const ps = paragraphs(input.masked);
+    if (ps.length < 2) return [];
+    const [s, e] = ps[ps.length - 1];
+    const para = input.masked.slice(s, e);
+    const lead = para.length - para.trimStart().length;
+    const m = para.trimStart().match(starters);
+    return m && m.index === 0 ? [finding(rule, input, s + lead, s + lead + m[0].length)] : [];
+  });
+}

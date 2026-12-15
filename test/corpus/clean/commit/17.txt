@@ -1,0 +1,4 @@
+Check python version in the installer
+
+The tool needs 3.10 since match statements went in. Older versions now
+get a clear message instead of a syntax error.

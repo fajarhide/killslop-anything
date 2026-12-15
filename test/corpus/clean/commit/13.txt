@@ -1,0 +1,4 @@
+Revert "Enable HTTP/3 on the edge"
+
+This reverts commit 3f2a91c. Some corporate proxies drop UDP and users
+behind them saw a 20 s delay before the fallback kicked in.

@@ -1,0 +1,51 @@
+export type Severity = "error" | "warn" | "info";
+
+// Release 1 reads only text and git messages; the rest are declared so later packs plug in.
+export type InputKind = "text" | "git-message" | "source" | "page" | "diagram" | "timeline" | "dom" | "model-output";
+
+export type Location =
+  | { kind: "text"; line: number; col: number; endLine: number; endCol: number; offset: number; endOffset: number }
+  | { kind: "file"; path: string; line: number; endLine?: number }
+  | { kind: "selector"; path?: string; selector: string }
+  | { kind: "node"; path: string; nodeId: string }
+  | { kind: "time"; path: string; startMs: number; endMs: number };
+
+export interface TextInput {
+  kind: "text" | "git-message";
+  path?: string;
+  text: string;
+  format: "plain" | "markdown";
+  masked: string;
+}
+
+export type Input = TextInput;
+
+export interface Fix { offset: number; endOffset: number; replacement: string }
+
+export interface Finding {
+  ruleId: string;
+  severity: Severity;
+  message: string;
+  location: Location;
+  match: string;
+  fix?: Fix;
+}
+
+export interface Rule {
+  id: string;
+  name: string;
+  severity: Severity;
+  why: string;
+  howToFix: string;
+  appliesTo: InputKind[];
+  detect(input: Input): Finding[];
+}
+
+export interface Pack {
+  id: string;
+  name: string;
+  lang?: "en" | "id";
+  inputKinds: InputKind[];
+  rules: Rule[];
+  recipe: string;
+}

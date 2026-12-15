@@ -1,0 +1,3 @@
+test: mock the clock in the decline path test
+
+It slept for 10 s on every run.

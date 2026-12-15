@@ -3,6 +3,33 @@
   "version": "0.1.0",
   "description": "Find and fix AI slop in anything: prose (English and Indonesian), commit messages, PR bodies. Shows a before and after.",
   "license": "MIT",
+  "author": "fajarhide",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fajarhide/killslop-anything.git"
+  },
+  "homepage": "https://github.com/fajarhide/killslop-anything#readme",
+  "bugs": {
+    "url": "https://github.com/fajarhide/killslop-anything/issues"
+  },
+  "keywords": [
+    "ai-slop",
+    "slop",
+    "anti-slop",
+    "unslop",
+    "ai-writing",
+    "writing",
+    "prose",
+    "linter",
+    "lint",
+    "commit-message",
+    "pull-request",
+    "indonesian",
+    "bahasa-indonesia",
+    "claude-code",
+    "agent-skill",
+    "cli"
+  ],
   "type": "module",
   "bin": {
     "killslop": "dist/cli.js"

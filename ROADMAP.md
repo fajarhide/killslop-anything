@@ -1,6 +1,6 @@
 # Roadmap
 
-killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2. This file says what comes next, in order, and why the other areas are not out yet.
+killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2, and 0.3.0 added Chinese prose. This file says what comes next, in order, and why the other areas are not out yet.
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
@@ -44,9 +44,14 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 - Fix: the agent recipe edits the source.
 - Before and after: two screenshots. The screenshot step uses a headless browser installed as an optional dependency, so `npx killslop-anything check` stays fast for everyone else.
 
-## Planned: Chinese prose
+## Chinese prose
 
-**`prose-zh`.** A prose pack for Simplified Chinese, after the web UI. It needs its own word counting (Chinese has no spaces between words, so the score cannot divide by space-separated words) and its own dash rules, since a double em dash is standard punctuation in Chinese.
+**`prose-zh`.** Done in 0.3.0; rules wait for a native reviewer.
+
+- 11 rules for Simplified and Traditional Chinese. Words are counted with `Intl.Segmenter`, since Chinese has no spaces between words.
+- No dash `error`: a double em dash is standard Chinese punctuation, so `dash-density` reports only heavy dash use, as `info`.
+- Met the bar: fixtures for every rule, zero findings of any severity on a clean corpus of 51 files (official texts from gov.cn, technical docs, and public-domain literature by Lu Xun and Zhu Ziqing), two pairs in `showcase/prose-zh/`.
+- Left for later: a review by a native speaker, and corpus text from news, blogs and chat, which the thresholds have not seen.
 
 ## Release 3: docs, diagrams, GitHub Action
 

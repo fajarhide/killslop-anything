@@ -31,7 +31,7 @@ test("detectLanguage: Japanese stays en", () => {
 });
 
 test("choosePack: README files stay on their language packs", () => {
-  for (const [f, id] of [["README.md", "prose-en"], ["README.id.md", "prose-id"]] as const) {
+  for (const [f, id] of [["README.md", "prose-en"], ["README.id.md", "prose-id"], ["README.zh.md", "prose-zh"]] as const) {
     const input = loadText({ path: f, text: readFileSync(f, "utf8") });
     expect(choosePack(input, {}).id).toBe(id);
   }

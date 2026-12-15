@@ -1,6 +1,6 @@
 ---
 name: killslop
-description: Find and fix AI slop in English or Indonesian prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
+description: Find and fix AI slop in English, Indonesian or Chinese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
 ---
 
 # killslop

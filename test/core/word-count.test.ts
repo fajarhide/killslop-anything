@@ -12,7 +12,8 @@ test("wordCount: Chinese uses dictionary words", () => {
 });
 
 test("wordCount: unchanged for en and id files", () => {
-  const files = [...["test/corpus/clean/en", "test/corpus/clean/id", "showcase/prose-en", "showcase/prose-id"].flatMap(walk), "README.md"];
+  // README.md left the list in 0.3.0: it quotes Chinese examples, which Intl.Segmenter counts as words.
+  const files = ["test/corpus/clean/en", "test/corpus/clean/id", "showcase/prose-en", "showcase/prose-id"].flatMap(walk);
   expect(files.length).toBeGreaterThan(5);
   for (const f of files) {
     const t = readFileSync(f, "utf8");

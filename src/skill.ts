@@ -21,7 +21,7 @@ function ruleTable(p: Pack): string {
 export function buildSkill(packs: Pack[]): { skill: string; agents: string } {
   const skill = `---
 name: killslop
-description: Find and fix AI slop in English or Indonesian prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
+description: Find and fix AI slop in English, Indonesian or Chinese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
 ---
 
 # killslop
@@ -36,7 +36,7 @@ ${loop("below")}
 
 ${packs.map((p) => `- \`${p.id}\`: ${p.name}`).join("\n")}
 
-The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\` or \`prose-id\` by language.
+The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\` or \`prose-zh\` by language.
 
 ${packs.map((p) => `## Pack ${p.id}\n\n${demote(p.recipe)}\n\n${ruleTable(p)}`).join("\n\n")}
 `;

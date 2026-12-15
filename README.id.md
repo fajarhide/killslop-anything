@@ -4,7 +4,7 @@
 
 Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandingan sebelum dan sesudah.
 
-[English](README.md) · Bahasa Indonesia
+[English](README.md) · Bahasa Indonesia · [简体中文](README.zh.md)
 
 [![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0b1220)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=b6ff3b&labelColor=0b1220&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
@@ -13,9 +13,9 @@ Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandi
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 66 aturan untuk prosa, commit, PR, dan kode."></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 77 aturan untuk prosa Inggris, Indonesia, dan Mandarin, commit, PR, dan kode."></p>
 
-killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
+killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Sejak 0.3.0 prosa Mandarin juga diperiksa, baik aksara sederhana maupun tradisional: `值得注意的是`, `首先` `其次` `最后`, atau kalimat penutup `希望这些内容对你有帮助`. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
 
 [Mulai cepat](#mulai-cepat) · [Contoh](#sebelum-dan-sesudah) · [Perintah](#perintah) · [Pakai di CI](#pakai-di-ci) · [Skill agen](#skill-agen) · [Aturan](#aturan) · [Tanya jawab](#tanya-jawab) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -63,11 +63,15 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 <p align="center"><img src="assets/compare-code.png" width="100%" alt="Perbandingan kode TypeScript. Sebelum: skor 100 dengan 11 temuan (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). Sesudah: skor 0 dengan 0 temuan, catch kosong kini melempar ulang semua error kecuali file yang tidak ada."></p>
 
 <details>
-<summary>Contoh lain: prosa Inggris, isi PR, README proyek, Go dan Terraform</summary>
+<summary>Contoh lain: prosa Inggris dan Mandarin, isi PR, README proyek, Go dan Terraform</summary>
 
 ### Prosa Inggris
 
 <p align="center"><img src="assets/compare-prose.png" width="100%" alt="Perbandingan prosa Inggris. Sebelum: skor 100 dengan 11 temuan yang ditandai. Sesudah: skor 0 dengan 0 temuan."></p>
+
+### Prosa Mandarin
+
+<p align="center"><img src="assets/compare-zh.png" width="100%" alt="Perbandingan prosa Mandarin. Sebelum: skor 100 dengan 12 temuan (emoji-heading, era-opener, inflated-significance, stock-phrase, first-second-last, assistant-leftover). Sesudah: skor 0 dengan 0 temuan, langsung menyebut dua tugas lambat, tiga worker, dan respons 40 ms saat ada 1.000 permintaan."></p>
 
 ### Isi PR
 
@@ -93,11 +97,12 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 | --- | --- | --- |
 | `prose-en` | Dokumen, README, dan tulisan berbahasa Inggris | 20 |
 | `prose-id` | Prosa berbahasa Indonesia | 17 |
+| `prose-zh` | Prosa berbahasa Mandarin, aksara sederhana dan tradisional | 11 |
 | `commit` | Pesan commit git | 13 |
 | `pr` | Deskripsi pull request | 10 |
 | `code` | Komentar dan sisa kode di Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform | 19 |
 
-Pack dipilih otomatis: pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en` atau `prose-id` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
+Pack dipilih otomatis: pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en`, `prose-id`, atau `prose-zh` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
 
 Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah. Di file `.jsx` dan `.tsx` tidak ada yang diperbaiki, hanya dilaporkan, karena scanner belum bisa membaca teks JSX.
 
@@ -169,16 +174,16 @@ Agen menjalankan `check`, menulis ulang hanya bagian yang ditandai (kode, URL, d
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="Alur kerja killslop-anything: 1 Mask menutupi blok kode, inline code, URL, dan komentar HTML; 2 Check memilih satu pack dan memberi skor 0 sampai 100 per 1.000 kata; 3 Fix menjalankan perbaikan mekanis atau agen menulis ulang rentang yang ditandai lalu menghasilkan diff sebelum dan sesudah."></p>
 
 1. **Masking**: kode, URL, target tautan, dan komentar HTML dikosongkan di tempat, jadi nomor baris dan kolom tetap tepat.
-2. **Pilih satu pack**: `--pack` diprioritaskan, pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya, teks lain memakai `prose-en` atau `prose-id` dari detektor bahasa.
+2. **Pilih satu pack**: `--pack` diprioritaskan, pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya, teks lain memakai `prose-en`, `prose-id`, atau `prose-zh` dari detektor bahasa.
 3. **Periksa dan beri skor**: tiap aturan melaporkan rentang yang tepat sebagai `error`, `warn`, atau `info`, dan file mendapat skor per 1.000 kata.
 4. **Perbaiki atau tulis ulang**: `fix` menerapkan penggantian yang aman; agen Anda menangani kalimat dan struktur, lalu `diff` memastikan skornya turun.
 
 ## Aturan
 
-Ada 66 aturan unik: 47 dari rilis 1 dan 19 di pack `code`. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
+Ada 77 aturan unik: 47 dari rilis 1, 19 di pack `code`, dan 11 di `prose-zh`. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
 
 <details>
-<summary>Daftar lengkap 66 aturan per pack</summary>
+<summary>Daftar lengkap 77 aturan per pack</summary>
 
 #### `prose-en` (20 aturan)
 
@@ -226,6 +231,26 @@ Ada 66 aturan unik: 47 dari rilis 1 dan 19 di pack `code`. `commit` meminjam tig
 | `prose.id.listicle-opener` | `info` | tidak | `Berikut adalah beberapa/daftar` |
 | `prose.id.promo-words` | `info` | tidak | `menghadirkan`, `hadir untuk`, `kian`, `ekosistem`, `sinergi`, `optimal`, `memanfaatkan`, `mulus` |
 | `prose.id.emoji-heading` | `warn` | tidak | Emoji dekoratif di judul Markdown |
+
+#### `prose-zh` (11 aturan)
+
+Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan kepadatannya mencapai angka di tabel per 1.000 kata. Kata Mandarin dihitung dengan `Intl.Segmenter`.
+
+| ID Aturan | Tingkat | Autofix | Yang diperiksa |
+| --- | --- | --- | --- |
+| `prose.zh.assistant-leftover` | `warn` | sebagian | Sisa balasan obrolan: `当然可以！`, `你说得对`, `作为一个AI模型`; perbaikannya menghapus kalimat penutup `希望这些内容对你有帮助` |
+| `prose.zh.citation-artifact` | `warn` | ya | `?utm_source=chatgpt.com` di tautan dan token sitasi `turn0search0` dari jawaban chatbot yang ditempel |
+| `prose.zh.emoji-heading` | `warn` | tidak | Emoji dekoratif di judul Markdown |
+| `prose.zh.era-opener` | `info` | tidak | Pembuka paragraf `在当今这个数字化时代`, `在科技飞速发展的今天` |
+| `prose.zh.first-second-last` | `info` | tidak | Urutan `首先`, `其次`, `最后` dalam satu paragraf |
+| `prose.zh.not-but` | `info` | tidak | `不是X，而是Y`, `不只是X，更是Y`, `与其说X，不如说Y` (kepadatan, 4) |
+| `prose.zh.stock-phrase` | `info` | tidak | `值得注意的是`, `综上所述`, `总的来说`, `不难看出` (kepadatan, 4) |
+| `prose.zh.inflated-significance` | `info` | tidak | `至关重要`, `具有重要意义`, `发挥关键作用`, `重塑`, `开启新篇章` (kepadatan, 1,5) |
+| `prose.zh.connector-opener` | `info` | tidak | Minimal 3 paragraf, dan minimal 40% dari semua paragraf, dibuka dengan `此外`, `然而`, `因此`, `与此同时` |
+| `prose.zh.dash-density` | `info` | tidak | Tanda pisah sebagai kebiasaan ritme; deretan U+2014 dihitung satu (kepadatan, 10,5) |
+| `prose.zh.bold-label` | `info` | tidak | Baris yang dibuka label tebal dan titik dua, misalnya `**更快的同步：**` (kepadatan, 4) |
+
+`prose-zh` tidak punya temuan dash bertingkat `error`, karena dua tanda pisah berturut-turut adalah tanda baca baku dalam bahasa Mandarin. Aturannya disetel pada korpus bersih dan masih menunggu peninjau penutur asli.
 
 #### `commit` (13 aturan) dan `pr` (10 aturan)
 
@@ -279,9 +304,9 @@ Menandai tulisan yang bagus lebih buruk daripada melewatkan satu ciri, jadi saat
 
 | Pemeriksaan | Cakupan | Standar lolos |
 | --- | --- | --- |
-| Fixture aturan | 66 aturan, 239 file fixture (`56` EN, `52` ID, `25` commit, `106` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
-| Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit) dan 74 file kode dari 15 proyek open source, semuanya dari sebelum 2022 | Nol temuan `error` maupun `warn` |
-| Showcase | 10 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
+| Fixture aturan | 77 aturan, 291 file fixture (`58` EN, `52` ID, `46` ZH, `25` commit, `110` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
+| Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit), 51 teks Mandarin (`23` dokumen resmi, `20` dokumentasi, `8` sastra), dan 74 file kode dari 15 proyek open source, semuanya dari sebelum 2022 | Nol temuan `error` maupun `warn`; untuk Mandarin nol temuan di semua tingkat |
+| Showcase | 12 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
 
 Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open source besar (tiga per bahasa, di tag sebelum 2022). Hasilnya nol temuan `error` di ketujuh bahasa.
 
@@ -292,19 +317,19 @@ Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open 
 - **Apakah `fix` menyentuh blok kode atau URL?** Tidak. Keduanya di-mask sebelum aturan atau perbaikan berjalan.
 - **Apakah `fix` mengubah kode sumber saya?** Tidak. Di file kode, `fix` hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, dan di file `.jsx` dan `.tsx` tidak mengubah apa pun. Sisanya dikerjakan agen Anda lewat resep.
 - **Kenapa `--pack commit` menandai baris pertama deskripsi PR saya?** `commit` membaca baris 1 sebagai baris subjek git. Pakai `--pack pr` untuk isi PR.
-- **Bahasanya salah tebak pada draf pendek.** Pakai `--pack prose-en` atau `--pack prose-id`. Draf campur bahasa menjalankan satu pack prosa, tidak pernah keduanya.
+- **Bahasanya salah tebak pada draf pendek.** Pakai `--pack prose-en`, `--pack prose-id`, atau `--pack prose-zh`. Draf campur bahasa menjalankan satu pack prosa, tidak pernah keduanya.
 - **Bagaimana cara memperbarui?** `npx killslop-anything@latest check ...` atau `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, dan 0.2.0 menambah kode; sisanya direncanakan dengan urutan ini:
+"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, 0.2.0 menambah kode, dan 0.3.0 menambah prosa Mandarin; sisanya direncanakan dengan urutan ini:
 
 | Wilayah | Status |
 | --- | --- |
 | Prosa Inggris, prosa Indonesia, pesan commit, dan isi PR | rilis 1, sudah tersedia |
 | Kode | rilis 2, sudah tersedia di 0.2.0 |
+| Prosa Mandarin (`prose-zh`) | sudah tersedia di 0.3.0; aturannya menunggu peninjau penutur asli |
 | Web UI | rilis 2, berikutnya |
-| Prosa Mandarin (`prose-zh`) | direncanakan |
 | Dokumentasi, diagram, dan GitHub Action | rilis 3 |
 | Leaderboard model dan demo web | rilis 4 |
 | Ekstensi browser, motion, dan video | rilis 5 |
@@ -329,6 +354,8 @@ Ide aturan berasal dari proyek berikut. Aturan di sini ditulis ulang dari awal.
 - [anti-slop oleh dmmulroy](https://github.com/dmmulroy/anti-slop) (MIT)
 - [humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) (MIT): sikap menolak penghindaran detektor
 - [desloppify](https://github.com/peteromallet/desloppify) (lisensi khusus): hanya ide untuk pack `code`, tanpa menyalin kode atau daftar frasa
+- [Wikipedia:AI生成文的特徵](https://zh.wikipedia.org/wiki/Wikipedia:AI生成文的特徵) (CC BY-SA): hanya ide untuk pack `prose-zh`
+- [humanizer-zh oleh ninggui](https://github.com/ninggui/humanizer-zh) dan [humanizer-zh oleh deedeekong07-alt](https://github.com/deedeekong07-alt/humanizer-zh) (MIT): hanya ide untuk pack `prose-zh`
 
 ## Lisensi
 

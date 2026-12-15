@@ -1,9 +1,13 @@
 import { finding } from "../core/rule";
+import { wordCount } from "../core/score";
 import type { Input, Rule, Severity } from "../core/types";
 
 // Lookbehind for "start of a sentence": line start (patterns use the m flag), after . ! ? or after a list marker.
 // Quantifiers are bounded: masked code is long whitespace runs, and an unbounded \s+ here is quadratic on Node.
 export const SENT = String.raw`(?<=^|[.!?]["')\]]?[ \t]{1,3}|^[ \t]{0,6}(?:[-*+]|\d+[.)])[ \t]{1,3})`;
+
+// Chinese counterpart of SENT: text start, line start (m flag), or after a full-width or ASCII stop and optional closing quote.
+export const ZH_SENT = String.raw`(?<=^|[。！？.!?][”’」）"')]?)`;
 
 export interface RuleMeta { id: string; name: string; severity: Severity; why: string; howToFix: string }
 
@@ -95,5 +99,35 @@ export function summaryEndingRule(id: string, starters: RegExp, why: string, how
     const lead = para.length - para.trimStart().length;
     const m = para.trimStart().match(starters);
     return m && m.index === 0 ? [finding(rule, input, s + lead, s + lead + m[0].length)] : [];
+  });
+}
+
+// Chinese text often has no blank lines, so a lone newline separates paragraphs when the text has no blank line.
+export function zhParagraphs(masked: string): Array<[number, number]> {
+  if (/\n[^\S\n]*\n/.test(masked)) return paragraphs(masked);
+  const out: Array<[number, number]> = [];
+  for (const m of masked.matchAll(/[^\n]+/g)) if (m[0].trim()) out.push([m.index!, m.index! + m[0].length]);
+  return out;
+}
+
+// Segmenting a long Chinese text is the slow part, and every density rule that fires asks for the same count.
+let lastCount: { text: string; words: number } | undefined;
+function cachedWordCount(text: string): number {
+  if (lastCount?.text !== text) lastCount = { text, words: wordCount(text) };
+  return lastCount.words;
+}
+
+// Flags every match of every pattern, but only when the count and the density per 1000 words both reach the bar.
+export function densityRule(meta: RuleMeta, opts: { patterns: RegExp[]; min: number; perK: number }): Rule {
+  for (const p of opts.patterns) if (!p.global) throw new Error(`rule ${meta.id}: pattern ${p} needs the g flag`);
+  return customRule(meta, (input, rule) => {
+    const spans: Array<[number, number]> = [];
+    for (const p of opts.patterns)
+      for (const m of input.masked.matchAll(p)) if (m[0].length) spans.push([m.index!, m.index! + m[0].length]);
+    spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    const kept: Array<[number, number]> = [];
+    for (const sp of spans) if (!kept.length || sp[0] >= kept[kept.length - 1][1]) kept.push(sp);
+    if (kept.length < opts.min || (kept.length * 1000) / Math.max(cachedWordCount(input.masked), 1) < opts.perK) return [];
+    return kept.map(([s, e]) => finding(rule, input, s, e));
   });
 }

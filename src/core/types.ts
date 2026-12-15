@@ -48,7 +48,7 @@ export interface Rule {
 export interface Pack {
   id: string;
   name: string;
-  lang?: "en" | "id";
+  lang?: "en" | "id" | "zh";
   inputKinds: InputKind[];
   rules: Rule[];
   recipe: string;

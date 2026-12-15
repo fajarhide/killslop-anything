@@ -100,14 +100,15 @@ const firstSecondLast = customRule(
     const out: Finding[] = [];
     for (const [s, e] of zhParagraphs(input.masked)) {
       const para = input.masked.slice(s, e);
-      // Only at a sentence or line start: 休まず and 読まずに are negatives, まずい means "bad",
-      // and a mid-sentence まず after 、 describes an order of steps (the Python tutorial's name lookup).
-      const a = /(?<=^|[。！？.!?」）"')\n][ \t]{0,3})(?:まず(?![いかく])|第一に)/.exec(para);
+      // At a sentence, clause, line or list-item start: 休まず and 読まずに are negatives, まずい means "bad".
+      const a = /(?<=(?:^|[。！？.!?」）"')、，,\n])[ \t]{0,3}|(?:^|\n)[ \t]{0,3}(?:[-*+]|\d+[.)])[ \t]{1,3})(?:まず(?![いかく])|第一に)/.exec(para);
       const b = a && /次に|第二に/.exec(para.slice(a.index + a[0].length));
       const bi = b ? a!.index + a![0].length + b.index : -1;
       const c = b && /最後に/.exec(para.slice(bi + b[0].length));
       if (!a || !b || !c) continue;
       const ci = bi + b[0].length + c.index;
+      // A まず after 、 with all three steps in one sentence describes an order, as in the Python tutorial's name lookup.
+      if (/[、，,][ \t]{0,3}$/.test(para.slice(Math.max(0, a.index - 4), a.index)) && !/[。！？!?]/.test(para.slice(a.index, ci))) continue;
       for (const [i, n] of [[a.index, a[0].length], [bi, b[0].length], [ci, c[0].length]]) out.push(finding(rule, input, s + i, s + i + n));
     }
     return out;

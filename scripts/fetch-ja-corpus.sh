@@ -31,13 +31,15 @@
 # Usage: scripts/fetch-ja-corpus.sh <out-dir> [work-dir]
 # Files are named wiki-<title>-1.md, aozora-<name>-1.md, egov-<name>-1.md and
 # <repo>__<path with / as _>-<part>.md. The script stops unless it writes EXPECTED files.
-# The script prints one line per file: name, source, date, license, path.
+# The script prints one line per file: name, sha256, source, date, license, path.
+# The output dir must be empty, so the EXPECTED count only sees files this run wrote.
 set -euo pipefail
 
 OUT=${1:?usage: fetch-ja-corpus.sh <out-dir> [work-dir]}
 WORK=${2:-$(mktemp -d)}
 EXPECTED=35
 mkdir -p "$OUT" "$WORK"
+[ -z "$(ls -A "$OUT")" ] || { echo "$OUT is not empty" >&2; exit 1; }
 
 # name  revision  revision date  page
 WIKI="
@@ -75,7 +77,7 @@ python/python-docs-ja  8b8263922273c598b11c05d648c4b1296afdf6dd  tutorial       
 "
 
 PY=$(cat <<'EOF'
-import base64, json, re, sys
+import base64, hashlib, json, re, sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 
@@ -223,7 +225,7 @@ for part in split(paras_of(mode, raw)):
     n += 1
     name = f"{stem}-{n}.md"
     open(f"{out}/{name}", "w", encoding="utf-8").write(part)
-    print(name)
+    print(name, hashlib.sha256(part.encode("utf-8")).hexdigest())
     if first_only: break
 EOF
 )

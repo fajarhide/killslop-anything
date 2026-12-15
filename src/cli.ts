@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
+import { parseArgs } from "node:util";
+import { choosePack } from "./core/choose";
+import { applyFixes } from "./core/fix";
+import { renderDiff } from "./core/render";
+import { check } from "./core/run";
+import { score } from "./core/score";
+import type { Pack, TextInput } from "./core/types";
+import { loadCommitFile, loadGitMessage } from "./loaders/git";
+import { loadText } from "./loaders/text";
+import { getPack, packs } from "./packs";
+
+const USAGE = `killslop: find and fix AI slop in prose, commit messages and PR bodies
+
+  killslop check [files... | -] [--pack <id>] [--git <ref>] [--json] [--max-score N]
+  killslop fix [files... | -] [--pack <id>] [--write]
+  killslop diff <before> <after> [--pack <id>]
+  killslop rules [--pack <id>]
+
+Packs: ${packs.map((p) => p.id).join(", ")}
+Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
+
+class UsageError extends Error {}
+
+function readSource(path: string): { path?: string; text: string } {
+  let buf: Buffer;
+  try {
+    buf = path === "-" ? readFileSync(0) : readFileSync(path);
+  } catch (e) {
+    throw new UsageError(`${path}: ${(e as NodeJS.ErrnoException).code ?? "cannot read"}`);
+  }
+  if (buf.subarray(0, 8192).includes(0)) throw new UsageError(`${path}: binary file, skipped`);
+  return { path: path === "-" ? undefined : path, text: buf.toString("utf8") };
+}
+
+function load(path: string, pack?: string): { input: TextInput; pack: Pack } {
+  const src = readSource(path);
+  const isCommitFile = src.path !== undefined && basename(src.path) === "COMMIT_EDITMSG";
+  let input = isCommitFile ? loadCommitFile(src.path!) : loadText(src);
+  const chosen = choosePack(input, { pack });
+  // The commit pack only reads git messages.
+  if (chosen.id === "commit" && input.kind !== "git-message") input = { ...input, kind: "git-message" };
+  return { input, pack: chosen };
+}
+
+function label(input: TextInput, fallback: string): string {
+  return input.path ?? fallback;
+}
+
+function main(argv: string[]): number {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      pack: { type: "string" },
+      git: { type: "string" },
+      json: { type: "boolean" },
+      "max-score": { type: "string" },
+      write: { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  const [cmd, ...rest] = positionals;
+  if (!cmd || values.help) {
+    process.stderr.write(USAGE + "\n");
+    return 2;
+  }
+  if (values.pack) getPack(values.pack);
+  const color = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
+  const paths = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+
+  if (cmd === "rules") {
+    for (const p of values.pack ? [getPack(values.pack)] : packs)
+      for (const r of p.rules) process.stdout.write(`${r.id}\t${r.severity}\t${r.name}\n`);
+    return 0;
+  }
+
+  if (cmd === "check") {
+    if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
+    const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
+    if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
+    const loaded = paths.map((p) => load(p, values.pack));
+    if (values.git) {
+      const input = loadGitMessage(values.git, process.cwd());
+      loaded.push({ input: { ...input, path: `git:${values.git}` }, pack: choosePack(input, { pack: values.pack, git: values.git }) });
+    }
+    let code = 0;
+    const report = loaded.map(({ input, pack }) => {
+      const findings = check(input, [pack]);
+      const s = score(findings, input);
+      if (findings.some((f) => f.severity === "error") || (maxScore !== undefined && s > maxScore)) code = 1;
+      return { path: label(input, "<stdin>"), pack: pack.id, score: s, findings };
+    });
+    if (values.json) process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    else
+      for (const r of report) {
+        for (const f of r.findings) {
+          const loc = f.location.kind === "text" ? `${f.location.line}:${f.location.col}` : "";
+          process.stdout.write(`${r.path}:${loc} ${f.severity} ${f.ruleId} ${f.message} ${JSON.stringify(f.match.trim())}\n`);
+        }
+        process.stdout.write(`${r.path}: score ${r.score} (${r.pack}, ${r.findings.length} findings)\n`);
+      }
+    return code;
+  }
+
+  if (cmd === "fix") {
+    if (!paths || paths.length === 0) throw new UsageError("no input: pass files or - for stdin");
+    for (const p of paths) {
+      const { input, pack } = load(p, values.pack);
+      const result = applyFixes(input.text, check(input, [pack]));
+      if (values.write && input.path) {
+        if (result.text !== input.text) writeFileSync(input.path, result.text);
+        process.stdout.write(`${input.path}: ${result.applied} fixed, ${result.skipped} skipped\n`);
+      } else {
+        const after = { ...loadText({ path: input.path, text: result.text, kind: input.kind }) };
+        process.stdout.write(renderDiff(input, after, [pack], { color }));
+      }
+    }
+    return 0;
+  }
+
+  if (cmd === "diff") {
+    if (rest.length !== 2) throw new UsageError("diff needs two files: <before> <after>");
+    const before = load(rest[0], values.pack);
+    const afterSrc = readSource(rest[1]);
+    const after = loadText({ ...afterSrc, kind: before.input.kind });
+    process.stdout.write(renderDiff(before.input, after, [before.pack], { color }));
+    return 0;
+  }
+
+  throw new UsageError(`unknown command "${cmd}"`);
+}
+
+try {
+  process.exitCode = main(process.argv.slice(2));
+} catch (e) {
+  process.stderr.write(`killslop: ${(e as Error).message}\n`);
+  process.exitCode = 2;
+}

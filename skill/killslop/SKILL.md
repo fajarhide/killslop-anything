@@ -215,3 +215,10 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 | `code.change-narration` | warn | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
 | `code.assistant-voice` | warn | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
 | `code.dash` | warn | Em and en dashes in comments read as machine punctuation. | Use a full stop or a comma; numeric ranges take a hyphen. |
+| `code.banner` | info | Banners of = or - split a file by hand; the editor's outline already shows its structure. | Delete the banner, or move the section into its own file. |
+| `code.end-marker` | info | Markers like `// end if` repeat what the closing brace and the indentation already show. | Delete the marker; if the block is too long to follow, split it. |
+| `code.empty-label` | info | A label like `// Main logic` names a section without saying anything about it. | Delete it, or say what the code below is for. |
+| `code.step-narration` | info | `Step 1`, `Step 2` comments narrate the code line by line instead of saying why it is shaped this way. | Delete the step labels; keep only a reason the code cannot show. |
+| `code.vague-todo` | info | A TODO that says only `improve this` or `later` gives the next reader nothing to act on. | Say what is missing and when it matters, link an issue, or do it now. |
+| `code.emoji-comment` | info | Emoji in code comments are decoration that tools and greps trip over. | Delete the emoji; keep the words. |
+| `code.restating-comment` | warn | A comment that says what the next line says in words adds reading time and goes stale. | Delete it, or say why the line is there. |

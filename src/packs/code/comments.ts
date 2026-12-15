@@ -168,4 +168,137 @@ function blockClose(bare: string, i: number): number {
   return bare.length;
 }
 
-export const commentRules: Rule[] = [placeholder, todoMacro, changeNarration, assistantVoice, dashRule];
+// Deletes a comment: its whole line through the line ending when it is alone, else it and the blanks before it.
+function deletion(text: string, c: CommentSpan): [number, number] {
+  let s = c.start;
+  while (!c.alone && (text[s - 1] === " " || text[s - 1] === "\t")) s--;
+  if (!c.alone) return [s, c.end];
+  const nl = text.indexOf("\n", c.end);
+  return [text.lastIndexOf("\n", c.start - 1) + 1, nl < 0 ? text.length : nl + 1];
+}
+
+// Rules that match a whole one-line comment; `fix` deletes it.
+function wholeCommentRule(meta: RuleMeta, pattern: RegExp, fix: "always" | "alone"): Rule {
+  const rule = customRule(meta, (input, r) =>
+    checkedComments(input)
+      .filter((c) => !c.text.includes("\n") && pattern.test(c.text))
+      .map((c) => {
+        if (fix === "alone" && !c.alone) return finding(r, input, c.start, c.end);
+        const [s, e] = deletion(input.text, c);
+        return { ...finding(r, input, c.start, c.end), fix: { offset: s, endOffset: e, replacement: "" } };
+      }),
+  );
+  return { ...rule, appliesTo: SOURCE };
+}
+
+const banner = wholeCommentRule(
+  { id: `${P}.banner`, name: "separator banner", severity: "info",
+    why: "Banners of = or - split a file by hand; the editor's outline already shows its structure.",
+    howToFix: "Delete the banner, or move the section into its own file." },
+  // A rule of one repeated character, with at most a short title: a title with a colon or a sentence is kept.
+  /^(?:\/\/|#|\/\*)[ \t]*([=\-*#~_+\/])\1{2,}(?:[ \t]*[A-Za-z0-9][\w \t&,'\/-]{0,40}?[ \t]*(?:[=\-*#~_+\/]{3,})?)?[ \t]*(?:\*+\/)?$/,
+  "alone",
+);
+
+const endMarker = wholeCommentRule(
+  { id: `${P}.end-marker`, name: "end-of-block marker", severity: "info",
+    why: "Markers like `// end if` repeat what the closing brace and the indentation already show.",
+    howToFix: "Delete the marker; if the block is too long to follow, split it." },
+  /^(?:\/\/+|#+|\/\*+)[ \t]*end[ \t]*(?:of[ \t]+(?:the[ \t]+)?)?(?:if|else|for|foreach|while|loop|function|func|fn|method|class|switch|case|struct|impl|module|namespace|try|catch|block|interface|trait|match|select)\b(?:[ \t]+[\w.:$]+(?:\(\))?)?[ \t.;]*(?:\*+\/)?$/i,
+  "always",
+);
+
+const emptyLabel = phraseRule(
+  { id: `${P}.empty-label`, name: "label that says nothing", severity: "info",
+    why: "A label like `// Main logic` names a section without saying anything about it.",
+    howToFix: "Delete it, or say what the code below is for." },
+  [
+    new RegExp(LEAD + String.raw`(?:the[ \t]+)?(?:(?:main|core|business|helper|utility|misc)[ \t]+(?:logic|functions|methods|code)|helpers?|utilit(?:y|ies)|utils|variables|constants|imports|types|interfaces|initiali[sz]ation|exports|functions|methods|properties|fields|getters(?:[ \t]+and[ \t]+setters)?|globals|global[ \t]+variables|(?:private|public)[ \t]+(?:methods|functions|helpers)|event[ \t]+handlers|main[ \t]+function)[ \t]*:?` + END, "gim"),
+  ],
+);
+
+const stepPhrases = phraseRule(
+  { id: `${P}.step-narration`, name: "numbered step comments", severity: "info",
+    why: "`Step 1`, `Step 2` comments narrate the code line by line instead of saying why it is shaped this way.",
+    howToFix: "Delete the step labels; keep only a reason the code cannot show." },
+  [new RegExp(LEAD + String.raw`step[ \t]*\d+\b`, "gim")],
+);
+// One numbered step can point to the rest of a flow; two or more narrate it.
+const stepNarration: Rule = { ...stepPhrases, detect: (input) => { const f = stepPhrases.detect(input); return f.length >= 2 ? f : []; } };
+
+const VAGUE_VERB = String.raw`improve|refactor|fix|clean[ -]?up|optimi[sz]e|handle|implement|add|update|review|revisit|check|test|finish|complete|rewrite|simplify|tidy`;
+const VAGUE_FILL = String.raw`this|it|that|me|later|here|code|logic|properly|eventually|soon|stuff|things|more|better|errors|error[ \t]+handling|edge[ \t]+cases|tests?|performance|maybe|if[ \t]+needed|in[ \t]+(?:the[ \t]+)?future`;
+const vagueTodo = phraseRule(
+  { id: `${P}.vague-todo`, name: "TODO with no task in it", severity: "info",
+    why: "A TODO that says only `improve this` or `later` gives the next reader nothing to act on.",
+    howToFix: "Say what is missing and when it matters, link an issue, or do it now." },
+  [
+    new RegExp(
+      LEAD + String.raw`(?:TODO|FIXME|XXX)(?:\((?![^)\n]*\d)[^)\n]*\))?[ \t]*:?[ \t]*(?:(?:${VAGUE_VERB})(?:[ \t]+(?:${VAGUE_FILL}))*|(?:${VAGUE_FILL})(?:[ \t]+(?:${VAGUE_FILL}))*)?` + END,
+      "gim",
+    ),
+  ],
+);
+
+// ©, ® and ™ and the plain arrows are Extended_Pictographic too, but they are typography.
+const emojiComment = phraseRule(
+  { id: `${P}.emoji-comment`, name: "emoji in a comment", severity: "info",
+    why: "Emoji in code comments are decoration that tools and greps trip over.",
+    howToFix: "Delete the emoji; keep the words." },
+  [/(?![©®™↔-↙↩↪])\p{Extended_Pictographic}️?/gu],
+);
+
+const STOP = new Set("a an the this that these those to of for in on at by with and or is are be been it its from into as we our then here now".split(" "));
+const words = (s: string) =>
+  s.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/)
+    .filter((w) => w && !STOP.has(w)).map((w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w));
+// Code shapes that say a word without spelling it.
+const STEMS: Array<[string, RegExp]> = [["increment", /\+\+|\+=/], ["decrement", /\w--|--\w|-=/], ["create", /\b(?:resource|new|make)\b/]];
+// Declarations take doc comments, which name what they document on purpose.
+const DECL = /^[ \t]*(?:(?:export|default|pub(?:\([^)]*\))?|public|private|protected|static|abstract|final|async|unsafe|extern)[ \t]+)*(?:func|type|fn|struct|enum|trait|impl|class|interface|function|package|mod|namespace)\b|^[ \t]*description[ \t]*=/;
+// A comment over an object key labels an entry in a table.
+const KEY = /^[ \t]*['"]?[\w$-]+['"]?[ \t]*:(?!:)/;
+
+const restating: Rule = { ...customRule(
+  { id: `${P}.restating-comment`, name: "comment repeats the next line", severity: "warn",
+    why: "A comment that says what the next line says in words adds reading time and goes stale.",
+    howToFix: "Delete it, or say why the line is there." },
+  (input, r) => {
+    const { text, source } = input;
+    const lineAt = (i: number): [number, number] => {
+      const e = text.indexOf("\n", i);
+      return [text.lastIndexOf("\n", i - 1) + 1, e < 0 ? text.length : e];
+    };
+    const out: Finding[] = [];
+    for (const c of checkedComments(input)) {
+      // Plain one-line comments only: doc comments, block comments and comment runs are out of scope.
+      if (!c.alone || c.text.includes("\n") || !/^(?:\/\/(?![\/!])|#(?!!))/.test(c.text)) continue;
+      const body = c.text.replace(/^(?:\/\/|#+)[ \t]*/, "");
+      // Two or more plain words: one word is a label, and symbols mean commented-out code.
+      if (!/^[A-Za-z][\w'-]*(?:[ \t]+[\w'-]+)+\.?$/.test(body)) continue;
+      const [ls, le] = lineAt(c.start);
+      if (ls > 0) {
+        const [ps, pe] = lineAt(ls - 1);
+        if (/\S/.test(input.masked.slice(ps, pe)) && !/\S/.test(source!.code.slice(ps, pe))) continue;
+      }
+      if (le >= text.length) continue;
+      const [ns, ne] = lineAt(le + 1);
+      const next = source!.code.slice(ns, ne);
+      if (!/\S/.test(next) || DECL.test(next) || KEY.test(next)) continue;
+      const said = words(body);
+      if (said.length < 1 || said.length > 6) continue;
+      const have = new Set(words(next));
+      for (const [w, re] of STEMS) if (re.test(next)) have.add(w);
+      // Both ways: the comment adds no word, and the line has no name the comment leaves out.
+      const bare = source!.bare.slice(ns, ne);
+      const covered = new Set([...said, ...(said.includes("create") ? ["resource", "new", "make"] : [])]);
+      if (said.every((w) => have.has(w)) && words(bare).every((w) => covered.has(w) || /^\d+$/.test(w))) out.push(finding(r, input, c.start, c.end));
+    }
+    return out;
+  },
+), appliesTo: SOURCE };
+
+export const commentRules: Rule[] = [
+  placeholder, todoMacro, changeNarration, assistantVoice, dashRule,
+  banner, endMarker, emptyLabel, stepNarration, vagueTodo, emojiComment, restating,
+];

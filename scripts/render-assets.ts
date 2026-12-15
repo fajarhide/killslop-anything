@@ -11,6 +11,7 @@
 // Unnamed directories are written to assets/compare-<pack>-<n>.png.
 //
 // FONT_DIR must hold Inter.ttf (the variable font) and JetBrainsMono.ttf from github.com/google/fonts.
+// Chinese samples also need NotoSansSC.ttf (ofl/notosanssc, the variable font) there as the CJK fallback.
 // The fonts are only used for rendering and are not committed.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -34,10 +35,12 @@ const NAMED: Record<string, { out: string; title: string }> = {
   "prose-en/1": { out: "compare-readme-en.png", title: "Project README (English), before and after" },
   "prose-id/2": { out: "compare-readme-id.png", title: "Project README (Indonesian), before and after" },
   "code/1": { out: "compare-code.png", title: "Source code comments, before and after" },
+  "prose-zh/1": { out: "compare-zh.png", title: "Chinese prose, before and after" },
 };
 const PACK_TITLE: Record<string, string> = {
   "prose-en": "English prose",
   "prose-id": "Indonesian prose",
+  "prose-zh": "Chinese prose",
   commit: "Commit message",
   pr: "PR body",
   code: "Source code",
@@ -58,7 +61,8 @@ const tmp = mkdtempSync(join(tmpdir(), "ks-render-"));
 const css = readFileSync(join(ROOT, "scripts/assets/theme.css"), "utf8");
 const fontCss = `
 @font-face { font-family: "Inter"; src: url("file://${FONT_DIR}/Inter.ttf"); font-weight: 100 900; }
-@font-face { font-family: "JetBrains Mono"; src: url("file://${FONT_DIR}/JetBrainsMono.ttf"); font-weight: 100 800; }`;
+@font-face { font-family: "JetBrains Mono"; src: url("file://${FONT_DIR}/JetBrainsMono.ttf"); font-weight: 100 800; }
+@font-face { font-family: "Noto Sans SC"; src: url("file://${FONT_DIR}/NotoSansSC.ttf"); font-weight: 100 900; }`;
 const asset = (name: string) => `file://${join(ROOT, "assets", name)}`;
 
 function run(args: string[]): string {
@@ -143,7 +147,7 @@ function legend(findings: Finding[]): string {
   return [...groups]
     .map(([rule, g]) => {
       const nums = g.nums.map((n) => `<span class="n">${n}</span>`).join("");
-      return `<div class="row"><span class="nums">${nums}</span><code title="${esc(g.message)}">${esc(rule.replace(/^[^.]+\.(en\.|id\.)?/, ""))}</code></div>`;
+      return `<div class="row"><span class="nums">${nums}</span><code title="${esc(g.message)}">${esc(rule.replace(/^[^.]+\.(en\.|id\.|zh\.)?/, ""))}</code></div>`;
     })
     .join("");
 }

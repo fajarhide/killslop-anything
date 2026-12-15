@@ -8,8 +8,8 @@
   --mist: #8b98ab;
   --paper: #f5f7fa;
   --slop: #ff5d73;
-  --sans: "Inter", "Noto Color Emoji", sans-serif;
-  --mono: "JetBrains Mono", "Noto Color Emoji", monospace;
+  --sans: "Inter", "Noto Sans SC", "Noto Color Emoji", sans-serif;
+  --mono: "JetBrains Mono", "Noto Sans SC", "Noto Color Emoji", monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--ink); }

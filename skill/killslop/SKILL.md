@@ -222,3 +222,9 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 | `code.vague-todo` | info | A TODO that says only `improve this` or `later` gives the next reader nothing to act on. | Say what is missing and when it matters, link an issue, or do it now. |
 | `code.emoji-comment` | info | Emoji in code comments are decoration that tools and greps trip over. | Delete the emoji; keep the words. |
 | `code.restating-comment` | warn | A comment that says what the next line says in words adds reading time and goes stale. | Delete it, or say why the line is there. |
+| `code.debug-leftover` | warn | Debugger statements and dump calls are for the session that wrote them, not for the code that ships. | Delete the line, or replace it with the project's logger at the right level. |
+| `code.debug-output` | info | A plain console.log, a DEBUG print or set -x is often a leftover from finding a bug, though real programs print too. | Keep it if the program means to print this; otherwise delete it or use the logger. |
+| `code.swallowed-error` | warn | An empty catch or a discarded error hides the failure; the next bug report starts with no trace. | Handle the error, return it, or log it; if dropping it is right, say why in a comment inside the body. |
+| `code.emoji-output` | warn | Emoji in program output is decoration; it breaks on plain terminals and in logs, and reads as generated. | Print words: `done`, `failed`, or a plain status prefix. |
+| `code.tf-restating-description` | warn | A description that only spells out the variable name tells the reader nothing the name did not. | Say what the value is for, what it affects, or which values are valid. |
+| `code.ts-escape-hatch` | info | @ts-ignore, @ts-nocheck and `as any` switch off the checks TypeScript is there for. | Fix the type, narrow it, or use @ts-expect-error with the reason. |

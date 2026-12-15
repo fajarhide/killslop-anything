@@ -147,23 +147,31 @@ const todoMacro: Rule = {
       why: "todo!() panics at run time; outside tests it marks code that was never written.",
       howToFix: "Write the code, or return an error the caller can handle." },
     (input, rule) => {
-      if (input.source?.lang !== "rust" || TEST_PATH.test(input.path ?? "")) return [];
+      if (input.source?.lang !== "rust") return [];
+      const inTest = rustTestCode(input);
       // bare blanks strings, so a "todo!()" in a message is not code.
-      const bare = input.source.bare;
-      const skip: Array<[number, number]> = [];
-      for (const m of bare.matchAll(/#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{/g)) skip.push([m.index!, blockClose(bare, m.index! + m[0].length)]);
-      return [...bare.matchAll(/\btodo!\s*[({[]/g)]
-        .filter((m) => !skip.some(([s, e]) => m.index! >= s && m.index! < e))
+      return [...input.source.bare.matchAll(/\btodo!\s*[({[]/g)]
+        .filter((m) => !inTest(m.index!))
         .map((m) => finding(rule, input, m.index!, m.index! + 5));
     },
   ),
   appliesTo: SOURCE,
 };
 
-function blockClose(bare: string, i: number): number {
+// Rust test code: a file on a test path, or the inside of a #[cfg(test)] module.
+export function rustTestCode(input: TextInput): (i: number) => boolean {
+  if (TEST_PATH.test(input.path ?? "")) return () => true;
+  const bare = input.source!.bare;
+  const skip: Array<[number, number]> = [];
+  for (const m of bare.matchAll(/#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{/g)) skip.push([m.index!, blockClose(bare, m.index! + m[0].length)]);
+  return (i) => skip.some(([s, e]) => i >= s && i < e);
+}
+
+// Offset just past the bracket that closes the one opened before i.
+export function blockClose(bare: string, i: number, open = "{", close = "}"): number {
   for (let depth = 1; i < bare.length; i++) {
-    if (bare[i] === "{") depth++;
-    else if (bare[i] === "}" && --depth === 0) return i + 1;
+    if (bare[i] === open) depth++;
+    else if (bare[i] === close && --depth === 0) return i + 1;
   }
   return bare.length;
 }

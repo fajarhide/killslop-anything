@@ -97,3 +97,17 @@ test("a multi-range spec keeps findings in any of its ranges", () => {
   expect(j[0].findings.map((f: { location: { line: number } }) => f.location.line)).toEqual([1, 4]);
   expect(j[0].older).toBe(1);
 });
+
+test("./ and absolute paths through a dot directory are checked; vendor/ is still skipped", () => {
+  const d = join(mkdtempSync(join(tmpdir(), "ks-ff-")), ".cache");
+  mkdirSync(join(d, "vendor"), { recursive: true });
+  writeFileSync(join(d, "a.md"), DASH);
+  writeFileSync(join(d, "b.md"), DASH);
+  writeFileSync(join(d, "vendor", "x.md"), DASH);
+  writeFileSync(join(d, "list"), `./a.md:1\n${join(d, "b.md")}:1\nvendor/x.md:1\n`);
+  const r = run(["check", "--json", "--files-from", "list"], d);
+  expect(JSON.parse(r.out).map((e: { findings: unknown[] }) => e.findings.length)).toEqual([1, 1]);
+  expect(r.err).not.toContain("a.md: in a skipped directory");
+  expect(r.err).not.toContain("b.md: in a skipped directory");
+  expect(r.err).toContain("vendor/x.md: in a skipped directory, skipped");
+});

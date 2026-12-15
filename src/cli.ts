@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { appendFileSync, existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { choosePack } from "./core/choose";
 import { applyFixes } from "./core/fix";
@@ -106,7 +106,10 @@ function readFilesFrom(list: string, pack?: Pack): { paths: string[]; ranges: Ma
   const paths: string[] = [];
   for (const path of ranges.keys()) {
     const st = lstatSync(resolve(path), { throwIfNoEntry: false });
-    const why = path.split("/").slice(0, -1).some(skipDir) ? "in a skipped directory" : !st ? "missing" : !st.isFile() ? "not a regular file" : !acceptsPath(path, pack) ? "not a file type this pack reads" : undefined;
+    // Judge directories relative to cwd, so ./a.md and an absolute path through ~/.cache are not skipped.
+    const rel = relative(process.cwd(), resolve(path));
+    const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
+    const why = !outside && rel.split(sep).slice(0, -1).some(skipDir) ? "in a skipped directory" : !st ? "missing" : !st.isFile() ? "not a regular file" : !acceptsPath(path, pack) ? "not a file type this pack reads" : undefined;
     if (why) note(`${path}: ${why}, skipped`);
     else paths.push(path);
   }

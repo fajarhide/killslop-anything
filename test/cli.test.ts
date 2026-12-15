@@ -100,3 +100,34 @@ test("rules lists ids", () => {
 test("no command prints usage and exits 2", () => {
   expect(run([]).code).toBe(2);
 });
+
+test("check - --lang go reads stdin as source with the code pack", () => {
+  const r = run(["check", "-", "--lang", "go"], "x := 1 // y");
+  expect(r.code).toBe(0);
+  expect(r.out).toContain("(code, 0 findings)");
+});
+
+test("--lang with an unknown language exits 2", () => {
+  expect(run(["check", "-", "--lang", "cobol"], "x").code).toBe(2);
+});
+
+test("--pack code on a non-source file is a usage error", () => {
+  const d = tmp();
+  const f = join(d, "README.md");
+  writeFileSync(f, "Hello.\n");
+  const r = run(["check", "--pack", "code", f]);
+  expect(r.code).toBe(2);
+  expect(r.err).toContain(`${f}: not a source file; the code pack reads .go .rs .php .js .ts .sh .tf`);
+});
+
+test("check - with Go text and no --lang stays on prose", () => {
+  const r = run(["check", "--json", "-"], "package main\n\nfunc main() {\n\tx := 1 // y\n}\n");
+  expect(JSON.parse(r.out)[0].pack).toBe("prose-en");
+});
+
+test("a .go file is checked with the code pack", () => {
+  const d = tmp();
+  const f = join(d, "main.go");
+  writeFileSync(f, "package main\n");
+  expect(run(["check", f]).out).toContain("(code, 0 findings)");
+});

@@ -1,3 +1,5 @@
+import type { Lang } from "../loaders/source/langs";
+
 export type Severity = "error" | "warn" | "info";
 
 // Release 1 reads only text and git messages; the rest are declared so later packs plug in.
@@ -11,11 +13,13 @@ export type Location =
   | { kind: "time"; path: string; startMs: number; endMs: number };
 
 export interface TextInput {
-  kind: "text" | "git-message";
+  kind: "text" | "git-message" | "source";
   path?: string;
   text: string;
   format: "plain" | "markdown";
+  /** For source input this is the comments view. */
   masked: string;
+  source?: { lang: Lang; code: string; bare: string };
 }
 
 export type Input = TextInput;

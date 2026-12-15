@@ -17,7 +17,8 @@ function fixtureDir(ruleId: string): string | undefined {
 }
 
 function load(pack: Pack, dir: string, file: string) {
-  const kind = pack.inputKinds.includes("text") ? "text" : "git-message";
+  // Source fixtures get their language from the file extension.
+  const kind = pack.inputKinds.includes("source") ? undefined : pack.inputKinds.includes("text") ? "text" : "git-message";
   return loadText({ path: join(dir, file), text: readFileSync(join(dir, file), "utf8"), kind });
 }
 

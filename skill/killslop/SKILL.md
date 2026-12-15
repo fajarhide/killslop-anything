@@ -23,6 +23,7 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `prose-id`: Prose (Indonesian)
 - `commit`: Commit messages
 - `pr`: PR bodies
+- `code`: Source code comments and leftovers
 
 The CLI picks one pack per input: `--pack` wins, git messages get `commit`, other text gets `prose-en` or `prose-id` by language.
 
@@ -200,3 +201,12 @@ Per rule:
 | `commit.filler-adjectives` | warn | Adjectives that praise the change instead of describing it. | Say what it does, with a number if there is one. |
 | `commit.hedging` | info | Stacked hedges hide whether the fix was verified. | Say what was tested, or say plainly it was not. |
 | `commit.empty-section` | warn | A heading with 'None' or 'N/A' under it is template filler. | Delete the section. |
+
+## Pack code
+
+### Rewrite recipe: source code comments
+
+Rewrite only the comments and leftovers that `killslop check` flagged, and leave the code itself alone.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |

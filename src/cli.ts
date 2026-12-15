@@ -57,6 +57,20 @@ function load(path: string, pack?: string): { input: TextInput; pack: Pack } {
   return { input, pack: chosen };
 }
 
+let skipped = false;
+
+// A file that cannot be read is reported and skipped, so one binary file does not hide the others. The run still exits 2.
+function tryLoad(path: string, pack?: string): Array<{ input: TextInput; pack: Pack }> {
+  try {
+    return [load(path, pack)];
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e;
+    process.stderr.write(`killslop: ${e.message}\n`);
+    skipped = true;
+    return [];
+  }
+}
+
 function label(input: TextInput, fallback: string): string {
   return input.path ?? fallback;
 }
@@ -96,7 +110,7 @@ function main(argv: string[]): number {
     if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
     const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
     if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
-    const loaded = paths.map((p) => load(p, values.pack));
+    const loaded = paths.flatMap((p) => tryLoad(p, values.pack));
     if (values.git) {
       const input = loadGitMessage(values.git, process.cwd());
       loaded.push({ input: { ...input, path: `git:${values.git}` }, pack: choosePack(input, { pack: values.pack, git: values.git }) });
@@ -117,13 +131,12 @@ function main(argv: string[]): number {
         }
         process.stdout.write(`${r.path}: score ${r.score} (${r.pack}, ${r.findings.length} findings)\n`);
       }
-    return code;
+    return skipped ? 2 : code;
   }
 
   if (cmd === "fix") {
     if (!paths || paths.length === 0) throw new UsageError("no input: pass files or - for stdin");
-    for (const p of paths) {
-      const { input, pack } = load(p, values.pack);
+    for (const { input, pack } of paths.flatMap((p) => tryLoad(p, values.pack))) {
       const result = applyFixes(input.text, check(input, [pack]));
       if (values.write && input.path) {
         if (result.text !== input.text) writeFileSync(input.path, result.text);
@@ -133,7 +146,7 @@ function main(argv: string[]): number {
         process.stdout.write(renderDiff(input, after, [pack], { color }));
       }
     }
-    return 0;
+    return skipped ? 2 : 0;
   }
 
   if (cmd === "diff") {

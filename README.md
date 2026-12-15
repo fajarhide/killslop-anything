@@ -132,7 +132,7 @@ killslop hook install --block   # refuse the commit on error-level findings
 killslop hook uninstall
 ```
 
-The hook respects `core.hooksPath` and falls back to `npx --yes killslop-anything` when `killslop` is not installed. It will not overwrite a hook it did not write unless you pass `--force`.
+The hook respects `core.hooksPath` and falls back to `npx --yes killslop-anything` when `killslop` is not installed. It will not overwrite a hook it did not write unless you pass `--force`, and then it keeps the old one as `commit-msg.killslop-backup`, which `hook uninstall` puts back.
 
 ## Agent skill
 

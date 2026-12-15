@@ -21,10 +21,14 @@ export function paragraphs(masked: string): Array<[number, number]> {
 }
 
 function caseLike(original: string, replacement: string): string {
+  if (original.length > 1 && original === original.toUpperCase() && original !== original.toLowerCase()) return replacement.toUpperCase();
   return original[0] === original[0].toUpperCase() ? replacement[0].toUpperCase() + replacement.slice(1) : replacement;
 }
 
 const atLineEnd = (text: string, i: number) => i >= text.length || text[i] === "\r" || text[i] === "\n";
+const atLineStart = (text: string, i: number) => i === 0 || text[i - 1] === "\n";
+// A dash that opens a line has no clause before it to join, so it is dropped.
+const dashFix = (text: string, s: number, e: number) => (atLineStart(text, s) ? "" : atLineEnd(text, e) ? "," : ", ");
 
 export function dashRules(lang: "en" | "id"): Rule[] {
   const em = customRule(
@@ -36,7 +40,7 @@ export function dashRules(lang: "en" | "id"): Rule[] {
     (input, rule) =>
       [...input.masked.matchAll(/[ \t]*\u2014[ \t]*/g)].map((m) => {
         const end = m.index! + m[0].length;
-        return finding(rule, input, m.index!, end, atLineEnd(input.text, end) ? "," : ", ");
+        return finding(rule, input, m.index!, end, dashFix(input.text, m.index!, end));
       }),
   );
   const en = customRule(
@@ -50,7 +54,7 @@ export function dashRules(lang: "en" | "id"): Rule[] {
         const s = m.index!;
         const e = s + m[0].length;
         const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && m[0].length === 1;
-        return finding(rule, input, s, e, numeric ? "-" : atLineEnd(input.text, e) ? "," : ", ");
+        return finding(rule, input, s, e, numeric ? "-" : dashFix(input.text, s, e));
       }),
   );
   return [em, en];

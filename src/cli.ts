@@ -26,6 +26,9 @@ Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad 
 
 class UsageError extends Error {}
 
+const UTF8 = new TextDecoder("utf-8", { fatal: true });
+let implicitStdin = false;
+
 function readSource(path: string): { path?: string; text: string } {
   let buf: Buffer;
   try {
@@ -34,7 +37,14 @@ function readSource(path: string): { path?: string; text: string } {
     throw new UsageError(`${path}: ${(e as NodeJS.ErrnoException).code ?? "cannot read"}`);
   }
   if (buf.subarray(0, 8192).includes(0)) throw new UsageError(`${path}: binary file, skipped`);
-  return { path: path === "-" ? undefined : path, text: buf.toString("utf8") };
+  if (path === "-" && implicitStdin && buf.length === 0) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
+  let text: string;
+  try {
+    text = UTF8.decode(buf);
+  } catch {
+    throw new UsageError(`${path}: not valid UTF-8, skipped`);
+  }
+  return { path: path === "-" ? undefined : path, text };
 }
 
 function load(path: string, pack?: string): { input: TextInput; pack: Pack } {
@@ -74,6 +84,7 @@ function main(argv: string[]): number {
   if (values.pack) getPack(values.pack);
   const color = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
   const paths = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+  implicitStdin = rest.length === 0 && !values.git;
 
   if (cmd === "rules") {
     for (const p of values.pack ? [getPack(values.pack)] : packs)

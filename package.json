@@ -13,12 +13,13 @@
     "AGENTS.md"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=18.3"
   },
   "scripts": {
     "test": "bun test",
     "build": "bun build src/cli.ts --target node --outfile dist/cli.js",
-    "build:skill": "bun scripts/build-skill.ts"
+    "build:skill": "bun scripts/build-skill.ts",
+    "prepublishOnly": "bun run build:skill && bun test && bun run build"
   },
   "devDependencies": {
     "@types/diff": "^7.0.2",

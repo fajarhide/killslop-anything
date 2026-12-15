@@ -61,7 +61,7 @@ const rules: Rule[] = [
     why: "A claim with no source.", howToFix: "Name the source or cut the claim.",
     patterns: [
       /\bpara ahli (?:sepakat|mengatakan|menyebutkan)\b/gi,
-      /(?<!\b(?:19|20)\d{2}\b[^.!?\n]*)\b(?:studi|penelitian|riset) menunjukkan\b(?![^.!?\n]*\b(?:19|20)\d{2}\b)/gi,
+      /(?<!\b(?:19|20)\d{2}\b[^.!?\n]{0,200})\b(?:studi|penelitian|riset) menunjukkan\b(?![^.!?\n]{0,200}\b(?:19|20)\d{2}\b)/gi,
     ],
   }),
   patternRule({

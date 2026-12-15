@@ -5,6 +5,9 @@
 const URL_RE = /\bhttps?:\/\/[^\s)>\]"']+/g;
 const COMMENT_RE = /<!--[\s\S]*?-->/g;
 const INLINE_CODE_RE = /(`+)[^\n]*?\1/g;
+// Link and image targets, and reference definitions: an autofix must never rewrite a path.
+const LINK_TARGET_RE = /(?<=\]\()[^)\s]+/g;
+const REF_DEF_RE = /^([ \t]{0,3}\[[^\]\n]+\]:[ \t]*)(\S+)/gm;
 const FENCE_RE = /^ {0,3}(```|~~~)/;
 
 function blank(chars: string[], from: number, to: number): void {
@@ -53,6 +56,9 @@ export function maskText(text: string, format: "plain" | "markdown"): string {
     }
   }
   blankAll(units, units.join(""), INLINE_CODE_RE);
+  blankAll(units, units.join(""), LINK_TARGET_RE);
+  // Anchored with a capture group, not a lookbehind: a lookbehind here scans back over long lines on Node.
+  for (const m of units.join("").matchAll(REF_DEF_RE)) blank(units, m.index! + m[1].length, m.index! + m[0].length);
   blankAll(units, units.join(""), URL_RE);
   return units.join("");
 }

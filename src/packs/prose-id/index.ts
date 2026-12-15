@@ -13,13 +13,13 @@ const rules: Rule[] = [
     why: "Chat-assistant pleasantries left in the text.", howToFix: "Delete them.",
     patterns: [
       re(`${SENT}(?:Tentu saja!|Tentu!|Pertanyaan yang (?:bagus|menarik)[!.,])`, "gim"),
-      /\bSemoga (?:bermanfaat|membantu)[!.]?\s*$/gi,
+      /\bSemoga (?:bermanfaat|membantu)(?: ya)?[!.]?\s*$/gi,
     ],
   }),
   patternRule({
     id: `${P}.mari-kita`, name: "mari kita selami", severity: "warn",
     why: "A stock opener translated from `let's dive in`.", howToFix: "Start with the point.",
-    patterns: [/\bMari kita (?:selami|bahas|jelajahi|telusuri|kupas)\b/gi],
+    patterns: [/\bMari kita (?:selami|jelajahi|telusuri|kupas)\b/gi],
   }),
   patternRule({
     id: `${P}.di-era`, name: "di era digital", severity: "warn",
@@ -27,10 +27,10 @@ const rules: Rule[] = [
     patterns: [/\bdi era (?:digital|modern|saat ini|sekarang)\b|\bdi dunia yang (?:terus|semakin) (?:berkembang|berubah)\b/gi],
   }),
   patternRule({
-    id: `${P}.binary-contrast`, name: "bukan X, melainkan Y", severity: "warn",
+    id: `${P}.binary-contrast`, name: "bukan X, melainkan Y", severity: "info",
     why: "A straw man set up to be knocked down.", howToFix: "State Y directly.",
     patterns: [
-      /\bbukan (?:hanya|sekadar|cuma) [^.!?\n]{1,60}?, (?:tetapi|melainkan|namun|tapi)\b/gi,
+      /\bbukan (?:hanya|sekadar|cuma) [^.!?\n]{1,60}?,? (?:tetapi|melainkan|namun|tapi)\b/gi,
       /\b(?:ini|itu) bukan soal [^.!?\n]{1,60}?(?:, |\. )(?:melainkan|tapi|tetapi)\b/gi,
     ],
   }),
@@ -49,7 +49,7 @@ const rules: Rule[] = [
   patternRule({
     id: `${P}.stock-words`, name: "kata serapan klise", severity: "warn",
     why: "Loanwords that model output overuses and that say little.", howToFix: "Use the plain Indonesian word or the concrete fact.",
-    patterns: [/\b(?:krusial|esensial|holistik|transformatif|memberdayakan|solusi inovatif|secara signifikan|komprehensif)\b|\blanskap\b(?! alam)/gi],
+    patterns: [/\b(?:krusial|esensial|holistik|transformatif|memberdayakan|solusi inovatif)\b|\blanskap\b(?! alam)/gi],
   }),
   patternRule({
     id: `${P}.superficial-analysis`, name: "hal ini menunjukkan bahwa", severity: "warn",
@@ -67,7 +67,11 @@ const rules: Rule[] = [
   patternRule({
     id: `${P}.transition-opener`, name: "selain itu", severity: "info",
     why: "Stock transitions stack sentences without connecting them.", howToFix: "Join the sentences or drop the word.",
-    patterns: [re(`${SENT}(?:Selain itu|Lebih lanjut|Tidak hanya itu),`, "gim")],
+    patterns: [
+      re(`${SENT}(?:Selain itu|Lebih lanjut|Tidak hanya itu|Tak hanya itu),`, "gim"),
+      // Paragraph start only: mid-paragraph these usually connect a real cause.
+      /(?<=^|\n\r?\n)(?:Dengan demikian|Oleh karena itu),/g,
+    ],
   }),
   patternRule({
     id: `${P}.filler`, name: "dalam hal ini", severity: "info",
@@ -78,6 +82,11 @@ const rules: Rule[] = [
     id: `${P}.listicle-opener`, name: "berikut adalah beberapa", severity: "info",
     why: "A listicle opener announcing a list instead of giving it.", howToFix: "Give the list.",
     patterns: [/\bBerikut (?:adalah|ini) (?:beberapa|daftar)\b/gi],
+  }),
+  patternRule({
+    id: `${P}.promo-words`, name: "kata promosi", severity: "info",
+    why: "Press-release words that sound like progress and carry no fact.", howToFix: "Say what changed, with the number if there is one.",
+    patterns: [/\b(?:hadir untuk|menghadirkan|kian|ekosistem|sinergi|optimal|memanfaatkan|mulus|seamless)\b/gi],
   }),
   emojiHeadingRule(P),
 ];

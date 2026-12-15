@@ -25,12 +25,12 @@ Aturannya deterministik. Pemeriksaan berjalan offline, di CI atau di git hook, d
 
 ## Cakupan
 
-"Anything" mencakup sepuluh wilayah. Rilis 1 menghadirkan tiga wilayah pertama dalam empat pack (`prose-en`, `prose-id`, `commit`, `pr`) lewat CLI, hook `commit-msg`, dan skill agen; bagian inti sudah menyiapkan tipe lokasi yang dibutuhkan wilayah lain.
+"Anything" mencakup sepuluh wilayah. Rilis 1 berisi tiga wilayah pertama dalam empat pack (`prose-en`, `prose-id`, `commit`, `pr`) lewat CLI, hook `commit-msg`, dan skill agen; bagian inti sudah menyiapkan tipe lokasi yang dibutuhkan wilayah lain.
 
 | Wilayah | Titik masuk | Status |
 | --- | --- | --- |
 | Prosa Inggris | `prose-en` (20 aturan), CLI, skill | rilis 1 |
-| Prosa Indonesia | `prose-id` (16 aturan), CLI, skill | rilis 1 |
+| Prosa Indonesia | `prose-id` (17 aturan), CLI, skill | rilis 1 |
 | Pesan commit dan isi PR | `commit` (13 aturan), `pr` (10 aturan), hook `commit-msg`, skill | rilis 1 |
 | Web UI | diff kode sumber dan tampilan halaman | direncanakan, rilis 2 |
 | Kode | aturan AST dan code diff | direncanakan, rilis 2 |
@@ -153,17 +153,17 @@ Alur skill-nya berjalan dalam lima langkah:
 
 ## Aturan
 
-Rilis 1 berisi 46 aturan unik di empat pack (`commit` meminjam tiga aturan bersama dari `prose-en`; `pr` sama dengan `commit` tanpa tiga aturan baris subjek).
+Rilis 1 berisi 47 aturan unik di empat pack (`commit` meminjam tiga aturan bersama dari `prose-en`; `pr` sama dengan `commit` tanpa tiga aturan baris subjek).
 
 | Pack | Aturan | Autofix | Catatan |
 | --- | --- | --- | --- |
 | `prose-en` | 20 | 5 aturan | Prosa Inggris (`2 error`, `12 warn`, `6 info`) |
-| `prose-id` | 16 | 2 aturan | Prosa Indonesia (`2 error`, `10 warn`, `4 info`) |
+| `prose-id` | 17 | 2 aturan | Prosa Indonesia (`2 error`, `9 warn`, `6 info`) |
 | `commit` | 13 | 3 bersama | 10 aturan commit + `em-dash`, `en-dash`, `banned-words` bersama |
 | `pr` | 10 | 3 bersama | Sama seperti `commit` tanpa `subject-length`, `subject-period`, `generic-subject` |
 
 <details>
-<summary>Daftar lengkap 46 aturan per pack</summary>
+<summary>Daftar lengkap 47 aturan per pack</summary>
 
 #### `prose-en` (20 aturan)
 
@@ -190,25 +190,26 @@ Rilis 1 berisi 46 aturan unik di empat pack (`commit` meminjam tiga aturan bersa
 | `prose.en.fake-strong-verb` | `info` | tidak | `serves as a` / `stands as a` alih-alih `is` |
 | `prose.en.transition-opener` | `info` | tidak | Awal kalimat `Additionally,`, `Furthermore,`, `Moreover,` |
 
-#### `prose-id` (16 aturan)
+#### `prose-id` (17 aturan)
 
 | ID Aturan | Tingkat | Autofix | Yang diperiksa |
 | --- | --- | --- | --- |
 | `prose.id.em-dash` | `error` | ya | Em dash di prosa Indonesia |
 | `prose.id.en-dash` | `error` | ya | En dash di prosa Indonesia |
-| `prose.id.sycophancy` | `warn` | tidak | `Tentu saja!`, `Pertanyaan yang bagus`, `Semoga bermanfaat!` |
-| `prose.id.mari-kita` | `warn` | tidak | `Mari kita selami/bahas/jelajahi/telusuri/kupas` |
+| `prose.id.sycophancy` | `warn` | tidak | `Tentu saja!`, `Pertanyaan yang bagus`, `Semoga bermanfaat!`, `Semoga membantu ya` |
+| `prose.id.mari-kita` | `warn` | tidak | `Mari kita selami/jelajahi/telusuri/kupas` |
 | `prose.id.di-era` | `warn` | tidak | `di era digital/modern/saat ini`, `di dunia yang terus berkembang` |
-| `prose.id.binary-contrast` | `warn` | tidak | `bukan hanya X, melainkan Y` / `ini bukan soal X, melainkan Y` |
+| `prose.id.binary-contrast` | `info` | tidak | `bukan hanya X(,) melainkan Y` / `ini bukan soal X, melainkan Y` |
 | `prose.id.empty-phrase` | `warn` | tidak | `perlu dicatat bahwa`, `penting untuk diingat`, `tidak dapat dipungkiri` |
 | `prose.id.summary-ending` | `warn` | tidak | Paragraf penutup `Pada akhirnya,`, `Kesimpulannya,`, `Singkatnya,` |
 | `prose.id.puffery` | `warn` | tidak | `memainkan peran penting`, `menjadi bukti nyata`, `tonggak penting` |
-| `prose.id.stock-words` | `warn` | tidak | Kata serapan klise seperti `krusial`, `esensial`, `holistik`, `komprehensif`, `lanskap` |
+| `prose.id.stock-words` | `warn` | tidak | Kata serapan klise seperti `krusial`, `esensial`, `holistik`, `lanskap` |
 | `prose.id.superficial-analysis` | `warn` | tidak | `Hal ini menunjukkan/mencerminkan/menegaskan bahwa` |
 | `prose.id.weasel` | `info` | tidak | `para ahli sepakat` atau `studi menunjukkan` tanpa tahun di dekatnya |
-| `prose.id.transition-opener` | `info` | tidak | Awal kalimat `Selain itu,`, `Lebih lanjut,`, `Tidak hanya itu,` |
+| `prose.id.transition-opener` | `info` | tidak | Awal kalimat `Selain itu,`, `Lebih lanjut,`, `Tidak hanya itu,`, `Tak hanya itu,`; awal paragraf `Dengan demikian,`, `Oleh karena itu,` |
 | `prose.id.filler` | `info` | tidak | `dalam hal ini`, `terkait dengan hal tersebut`, `Adapun` |
 | `prose.id.listicle-opener` | `info` | tidak | `Berikut adalah beberapa/daftar` |
+| `prose.id.promo-words` | `info` | tidak | `menghadirkan`, `hadir untuk`, `kian`, `ekosistem`, `sinergi`, `optimal`, `memanfaatkan`, `mulus` |
 | `prose.id.emoji-heading` | `warn` | tidak | Emoji dekoratif di judul Markdown |
 
 #### `commit` (13 aturan) dan `pr` (10 aturan)
@@ -241,7 +242,7 @@ Diperiksa otomatis dalam rangkaian tes ([test/packs/fixtures.test.ts](test/packs
 
 | Pemeriksaan | Cakupan | Standar lolos |
 | --- | --- | --- |
-| Fixture aturan | 46 aturan unik di 125 file fixture (`56` EN, `44` ID, `25` commit) | Tiap aturan menandai `flag*`, menghasilkan `.fixed` yang persis, dan membiarkan `clean*` bersih |
+| Fixture aturan | 47 aturan unik di 133 file fixture (`56` EN, `52` ID, `25` commit) | Tiap aturan menandai `flag*`, menghasilkan `.fixed` yang persis, dan membiarkan `clean*` bersih |
 | Korpus tulisan bersih | 40 sampel (`10` Inggris, `10` Indonesia, `20` pesan commit) | `0` temuan `error` maupun `warn` di seluruh korpus |
 | Pasangan showcase | 7 pasang (`2` prosa EN, `2` prosa ID, `2` commit, `1` isi PR) | `after` selalu berskor lebih rendah dari `before` dengan `0` temuan `error` |
 | Pemeriksaan mandiri di CI | `README.md`, `README.id.md`, `CHANGELOG.md`, `AGENTS.md`, `skill/killslop/SKILL.md` | Harus lolos `killslop check` (exit 0) dan `check-dashes.ts` di tiap push |

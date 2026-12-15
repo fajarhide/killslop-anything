@@ -6,10 +6,18 @@ import recipe from "./recipe.md" with { type: "text" };
 const P = "prose.ja";
 const re = (s: string, f = "gm") => new RegExp(s, f);
 
+const REPLY_START = /^[ \t]{0,3}(?:もちろんです|かしこまりました)[！!]/gm;
+
+// True when the last non-blank character before i is a question mark: an answer under a FAQ heading or an interview question.
+function afterQuestion(t: string, i: number): boolean {
+  while (i > 0 && /\s/.test(t[i - 1]!)) i--;
+  return t[i - 1] === "？" || t[i - 1] === "?";
+}
+
 // Lines no human article ends or opens with. The 〜幸いです closers live in helpful-closer at info.
 const LEFTOVERS = [
   // Only where a reply starts: a FAQ answer after ？ or "A." is a human writing.
-  /^[ \t]{0,3}(?:もちろんです|かしこまりました)[！!]/gm,
+  REPLY_START,
   // Inside 「…」 it is quoted speech.
   /(?<!「[^」\n]{0,40})(?:素晴らしい|良い)質問ですね/g,
   /AI言語モデルとして|(?:私|僕|わたし)は(?:一つの)?AIとして/g,
@@ -25,6 +33,7 @@ const assistantLeftover = customRule(
     const out: Finding[] = [];
     for (const p of LEFTOVERS)
       for (const m of input.masked.matchAll(p)) {
+        if (p === REPLY_START && afterQuestion(input.masked, m.index!)) continue;
         const lead = m[0].length - m[0].trimStart().length;
         out.push(finding(rule, input, m.index! + lead, m.index! + m[0].length));
       }
@@ -182,12 +191,14 @@ const connectorOpener = customRule(
   },
 );
 
-// The five characters before the stop include the verb stem, so しています。 and 表示されます。 differ,
-// and so do もできます。 and ができます。, which the Python tutorial alternates.
+// Five characters before the stop tell しています。 from 表示されます。, and もできます。 from ができます。,
+// which the Python tutorial alternates. They miss the stem of most て-forms: 使っています and 持っています share
+// っています, so a step list of 〜てください would repeat; list-item lines break the run instead.
 // Splitting on stops keeps a long line with no stop linear; a [^。]+[。] scan would retry from every start.
 // An ASCII . ends a sentence only before whitespace or the end, so 3.5 stays whole.
 const STOP = /[。！？!?]|\.(?=\s|$)/g;
 const KEY = 5;
+const LIST_ITEM = /^[ \t]{0,6}(?:[-*+][ \t]|\d+[.)][ \t]|・)/;
 
 const endingRepeat = customRule(
   {
@@ -203,14 +214,17 @@ const endingRepeat = customRule(
         run = [];
       };
       const para = input.masked.slice(s, e);
-      let prev = 0;
+      let prev = 0, scanned = 0, listLine = LIST_ITEM.test(para.slice(0, 12));
       for (const m of para.matchAll(STOP)) {
         // Blanks before the stop are not part of the ending.
         const body = para.slice(prev, m.index).trimEnd();
         const end = prev + body.length;
         prev = m.index! + 1;
-        // Sentences shorter than the key never count and break the run.
-        const k = body.trim().length >= KEY ? body.slice(-KEY) : "";
+        // Track the start of the sentence's line in one forward pass, so a long line stays linear.
+        for (; scanned < end; scanned++) if (para[scanned] === "\n") listLine = LIST_ITEM.test(para.slice(scanned + 1, scanned + 13));
+        // Sentences shorter than the key, on a list-item line, or ending in masked inline code never count and break the run.
+        let k = body.trim().length >= KEY && !listLine ? body.slice(-KEY) : "";
+        if (/\s/.test(k)) k = "";
         if (k !== key) { flush(); key = k; }
         if (k) run.push([s + end - KEY, s + prev]);
       }

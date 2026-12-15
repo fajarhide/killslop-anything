@@ -18,3 +18,13 @@ test("blanks before the stop change neither the key nor the span", () => {
   const got = hits("新しい版を配布しています 。古い版も保存しています。手順書も用意しています  。窓口も用意しています。\n");
   expect(got).toEqual(["しています 。", "しています。", "しています  。", "しています。"]);
 });
+
+test("an ending made of masked inline code is no key", () => {
+  expect(hits("初期値は `info` です。形式は `json` です。出力先は `stdout` です。区切りは `tab` です。\n")).toEqual([]);
+});
+
+test("list-item lines break a run, plain lines still count", () => {
+  const steps = "- 設定画面を開いてください。\n- 言語の項目を確認してください。\n- 日本語を指定してください。\n- 保存ボタンを押してください。\n";
+  expect(hits(`手順です。\n\n${steps}`)).toEqual([]);
+  expect(hits("設定画面を開いてください。\n言語の項目を確認してください。\n日本語を指定してください。\n保存ボタンを押してください。\n\n終わりです。\n")).toHaveLength(4);
+});

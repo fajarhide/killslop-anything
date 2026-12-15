@@ -27,7 +27,7 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `pr`: PR bodies
 - `code`: Source code comments and leftovers
 
-The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id` or `prose-zh` by language.
+The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language.
 
 ## Pack prose-en
 

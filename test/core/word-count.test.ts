@@ -43,6 +43,18 @@ test("wordCount: falls back to characters without Intl.Segmenter", () => {
   }
 });
 
+test("wordCount: halfwidth prolonged sound mark joins the kana run", () => {
+  const g = globalThis.Intl as { Segmenter?: unknown };
+  const saved = g.Segmenter;
+  delete g.Segmenter;
+  try {
+    // Without it in the run class, "ｰｰ" is one Latin-style word instead of two characters.
+    expect(wordCount("ｰｰ")).toBe(2);
+  } finally {
+    g.Segmenter = saved;
+  }
+});
+
 test("wordCount: matches 0.4.0 on files without kana", () => {
   const dirs = ["test/corpus/clean", "showcase", ...readdirSync("src/packs").map((p) => join("src/packs", p, "fixtures"))];
   const files = [...dirs.filter((d) => { try { return statSync(d).isDirectory(); } catch { return false; } }).flatMap(walk), "README.md", "README.id.md", "README.zh.md"];

@@ -8,9 +8,11 @@ const re = (s: string, f = "gm") => new RegExp(s, f);
 
 // Lines no human article ends or opens with. The 〜幸いです closers live in helpful-closer at info.
 const LEFTOVERS = [
-  re(`${ZH_SENT}[ \\t]{0,3}(?:もちろんです|かしこまりました)[！!]`),
-  /(?:素晴らしい|良い)質問ですね/g,
-  /AI(?:言語モデル)?として/g,
+  // Only where a reply starts: a FAQ answer after ？ or "A." is a human writing.
+  /^[ \t]{0,3}(?:もちろんです|かしこまりました)[！!]/gm,
+  // Inside 「…」 it is quoted speech.
+  /(?<!「[^」\n]{0,40})(?:素晴らしい|良い)質問ですね/g,
+  /AI言語モデルとして|(?:私|僕|わたし)は(?:一つの)?AIとして/g,
   /私の知識は[^。！？\n]{1,20}?時点(?:まで)?/g,
 ];
 
@@ -94,8 +96,8 @@ const firstSecondLast = customRule(
     const out: Finding[] = [];
     for (const [s, e] of zhParagraphs(input.masked)) {
       const para = input.masked.slice(s, e);
-      // まずい and まずかった mean "bad", not "first".
-      const a = /まず(?![いかく])|第一に/.exec(para);
+      // Only at a sentence, clause or line start: 休まず and 読まずに are negatives, まずい means "bad".
+      const a = /(?<=^|[。！？.!?」）"')、，,\n][ \t]{0,3})(?:まず(?![いかく])|第一に)/.exec(para);
       const b = a && /次に|第二に/.exec(para.slice(a.index + a[0].length));
       const bi = b ? a!.index + a![0].length + b.index : -1;
       const c = b && /最後に/.exec(para.slice(bi + b[0].length));

@@ -138,7 +138,7 @@ export function densityRule(meta: RuleMeta, opts: { patterns: RegExp[]; min: num
 const UTM = /[?&]utm_source=(?:chatgpt\.com|openai(?:\.com)?)(?![\w~%+\-\/=]|\.\w)/g;
 const TURN = /(?<![A-Za-z0-9])(?:[\ue200-\ue2ff]?(?:cite)?[\ue200-\ue2ff]?turn\d+(?:search|news|view|fetch|file|image|product|forum|academia)\d+[\ue200-\ue2ff]?)+/g;
 
-export function citationArtifactRule(prefix: string, name = "citation artifact"): Rule {
+export function citationArtifactRule(prefix: string, name: string): Rule {
   const blank = (c: string | undefined) => c === " " || c === "\t";
   return customRule(
     {

@@ -1,0 +1,54 @@
+import { finding } from "../core/rule";
+import type { Input, Rule, Severity } from "../core/types";
+
+// Lookbehind for "start of a sentence": text start, line start, after . ! ? or after a list marker.
+export const SENT = String.raw`(?<=^|[.!?]["')\]]?\s+|^\s*(?:[-*+]|\d+[.)])\s+)`;
+
+export interface RuleMeta { id: string; name: string; severity: Severity; why: string; howToFix: string }
+
+export function customRule(meta: RuleMeta, detect: (input: Input, rule: Rule) => ReturnType<Rule["detect"]>): Rule {
+  const rule: Rule = { ...meta, appliesTo: ["text", "git-message"], detect: (input) => detect(input, rule) };
+  return rule;
+}
+
+// Paragraphs as [start, end) offsets in the masked text.
+export function paragraphs(masked: string): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  const re = /[^\n]+(?:\n[^\S\n]*[^\s][^\n]*)*/g;
+  for (const m of masked.matchAll(re)) if (m[0].trim()) out.push([m.index!, m.index! + m[0].length]);
+  return out;
+}
+
+function caseLike(original: string, replacement: string): string {
+  return original[0] === original[0].toUpperCase() ? replacement[0].toUpperCase() + replacement.slice(1) : replacement;
+}
+
+export function dashRules(lang: "en" | "id"): Rule[] {
+  const em = customRule(
+    {
+      id: `prose.${lang}.em-dash`, name: "em dash", severity: "error",
+      why: "Em dashes used as a rhythm crutch are the most common tell of machine-written prose.",
+      howToFix: "Use a full stop, a comma, parentheses for a real aside, or a colon before a list.",
+    },
+    (input, rule) =>
+      [...input.masked.matchAll(/[^\S\n]*—[^\S\n]*/g)].map((m) =>
+        finding(rule, input, m.index!, m.index! + m[0].length, ", ")),
+  );
+  const en = customRule(
+    {
+      id: `prose.${lang}.en-dash`, name: "en dash", severity: "error",
+      why: "En dashes in running text read as machine punctuation.",
+      howToFix: "Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop.",
+    },
+    (input, rule) =>
+      [...input.masked.matchAll(/[^\S\n]*–[^\S\n]*/g)].map((m) => {
+        const s = m.index!;
+        const e = s + m[0].length;
+        const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && m[0].length === 1;
+        return finding(rule, input, s, e, numeric ? "-" : ", ");
+      }),
+  );
+  return [em, en];
+}
+
+export { caseLike };

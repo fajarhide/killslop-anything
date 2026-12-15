@@ -48,7 +48,7 @@ const debugLeftover = sourceRule(
     switch (src.lang) {
       case "js": case "ts":
         return [
-          ...hit(/(?<![\w$.])debugger(?![\w$]|\s*:)/g),
+          ...hit(/(?<![\w$.])debugger(?![\w$]|\s*\??\s*:)/g),
           ...hit(CONSOLE, (m) => isDebugCall(src, m)),
         ];
       case "rust": {
@@ -96,7 +96,7 @@ const debugOutput = sourceRule(
 const emptyBody = (input: TextInput, from: number, to: number) => !/\S/.test(input.source!.code.slice(from, to)) && !/\S/.test(input.masked.slice(from, to));
 
 const swallowedError = sourceRule(
-  { id: "code.swallowed-error", name: "error caught and dropped", severity: "warn",
+  { id: "code.swallowed-error", name: "error caught and dropped", severity: "info",
     why: "An empty catch or a discarded error hides the failure; the next bug report starts with no trace.",
     howToFix: "Handle the error, return it, or log it; if dropping it is right, say why in a comment inside the body." },
   ["js", "ts", "php", "rust", "go"],

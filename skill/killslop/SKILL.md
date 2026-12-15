@@ -212,8 +212,8 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 | --- | --- | --- | --- |
 | `code.placeholder` | error | A comment standing in for code means the code was never written or was cut out. | Write the missing code, or tell the user it is missing. |
 | `code.todo-macro` | warn | todo!() panics at run time; outside tests it marks code that was never written. | Write the code, or return an error the caller can handle. |
-| `code.change-narration` | warn | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
-| `code.assistant-voice` | warn | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
+| `code.change-narration` | info | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
+| `code.assistant-voice` | info | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
 | `code.dash` | warn | Em and en dashes in comments read as machine punctuation. | Use a full stop or a comma; numeric ranges take a hyphen. |
 | `code.banner` | info | Banners of = or - split a file by hand; the editor's outline already shows its structure. | Delete the banner, or move the section into its own file. |
 | `code.end-marker` | info | Markers like `// end if` repeat what the closing brace and the indentation already show. | Delete the marker; if the block is too long to follow, split it. |
@@ -224,7 +224,7 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 | `code.restating-comment` | warn | A comment that says what the next line says in words adds reading time and goes stale. | Delete it, or say why the line is there. |
 | `code.debug-leftover` | warn | Debugger statements and dump calls are for the session that wrote them, not for the code that ships. | Delete the line, or replace it with the project's logger at the right level. |
 | `code.debug-output` | info | A plain console.log, a DEBUG print or set -x is often a leftover from finding a bug, though real programs print too. | Keep it if the program means to print this; otherwise delete it or use the logger. |
-| `code.swallowed-error` | warn | An empty catch or a discarded error hides the failure; the next bug report starts with no trace. | Handle the error, return it, or log it; if dropping it is right, say why in a comment inside the body. |
+| `code.swallowed-error` | info | An empty catch or a discarded error hides the failure; the next bug report starts with no trace. | Handle the error, return it, or log it; if dropping it is right, say why in a comment inside the body. |
 | `code.emoji-output` | warn | Emoji in program output is decoration; it breaks on plain terminals and in logs, and reads as generated. | Print words: `done`, `failed`, or a plain status prefix. |
 | `code.tf-restating-description` | warn | A description that only spells out the variable name tells the reader nothing the name did not. | Say what the value is for, what it affects, or which values are valid. |
 | `code.ts-escape-hatch` | info | @ts-ignore, @ts-nocheck and `as any` switch off the checks TypeScript is there for. | Fix the type, narrow it, or use @ts-expect-error with the reason. |

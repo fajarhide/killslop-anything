@@ -92,27 +92,33 @@ const placeholder = phraseRule(
     howToFix: "Write the missing code, or tell the user it is missing." },
   [
     new RegExp(LEAD + String.raw`(?:\.{3}|…)[ \t]*(?:the[ \t]+)?(?:rest|remaining|other|existing|previous|same|unchanged)\b`, "gim"),
-    new RegExp(String.raw`\brest of (?:the )?(?:code|file|function|method|class|implementation|logic|body|module)(?: (?:unchanged|omitted|stays the same))?` + END, "gim"),
+    new RegExp(LEAD + String.raw`(?:the[ \t]+)?rest of (?:the )?(?:code|file|function|method|class|implementation|logic|body|module)(?: (?:unchanged|omitted|stays the same))?` + END, "gim"),
     new RegExp(String.raw`\b(?:existing|previous|original|remaining|other) (?:code|logic|methods|functions|implementation) (?:here|goes here|unchanged|stays the same|remains the same|omitted)` + END, "gim"),
     /\b(?:(?:your|the|actual|real) (?:code|logic|implementation) goes here|your (?:code|logic|implementation) here)\b/gi,
     /\b(?:code|logic|implementation|details) (?:omitted|elided|left out) (?:for brevity|here)\b/gi,
   ],
 );
 
+// Doc comments name what a declaration holds ("Added keys."), so only plain comments count.
+const PLAIN_LEAD = String.raw`(?<=^[ \t]{0,40}(?:\/\/(?![\/!])|#{1,3}|\/\*(?![*!]))[ \t]{0,8})`;
+
 const changeNarration = phraseRule(
-  { id: `${P}.change-narration`, name: "comment narrates the edit", severity: "warn",
+  { id: `${P}.change-narration`, name: "comment narrates the edit", severity: "info",
     why: "A comment that tells the story of the change is stale the moment the change lands.",
     howToFix: "Say why the code exists, or delete the comment; the history belongs in the commit." },
   [
-    new RegExp(LEAD + String.raw`(?:Added|Updated|Changed|Modified|Fixed|Removed|Refactored|Replaced|Rewrote|Switched|Moved|Renamed|Tweaked)(?=[ \t])(?![ \t]+in\b)`, "gm"),
-    /\b(?:as (?:you )?(?:requested|asked)|per (?:your|the user'?s?) request)\b/gi,
-    new RegExp(LEAD + String.raw`Now (?:uses|using|we|it)\b`, "gim"),
-    /\b(?:changed|switched) from \S+ to\b/gi,
+    new RegExp(PLAIN_LEAD + String.raw`(?:Added|Updated|Changed|Modified|Fixed|Removed|Refactored|Replaced|Rewrote|Switched|Moved|Renamed|Tweaked)(?=[ \t])` +
+      // Not provenance ("Added by", "Moved from"), an adjective ("Fixed columns should"), or API history with a version.
+      String.raw`(?![ \t]+(?:in|by|from|for|since|at|during|via)\b)(?![ \t]+\w+[ \t]+(?:should|must|is|are|can|will)\b)(?![^\n]*(?:\bv?\d+\.\d+|#\d))`, "gm"),
+    /\b(?:as (?:you )?(?:requested|asked)(?![ \t]+by\b)|per (?:your|the user'?s?) request)\b/gi,
+    new RegExp(LEAD + String.raw`Now (?:uses|using|it (?:uses|handles|supports|returns))\b`, "gim"),
+    // At the start only: mid-sentence it describes a state change ("changed from idle to running").
+    new RegExp(LEAD + String.raw`(?:changed|switched) from \S+ to\b`, "gim"),
   ],
 );
 
 const assistantVoice = phraseRule(
-  { id: `${P}.assistant-voice`, name: "chat voice in a comment", severity: "warn",
+  { id: `${P}.assistant-voice`, name: "chat voice in a comment", severity: "info",
     why: "Comments that talk to the reader like a chat reply add words and no facts.",
     howToFix: "State the fact plainly, or delete the comment." },
   [
@@ -267,8 +273,10 @@ const words = (s: string) =>
 const STEMS: Array<[string, RegExp]> = [["increment", /\+\+|\+=/], ["decrement", /\w--|--\w|-=/], ["create", /\b(?:resource|new|make)\b/]];
 // Declarations take doc comments, which name what they document on purpose.
 const DECL = /^[ \t]*(?:(?:export|default|pub(?:\([^)]*\))?|public|private|protected|static|abstract|final|async|unsafe|extern)[ \t]+)*(?:func|type|fn|struct|enum|trait|impl|class|interface|function|package|mod|namespace)\b|^[ \t]*description[ \t]*=/;
-// A comment over an object key labels an entry in a table.
-const KEY = /^[ \t]*['"]?[\w$-]+['"]?[ \t]*:(?!:)/;
+// A comment over an object key or a bare list item labels an entry in a table.
+const KEY = /^[ \t]*['"]?[\w$-]+['"]?[ \t]*:(?!:)|^[ \t]*[\w$]+[ \t]*,[ \t]*\r?$/;
+// A Go struct field takes a doc comment like any declaration.
+const GO_FIELD = /^[ \t]*[A-Z]\w*[ \t]+[\w.*\[\]]+[ \t]*(?:`[^`\n]*`)?[ \t]*\r?$/;
 
 const restating: Rule = { ...customRule(
   { id: `${P}.restating-comment`, name: "comment repeats the next line", severity: "warn",
@@ -295,7 +303,7 @@ const restating: Rule = { ...customRule(
       if (le >= text.length) continue;
       const [ns, ne] = lineAt(le + 1);
       const next = source!.code.slice(ns, ne);
-      if (!/\S/.test(next) || DECL.test(next) || KEY.test(next)) continue;
+      if (!/\S/.test(next) || DECL.test(next) || KEY.test(next) || (source!.lang === "go" && GO_FIELD.test(next))) continue;
       const said = words(body);
       if (said.length < 1 || said.length > 6) continue;
       const have = new Set(words(next));
@@ -303,7 +311,9 @@ const restating: Rule = { ...customRule(
       // Both ways: the comment adds no word, and the line has no name the comment leaves out.
       const bare = source!.bare.slice(ns, ne);
       const covered = new Set([...said, ...(said.includes("create") ? ["resource", "new", "make"] : [])]);
-      if (said.every((w) => have.has(w)) && words(bare).every((w) => covered.has(w) || /^\d+$/.test(w))) out.push(finding(r, input, c.start, c.end));
+      // A line of literals only has no name to repeat.
+      const names = words(bare);
+      if (names.length && said.every((w) => have.has(w)) && names.every((w) => covered.has(w) || /^\d+$/.test(w))) out.push(finding(r, input, c.start, c.end));
     }
     return out;
   },

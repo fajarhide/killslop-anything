@@ -61,6 +61,9 @@ test("every view has the input length and keeps newlines", () => {
     rust: "fn f<'a>() {\n  /* x /* y\n */ */ let c = '\\n'; r#\"q\n\"#\n}\n",
     js: "const t = `a\n${x /* y\n */}`; // z\r\nconst r = /a\\/b/g;\n",
     ts: "let s: string = 'x' // y\n/* z\n */\n",
+    php: "<p>\r\n</p><?php $a = <<<EOT\nx\nEOT; # c\n'q\n' ?>\n<i>",
+    sh: "#!/bin/sh\ncat <<-EOF # c\n\tx\n\tEOF\necho $'a\\'b' \"c\nd\"\r\n",
+    tf: 'a = "${b} # x"\r\nc = <<-EOT\n  ${d /* e\n */}\n  EOT\n// f\n',
   };
   for (const [lang, src] of Object.entries(samples)) {
     const v = views(src, lang as Lang);
@@ -92,8 +95,76 @@ test("unterminated block comment runs to end", () => {
   expect(v.code.trim()).toBe("x");
 });
 
-test("unterminated string runs to end", () => {
-  const v = views('"open // x', "go");
+test("unterminated one-line string ends at the newline", () => {
+  const v = views('"open // x\n// y', "go");
+  expect(v.comments.trim()).toBe("// y");
+  expect(v.bare.split("\n")[0]!.trim()).toBe('"');
+  expect(views("it's // x\n// y", "js").comments.trim()).toBe("// y");
+});
+
+test("unterminated multi-line string runs to end", () => {
+  const v = views('"open\n// x', "rust");
   expect(v.comments.trim()).toBe("");
   expect(v.bare.trim()).toBe('"');
+});
+
+const flat = (s: string) => s.trim().replace(/\s+/g, " ");
+
+test("php: # and // are comments, #[ is an attribute", () => {
+  expect(flat(views("<?php\n#[Route]\n$a = 1; # c\n// d", "php").comments)).toBe("# c // d");
+});
+
+test("php: HTML outside tags is blanked in every view", () => {
+  const v = views("<p># not</p><?php echo 1; // c ?><b>//x</b>", "php");
+  expect(v.comments.trim()).toBe("// c");
+  for (const view of [v.comments, v.code, v.bare]) {
+    expect(view).not.toContain("#");
+    expect(view).not.toContain("<p>");
+    expect(view).not.toContain("//x");
+  }
+});
+
+test("php: heredoc and nowdoc bodies are strings", () => {
+  expect(views("<?php\n$a = <<<EOT\n// x\nEOT;\n", "php").comments.trim()).toBe("");
+  expect(views("<?php\n$a = <<<'EOT'\n# y\nEOT; // z", "php").comments.trim()).toBe("// z");
+});
+
+test("sh: # at word start is a comment, $# and ${#x} are not", () => {
+  expect(views("echo $# ${#x} a#b # c", "sh").comments.trim()).toBe("# c");
+});
+
+test("sh: shebang on line 1 is not a comment", () => {
+  expect(views("#!/bin/bash\n# c", "sh").comments.trim()).toBe("# c");
+});
+
+test("sh: heredoc bodies are strings, <<- and quoted tags too", () => {
+  expect(views("cat <<EOF\n# x\nEOF\n", "sh").comments.trim()).toBe("");
+  expect(views("cat <<-'EOF'\n\t# y\n\tEOF\n# z", "sh").comments.trim()).toBe("# z");
+  expect(views("cat <<EOF # c\nx\nEOF", "sh").comments.trim()).toBe("# c");
+});
+
+test("sh: $'...' with an escaped quote", () => {
+  expect(views("echo $'it\\'s' # c", "sh").comments.trim()).toBe("# c");
+});
+
+test("tf: #, // and /* */ are comments; ${} inside strings is code", () => {
+  const v = views('a = "${b} # no" # yes', "tf");
+  expect(v.comments.trim()).toBe("# yes");
+  expect(v.bare.replace(/ +/g, " ")).toBe('a = "${b} " ');
+  expect(flat(views("// a\n/* b */ x", "tf").comments)).toBe("// a /* b */");
+});
+
+test("tf: heredoc <<EOT and <<-EOT", () => {
+  expect(views("a = <<EOT\n# x\nEOT\n# z", "tf").comments.trim()).toBe("# z");
+  expect(views("a = <<-EOT\n  # x ${b}\n  EOT\n", "tf").comments.trim()).toBe("");
+});
+
+test("unterminated heredoc runs to end", () => {
+  expect(views("cat <<EOF\n# x", "sh").comments.trim()).toBe("");
+  expect(views("<?php\n$a = <<<EOT\n// x", "php").comments.trim()).toBe("");
+  expect(views("a = <<EOT\n# x", "tf").comments.trim()).toBe("");
+});
+
+test("empty input gives three empty views", () => {
+  for (const lang of Object.keys(LANGS) as Lang[]) expect(views("", lang)).toEqual({ comments: "", code: "", bare: "" });
 });

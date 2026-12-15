@@ -16,7 +16,7 @@ const run = (args: string[], stdin = "") => {
 };
 
 // The published CLI runs on Node, whose regex engine backtracks where Bun's does not.
-function nodeCheck(text: string): { ms: number; code: number | null; out: string } {
+function nodeCheck(text: string): { ms: number; code: number | null; out: string; err: string } {
   const dir = mkdtempSync(join(tmpdir(), "ks-node-"));
   const out = join(dir, "cli.js");
   const b = Bun.spawnSync(["bun", "build", CLI, "--target", "node", "--outfile", out]);
@@ -25,19 +25,19 @@ function nodeCheck(text: string): { ms: number; code: number | null; out: string
   writeFileSync(f, text);
   const t = Date.now();
   const p = Bun.spawnSync(["timeout", "20", "node", out, "check", f]);
-  return { ms: Date.now() - t, code: p.exitCode, out: p.stdout.toString() };
+  return { ms: Date.now() - t, code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 }
 
 test("under Node, a big fenced block does not make sentence-start rules hang", () => {
   const r = nodeCheck("Intro.\n\n```\n" + "x = 1\n".repeat(50000) + "```\n\nHere's the thing: done.\n");
   expect(r.ms).toBeLessThan(5000);
-  expect(r.out).toContain("prose.en.throat-clearing");
+  expect(r.out, r.err).toContain("prose.en.throat-clearing");
 }, 30000);
 
 test("under Node, one long unbroken masked line does not hang", () => {
   const r = nodeCheck("Intro.\n\n```\n" + "x".repeat(200000) + "\n```\n\nok.\n");
   expect(r.ms).toBeLessThan(5000);
-  expect(r.code).toBe(0);
+  expect(r.code, r.err).toBe(0);
 }, 30000);
 
 test("under Node, the ID weasel rule stays fast on one long line", () => {

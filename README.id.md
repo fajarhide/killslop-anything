@@ -52,7 +52,7 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 ### Prosa Indonesia
 
-<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Perbandingan prosa Indonesia. Sebelum: skor 100 dengan 13 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
+<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Perbandingan prosa Indonesia. Sebelum: skor 100 dengan 12 temuan. Sesudah: skor 0 dengan 0 temuan."></p>
 
 ### Pesan commit
 
@@ -75,7 +75,7 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 ### README proyek (Indonesia)
 
-<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Perbandingan README proyek versi Indonesia. Sebelum: skor 100 dengan 10 temuan (emoji-heading, di-era, binary-contrast, stock-words, mari-kita, puffery, em-dash, summary-ending, sycophancy). Sesudah: skor 0 dengan 0 temuan, langsung menyebut metrik cache dan rasio hit."></p>
+<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Perbandingan README proyek versi Indonesia. Sebelum: skor 100 dengan 8 temuan (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). Sesudah: skor 0 dengan 0 temuan, langsung menyebut metrik cache dan rasio hit."></p>
 
 </details>
 

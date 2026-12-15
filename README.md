@@ -62,7 +62,7 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 ### Indonesian prose
 
-<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Indonesian prose before and after. Before: score 100 with 13 findings (emoji-heading, di-era, puffery, mari-kita, em-dash, stock-words, transition-opener, empty-phrase, superficial-analysis, summary-ending, sycophancy). After: score 0 with 0 findings, naming exact jobs, worker count and latency numbers."></p>
+<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Indonesian prose before and after. Before: score 100 with 12 findings (emoji-heading, di-era, puffery, mari-kita, em-dash, stock-words, transition-opener, empty-phrase, superficial-analysis, summary-ending, sycophancy). After: score 0 with 0 findings, naming exact jobs, worker count and latency numbers."></p>
 
 ### PR body
 
@@ -74,7 +74,7 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 ### Project README (Indonesian)
 
-<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Indonesian project README before and after. Before: score 100 with 10 findings (emoji-heading, di-era, binary-contrast, stock-words, mari-kita, puffery, em-dash, summary-ending, sycophancy). After: score 0 with 0 findings, stating directly what the cache measures and the hit ratio."></p>
+<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Indonesian project README before and after. Before: score 100 with 8 findings (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). After: score 0 with 0 findings, stating directly what the cache measures and the hit ratio."></p>
 
 </details>
 

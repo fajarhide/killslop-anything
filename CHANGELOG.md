@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+
+The `prose-ja` pack: AI slop in Japanese prose, for blog posts and docs.
+
+- Picked by language when kana are at least 15% of the letters and Han plus kana at least 35%. The check runs before the Chinese one, and English, Indonesian and Chinese files keep their packs and scores.
+- Words in a run with kana are counted with `Intl.Segmenter("ja")`. Word counts for text without kana do not change.
+- 14 rules. `prose.ja.assistant-leftover`, `prose.ja.citation-artifact` and `prose.ja.emoji-heading` are `warn`. The other eleven are `info`. Only `citation-artifact` has a fix: it removes `utm_source=chatgpt.com` and `turn0search0` tokens.
+- `いかがでしたか` (`seo-closer`) and `参考になれば幸いです` (`helpful-closer`) are `info`, since Japanese blogs used both long before AI.
+- Five density rules report only when a file has 3 or more matches and at least 4 per 1,000 words: `stock-phrase`, `inflated-significance`, `not-but`, `dash-density` and `bold-label`. `connector-opener` needs 3 matching paragraphs and 40% of all paragraphs. `ending-repeat` needs 4 sentences in a row with the same last 5 characters.
+- Thresholds were set from a clean corpus of 35 files: 27 modern texts from 1990 to 2021 (Vue, MDN and Python docs in Japanese, and Japanese Wikipedia articles) and 8 older ones (essays by Terada Torahiko and laws from e-Gov). The corpus has zero findings of any severity.
+- The rules have not had a native-speaker review yet.
+- `README.ja.md`, a machine-assisted Japanese translation of the README. All four READMEs link each other.
+
 ## 0.4.0
 
 A GitHub Action: `uses: fajarhide/killslop-anything@v0`.

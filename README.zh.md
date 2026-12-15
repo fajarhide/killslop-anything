@@ -7,7 +7,7 @@ This page is a machine-assisted translation, and native review and PRs are welco
 
 找出文字里的 AI 腔，改掉它，再用前后对比证明改好了。
 
-[English](README.md) · [Bahasa Indonesia](README.id.md) · 简体中文
+[English](README.md) · [Bahasa Indonesia](README.id.md) · 简体中文 · [日本語](README.ja.md)
 
 [![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0b1220)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=b6ff3b&labelColor=0b1220&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
@@ -16,9 +16,9 @@ This page is a machine-assisted translation, and native review and PRs are welco
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="修改前：showcase/prose-en/2/before.md 得分 100，11 处问题已高亮并编号。修改后：重写版本得分 0，11 处问题全部修好。右侧是 killslop-anything 字标和说明：找出 AI 腔，改掉它，展示差异。77 条规则，覆盖英文、印尼文和中文文章、提交信息、PR 和代码。跳过代码块、行内代码和网址。用前后差异和得分证明修改有效。npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="修改前：showcase/prose-en/2/before.md 得分 100，11 处问题已高亮并编号。修改后：重写版本得分 0，11 处问题全部修好。右侧是 killslop-anything 字标和说明：找出 AI 腔，改掉它，展示差异。91 条规则，覆盖英文、印尼文、中文和日文文章、提交信息、PR 和代码。跳过代码块、行内代码和网址。用前后差异和得分证明修改有效。npx killslop-anything check README.md"></p>
 
-killslop-anything 检查英文、印尼文和中文文章、提交信息和 PR 描述，找出让文字读起来像机器写的说法：`值得注意的是`、`首先` `其次` `最后`、结尾的 `希望这些内容对你有帮助`、英文的 `delve` 和 `Great question!`、滥用的破折号。从 0.2.0 起，它还检查 AI 助手在源代码里留下的注释和残留，支持 Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform。从 0.3.0 起支持中文，简体和繁体都能检查。每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
+killslop-anything 检查英文、印尼文和中文文章、提交信息和 PR 描述，找出让文字读起来像机器写的说法：`值得注意的是`、`首先` `其次` `最后`、结尾的 `希望这些内容对你有帮助`、英文的 `delve` 和 `Great question!`、滥用的破折号。从 0.2.0 起，它还检查 AI 助手在源代码里留下的注释和残留，支持 Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform。从 0.3.0 起支持中文，简体和繁体都能检查。从 0.5.0 起支持面向博客和文档的日文：`近年、〜が注目を集めています`、`重要な役割を果たします`、结尾的 `いかがでしたか？`。每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
 
 [快速开始](#快速开始) · [示例](#前后对比) · [命令](#命令) · [在 CI 中使用](#在-ci-中使用) · [智能体技能](#智能体技能) · [规则](#规则) · [常见问题](#常见问题) · [路线图](#路线图) · [更新日志](CHANGELOG.md)
 
@@ -70,11 +70,15 @@ draft.md: score 100 (prose-zh, 12 findings)
 <p align="center"><img src="assets/compare-code.png" width="100%" alt="TypeScript 修改前后对比。修改前：得分 100，11 处问题（banner、change-narration、swallowed-error、debug-leftover、placeholder、debug-output、emoji-output、assistant-signoff、dash）。修改后：得分 0，没有问题，空的 catch 现在会重新抛出除文件不存在以外的所有错误，注释要么删掉，要么说明原因。差异：score 100 -> 0 (11 findings fixed)。"></p>
 
 <details>
-<summary>更多示例：印尼文文章、PR 描述、项目 README、Go 和 Terraform</summary>
+<summary>更多示例：印尼文和日文文章、PR 描述、项目 README、Go 和 Terraform</summary>
 
 ### 印尼文文章
 
 <p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="印尼文文章修改前后对比。修改前：得分 100，12 处问题（emoji-heading、di-era、puffery、mari-kita、em-dash、stock-words、transition-opener、empty-phrase、superficial-analysis、summary-ending、sycophancy）。修改后：得分 0，没有问题，写明具体任务、worker 数量和延迟数字。差异：score 100 -> 0 (12 findings fixed)。"></p>
+
+### 日文文章
+
+<p align="center"><img src="assets/compare-ja.png" width="100%" alt="日文文章修改前后对比。修改前：得分 78，14 处问题（emoji-heading、era-opener、inflated-significance、first-second-last、stock-phrase、seo-closer、helpful-closer）。修改后：得分 0，没有问题，直接写出三条评审规则，以及线上缺陷从每月 8 个降到 3 个。差异：score 78 -> 0 (14 findings fixed)。"></p>
 
 ### PR 描述
 
@@ -101,11 +105,12 @@ draft.md: score 100 (prose-zh, 12 findings)
 | `prose-en` | 英文文档、README、文章 | 20 |
 | `prose-id` | 印尼文文章 | 17 |
 | `prose-zh` | 中文文章，简体和繁体 | 11 |
+| `prose-ja` | 日文博客文章和文档 | 14 |
 | `commit` | Git 提交信息 | 13 |
 | `pr` | Pull request 描述 | 10 |
 | `code` | Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform 里的注释和残留 | 19 |
 
-规则包会自动选择：git 提交信息用 `commit`，源文件按扩展名用 `code`（`.go`、`.rs`、`.php`、`.js`、`.ts`、`.sh`、`.tf` 及其变体，或 shell 的 `#!` 行），其他文本按语言用 `prose-en`、`prose-id` 或 `prose-zh`。PR 描述没有 git 标题行，所以要加 `--pack pr`；从 stdin 传入源代码时加 `--lang`。完整规则列表见[规则](#规则)。
+规则包会自动选择：git 提交信息用 `commit`，源文件按扩展名用 `code`（`.go`、`.rs`、`.php`、`.js`、`.ts`、`.sh`、`.tf` 及其变体，或 shell 的 `#!` 行），其他文本按语言用 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。PR 描述没有 git 标题行，所以要加 `--pack pr`；从 stdin 传入源代码时加 `--lang`。完整规则列表见[规则](#规则)。
 
 代码块、行内代码、网址、链接目标和 HTML 注释一律不检查，所以提到 `utilize` 的代码示例会原样保留。在源文件里，`code` 规则包读取注释，另有几条规则读取代码，用来找调试调用、空的 `catch` 块和打印文本里的 emoji。它的自动修复只删除横幅注释和结束标记注释，并替换注释里的破折号，程序行为不会改变。在 `.jsx` 和 `.tsx` 文件里它只报告、不修复，因为扫描器还读不了 JSX 文本。
 
@@ -213,16 +218,16 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="killslop-anything 的工作流程。输入的文本或 git 提交信息经过四步：1 Mask 遮住代码块、行内代码、网址和 HTML 注释。2 Check 选定一个规则包，按每 1000 词给出 0 到 100 的得分。3 Fix 应用安全的机械替换，或由你的智能体按规则包的改写指南只重写被标出的片段。输出统一格式的 diff 和得分变化。"></p>
 
 1. 遮盖：代码、网址、链接目标和 HTML 注释在原位置被清空，所以行号和列号保持准确。
-2. 选定一个规则包：`--pack` 优先；git 提交信息用 `commit`；源文件按扩展名用 `code`；其他文本由语言检测选 `prose-en`、`prose-id` 或 `prose-zh`。
+2. 选定一个规则包：`--pack` 优先；git 提交信息用 `commit`；源文件按扩展名用 `code`；其他文本由语言检测选 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。
 3. 检查并打分：每条规则以 `error`、`warn` 或 `info` 报告精确的片段，文件按每 1000 词得到一个分数。
 4. 修复或重写：`fix` 应用安全替换；措辞和结构交给你的智能体，再用 `diff` 确认分数下降。
 
 ## 规则
 
-一共有 77 条不重复的规则：47 条来自第一个版本，19 条在 `code` 规则包，11 条在 `prose-zh`。`commit` 借用了 `prose-en` 的三条共享规则，`pr` 就是去掉三条标题行规则的 `commit`。
+一共有 91 条不重复的规则：47 条来自第一个版本，19 条在 `code` 规则包，11 条在 `prose-zh`，14 条在 `prose-ja`。`commit` 借用了 `prose-en` 的三条共享规则，`pr` 就是去掉三条标题行规则的 `commit`。
 
 <details>
-<summary>全部 77 条规则，按规则包列出</summary>
+<summary>全部 91 条规则，按规则包列出</summary>
 
 #### `prose-zh`（11 条）
 
@@ -243,6 +248,29 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 | `prose.zh.bold-label` | `info` | 否 | 以粗体标签加冒号开头的行，例如 `**更快的同步：**`（密度 4） |
 
 `prose-zh` 没有 `error` 级别的破折号规则，因为双破折号是中文的标准标点。这些规则用干净语料调过阈值，还在等待母语审校。
+
+#### `prose-ja`（14 条）
+
+密度类规则要求一个文件里至少命中 3 次，并且每 1000 词至少 4 次，两个条件都要满足。日文的词用 `Intl.Segmenter` 计数。
+
+| 规则 ID | 级别 | 自动修复 | 检查内容 |
+| --- | --- | --- | --- |
+| `prose.ja.assistant-leftover` | `warn` | 否 | 留在文中的聊天回复：行首的 `もちろんです！`、`素晴らしい質問ですね`、`AI言語モデルとして`、`私の知識は…時点` |
+| `prose.ja.citation-artifact` | `warn` | 是 | 链接里的 `?utm_source=chatgpt.com`，以及从聊天机器人回答里粘贴来的 `turn0search0` 引用标记 |
+| `prose.ja.emoji-heading` | `warn` | 否 | Markdown 标题里的装饰性 emoji |
+| `prose.ja.helpful-closer` | `info` | 否 | 以 `参考になれば幸いです`、`お役に立てれば幸いです` 或 `ご不明な点があれば…` 结尾的段落 |
+| `prose.ja.seo-closer` | `info` | 否 | 以 `いかがでしたか？` 开头的段落 |
+| `prose.ja.era-opener` | `info` | 否 | 以 `現代社会において`、`近年…が注目を集めています` 开头的段落 |
+| `prose.ja.first-second-last` | `info` | 否 | 同一段里的 `まず`、`次に`、`最後に` 套路 |
+| `prose.ja.stock-phrase` | `info` | 否 | `と言えるでしょう`、`重要なのは`、`注目すべきは`、`結論として`、`総じて`（密度） |
+| `prose.ja.inflated-significance` | `info` | 否 | `重要な役割を果たす`、`欠かせない存在`、`大きな可能性を秘めている`、`不可欠です`（密度） |
+| `prose.ja.not-but` | `info` | 否 | `単なるXではなくY`、`XではなくYこそ`、`というよりも`（密度） |
+| `prose.ja.connector-opener` | `info` | 否 | 至少 3 段、且占全部段落 40% 以上的段落以 `さらに`、`加えて`、`一方で`、`そのため`、`また、` 开头 |
+| `prose.ja.ending-repeat` | `info` | 否 | 同一段里连续 4 句或更多句的最后 5 个字符相同，例如 `しています。` |
+| `prose.ja.dash-density` | `info` | 否 | 把破折号当节奏习惯；`――` 这样的一串只算一次（密度） |
+| `prose.ja.bold-label` | `info` | 否 | 以粗体标签加冒号开头的行，例如 `**場所：**`（密度） |
+
+`prose-ja` 没有 `error` 级别的破折号规则，因为 `――` 是日文的标准标点；`いかがでしたか` 只是 `info`，因为日文博客在 AI 出现之前就常这样写。这些规则用干净语料调过阈值，还在等待母语审校。
 
 #### `prose-en`（20 条）
 
@@ -343,9 +371,9 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 | 检查 | 覆盖范围 | 标准 |
 | --- | --- | --- |
-| 规则样例 | 77 条规则，291 个样例文件（`58` 英文、`52` 印尼文、`46` 中文、`25` commit、`110` 代码） | 每条规则都要标出它的 `flag*` 样例，并放过 `clean*` 近似样例 |
-| 干净语料 | 40 篇人类写的文字（`10` 英文、`10` 印尼文、`20` 条提交），51 篇中文（`23` 篇政府公文、`20` 篇技术文档、`8` 篇文学作品），以及来自 15 个开源项目的 74 个源文件，全部早于 2022 年 | 没有 `error` 或 `warn`；中文语料任何级别的问题都没有 |
-| 示例 | 12 组前后对比 | 每个修改后版本得分更低，并且没有 `error` |
+| 规则样例 | 91 条规则，361 个样例文件（`58` 英文、`52` 印尼文、`53` 中文、`63` 日文、`25` commit、`110` 代码） | 每条规则都要标出它的 `flag*` 样例，并放过 `clean*` 近似样例 |
+| 干净语料 | 40 篇人类写的文字（`10` 英文、`10` 印尼文、`20` 条提交），51 篇中文（`23` 篇政府公文、`20` 篇技术文档、`8` 篇文学作品），35 篇日文（`27` 篇文档和维基百科条目、`8` 篇随笔和法律），以及来自 15 个开源项目的 74 个源文件，全部早于 2022 年 | 没有 `error` 或 `warn`；中文和日文语料任何级别的问题都没有 |
+| 示例 | 14 组前后对比 | 每个修改后版本得分更低，并且没有 `error` |
 
 发布 0.2.0 之前，`code` 规则包还在 21 个大型开源项目的 27540 个文件上跑过（每种语言三个项目，都取 2022 年以前的标签），七种语言都没有 `error`。
 
@@ -356,12 +384,12 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 - `fix` 会动我的代码块或网址吗？不会。它们在任何规则或修复运行之前就被遮住了。
 - `fix` 会改我的源代码吗？不会。在源文件里它只删除横幅和结束标记注释、替换注释里的破折号，在 `.jsx` 和 `.tsx` 文件里什么都不改。其余的交给你的智能体按改写指南处理。
 - 为什么 `--pack commit` 标出了我 PR 描述的第一行？`commit` 把第 1 行当作 git 标题行。PR 描述请用 `--pack pr`。
-- 短草稿的语言猜错了怎么办？加 `--pack prose-en`、`--pack prose-id` 或 `--pack prose-zh`。混合语言的草稿只跑一个文章规则包，不会同时跑两个。
+- 短草稿的语言猜错了怎么办？加 `--pack prose-en`、`--pack prose-id`、`--pack prose-zh` 或 `--pack prose-ja`。混合语言的草稿只跑一个文章规则包，不会同时跑两个。
 - 怎么更新？`npx killslop-anything@latest check ...` 或 `npm update -g killslop-anything`。
 
 ## 路线图
 
-名字里的 anything 指十个领域。第一个版本覆盖前三个，0.2.0 加入代码，0.3.0 加入中文文章，0.4.0 加入 GitHub Action，其余按以下顺序规划：
+名字里的 anything 指十个领域。第一个版本覆盖前三个，0.2.0 加入代码，0.3.0 加入中文文章，0.4.0 加入 GitHub Action，0.5.0 加入日文文章，其余按以下顺序规划：
 
 | 领域 | 状态 |
 | --- | --- |
@@ -369,6 +397,7 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 | 代码 | 第二个版本，0.2.0 现已可用 |
 | 中文文章（`prose-zh`） | 0.3.0 现已可用；规则等待母语审校 |
 | GitHub Action | 0.4.0 现已可用 |
+| 日文文章（`prose-ja`） | 0.5.0 现已可用；规则等待母语审校 |
 | Web UI | 第二个版本，下一步 |
 | 文档和图表 | 第三个版本 |
 | 模型排行榜和网页演示 | 第四个版本 |
@@ -396,6 +425,7 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 - [desloppify](https://github.com/peteromallet/desloppify)（自定义许可）：只借鉴了 `code` 规则包的思路，没有复制代码或短语表
 - [Wikipedia:AI生成文的特徵](https://zh.wikipedia.org/wiki/Wikipedia:AI生成文的特徵)（CC BY-SA）：只借鉴了 `prose-zh` 的思路
 - [humanizer-zh by ninggui](https://github.com/ninggui/humanizer-zh) 和 [humanizer-zh by deedeekong07-alt](https://github.com/deedeekong07-alt/humanizer-zh)（MIT）：只借鉴了 `prose-zh` 的思路
+- [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)（CC BY-SA）：只借鉴了 `prose-ja` 里聊天残留和引用残留的思路
 
 ## 许可
 

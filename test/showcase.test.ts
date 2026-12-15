@@ -14,7 +14,7 @@ for (const packId of readdirSync(ROOT)) {
       const dir = join(ROOT, packId, n);
       const files = readdirSync(dir);
       const pack = getPack(packId);
-      const kind = packId === "commit" ? "git-message" : "text";
+      const kind = packId === "commit" || packId === "pr" ? "git-message" : "text";
       const read = (prefix: string) => {
         const f = files.find((x) => x.startsWith(prefix))!;
         return loadText({ path: join(dir, f), text: readFileSync(join(dir, f), "utf8"), kind });

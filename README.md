@@ -98,7 +98,7 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 The pack is picked for you: git messages get `commit`, source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en` or `prose-id` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
 
-Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does.
+Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does. In `.jsx` and `.tsx` files it fixes nothing and only reports, because the scanner does not read JSX text yet.
 
 ## Commands
 
@@ -289,7 +289,7 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 - **Does this help text pass AI detectors?** No, and it will not. The rules flag habits that make writing vague, which a reader can check line by line. It does not guess who wrote something.
 - **Does it send my text anywhere?** No. `check`, `fix`, `diff` and the hook run locally and offline.
 - **Will `fix` touch my code blocks or URLs?** No. They are masked before any rule or fix runs.
-- **Will `fix` change my source code?** No. In source files it only deletes banner and end-marker comments and replaces dashes inside comments. Everything else goes to your agent through the recipe.
+- **Will `fix` change my source code?** No. In source files it only deletes banner and end-marker comments and replaces dashes inside comments, and in `.jsx` and `.tsx` files it changes nothing. Everything else goes to your agent through the recipe.
 - **Why did `--pack commit` flag the first line of my PR description?** `commit` treats line 1 as a git subject line. Use `--pack pr` for PR bodies.
 - **The language guess is wrong on a short draft.** Pass `--pack prose-en` or `--pack prose-id`. A mixed-language draft runs one prose pack, never both.
 - **How do I update?** `npx killslop-anything@latest check ...` or `npm update -g killslop-anything`.

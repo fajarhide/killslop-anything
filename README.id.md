@@ -99,7 +99,7 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 Pack dipilih otomatis: pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en` atau `prose-id` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
 
-Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah.
+Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah. Di file `.jsx` dan `.tsx` tidak ada yang diperbaiki, hanya dilaporkan, karena scanner belum bisa membaca teks JSX.
 
 ## Perintah
 
@@ -290,7 +290,7 @@ Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open 
 - **Apakah alat ini membantu tulisan lolos detektor AI?** Tidak, dan tidak akan. Aturannya menandai kebiasaan yang membuat tulisan kabur, yang bisa dicek pembaca baris demi baris. Alat ini tidak menebak siapa penulisnya.
 - **Apakah teks saya dikirim ke luar?** Tidak. `check`, `fix`, `diff`, dan hook berjalan lokal dan offline.
 - **Apakah `fix` menyentuh blok kode atau URL?** Tidak. Keduanya di-mask sebelum aturan atau perbaikan berjalan.
-- **Apakah `fix` mengubah kode sumber saya?** Tidak. Di file kode, `fix` hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar. Sisanya dikerjakan agen Anda lewat resep.
+- **Apakah `fix` mengubah kode sumber saya?** Tidak. Di file kode, `fix` hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, dan di file `.jsx` dan `.tsx` tidak mengubah apa pun. Sisanya dikerjakan agen Anda lewat resep.
 - **Kenapa `--pack commit` menandai baris pertama deskripsi PR saya?** `commit` membaca baris 1 sebagai baris subjek git. Pakai `--pack pr` untuk isi PR.
 - **Bahasanya salah tebak pada draf pendek.** Pakai `--pack prose-en` atau `--pack prose-id`. Draf campur bahasa menjalankan satu pack prosa, tidak pernah keduanya.
 - **Bagaimana cara memperbarui?** `npx killslop-anything@latest check ...` atau `npm update -g killslop-anything`.

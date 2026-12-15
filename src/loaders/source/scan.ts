@@ -28,7 +28,7 @@ const isIdent = (ch: string | undefined) => ch !== undefined && /[A-Za-z0-9_$]/.
 
 // The tag ends the opener; a body frame with `indent` set is a heredoc closed by the tag alone at line start.
 const HEREDOC = {
-  sh: /^<<(?<dash>-?)[ \t]*(?<q>['"]?)(?<tag>[A-Za-z_]\w*)\k<q>/,
+  sh: /^<<(?<dash>-?)[ \t]*(?<q>['"]?)\\?(?<tag>[A-Za-z_]\w*)\k<q>/,
   php: /^<<<[ \t]*(?<q>['"]?)(?<tag>[A-Za-z_]\w*)\k<q>(?=\r?\n)/,
   tf: /^<<(?<dash>-?)(?<tag>[A-Za-z_]\w*)(?=\r?\n)/,
 };

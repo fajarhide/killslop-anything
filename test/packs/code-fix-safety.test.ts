@@ -12,15 +12,18 @@ const lineOf = (text: string, i: number): [number, number] => {
   return [text.lastIndexOf("\n", i - 1) + 1, end < 0 ? text.length : end];
 };
 
-// A fixed offset is safe when it is comment text, or whitespace with no code after it on its line
-// (indentation of a comment-only line, the gap before a trailing comment, a comment-only line's ending).
-function unsafeOffsets(text: string, comments: string, codeView: string, from: number, to: number): number[] {
+// A fixed offset is safe when it is comment text, or whitespace with no code between it and the next comment
+// character on its line (indentation of a comment-only line, the gap before a trailing comment, a line's ending).
+// Blanks that end the range before code are safe too when the replacement ends in a blank, as in `# a \u2014 ?>`.
+function unsafeOffsets(text: string, comments: string, codeView: string, from: number, to: number, tailBlank: boolean): number[] {
   const bad: number[] = [];
   for (let i = from; i < to; i++) {
     if (!/\s/.test(comments[i]!)) continue;
     const [s, e] = lineOf(text, i);
-    const rest = text[i] === "\n" ? codeView.slice(s, i) : codeView.slice(i, e);
-    if (!/\s/.test(text[i]!) || /\S/.test(rest)) bad.push(i);
+    let stop = i;
+    while (stop < e && !/\S/.test(comments[stop]!)) stop++;
+    const rest = text[i] === "\n" ? codeView.slice(s, i) : codeView.slice(i, stop);
+    if (!/\s/.test(text[i]!) || (/\S/.test(rest) && !(tailBlank && /^[ \t]+$/.test(text.slice(i, to))))) bad.push(i);
   }
   return bad;
 }
@@ -34,7 +37,7 @@ test("every fix in every code fixture stays inside the comments view", () => {
         for (const x of r.detect(input))
           if (x.fix) {
             checked++;
-            expect(unsafeOffsets(input.text, input.masked, input.source!.code, x.fix.offset, x.fix.endOffset), `${r.id} on ${rule}/${f}`).toEqual([]);
+            expect(unsafeOffsets(input.text, input.masked, input.source!.code, x.fix.offset, x.fix.endOffset, /[ \t]$/.test(x.fix.replacement)), `${r.id} on ${rule}/${f}`).toEqual([]);
           }
     }
   expect(checked).toBeGreaterThan(0);

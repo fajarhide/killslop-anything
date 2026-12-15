@@ -214,6 +214,7 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 | `code.todo-macro` | warn | todo!() panics at run time; outside tests it marks code that was never written. | Write the code, or return an error the caller can handle. |
 | `code.change-narration` | info | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
 | `code.assistant-voice` | info | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
+| `code.assistant-signoff` | warn | Phrases like `hope this helps` or `as you can see` belong to a chat reply; human code comments do not use them. | Delete the phrase; keep only the fact the comment needs. |
 | `code.dash` | warn | Em and en dashes in comments read as machine punctuation. | Use a full stop or a comma; numeric ranges take a hyphen. |
 | `code.banner` | info | Banners of = or - split a file by hand; the editor's outline already shows its structure. | Delete the banner, or move the section into its own file. |
 | `code.end-marker` | info | Markers like `// end if` repeat what the closing brace and the indentation already show. | Delete the marker; if the block is too long to follow, split it. |

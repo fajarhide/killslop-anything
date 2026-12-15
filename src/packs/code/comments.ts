@@ -111,6 +111,8 @@ const changeNarration = phraseRule(
       // Not provenance ("Added by", "Moved from"), an adjective ("Fixed columns should"), or API history with a version.
       String.raw`(?![ \t]+(?:in|by|from|for|since|at|during|via)\b)(?![ \t]+\w+[ \t]+(?:should|must|is|are|can|will)\b)(?![^\n]*(?:\bv?\d+\.\d+|#\d))`, "gm"),
     /\b(?:as (?:you )?(?:requested|asked)(?![ \t]+by\b)|per (?:your|the user'?s?) request)\b/gi,
+    // "as requested by the user" is a tell, except on a lowercase continuation line that describes behaviour.
+    new RegExp(String.raw`(?=[Aa]s requested by (?:the user|you)\b)(?<!^[ \t]{0,40}(?:\/\/[\/!]?|#{1,3}|\/\*[*!]?|\*)[ \t]{0,8}[a-z][^\n]{0,200})[Aa]s requested by (?:the user|you)\b`, "gm"),
     new RegExp(LEAD + String.raw`Now (?:uses|using|it (?:uses|handles|supports|returns))\b`, "gim"),
     // At the start only: mid-sentence it describes a state change ("changed from idle to running").
     new RegExp(LEAD + String.raw`(?:changed|switched) from \S+ to\b`, "gim"),
@@ -126,7 +128,17 @@ const assistantVoice = phraseRule(
     /\bnote that\b/gi,
     /\bThis (?:\w+ ){1,2}(?:is responsible for|serves to|is designed to|takes care of)\b/gi,
     /\b(?:robust(?:ly)?|seamless(?:ly)?|leverag(?:e|es|ed|ing))\b/gi,
-    /\b(?:as you can see|feel free to|hope this helps|happy coding)\b/gi,
+    /\bfeel free to\b(?![ \t]+(?:ask|reach out)\b)/gi,
+  ],
+);
+
+// Phrases from a chat reply that had no comment hits in 27k files of pre-2022 human code.
+const assistantSignoff = phraseRule(
+  { id: `${P}.assistant-signoff`, name: "chat reply phrase in a comment", severity: "warn",
+    why: "Phrases like `hope this helps` or `as you can see` belong to a chat reply; human code comments do not use them.",
+    howToFix: "Delete the phrase; keep only the fact the comment needs." },
+  [
+    /\b(?:as you can see|hope (?:this|that) helps|happy (?:coding|hacking)|let me know if|I hope this|feel free to (?:ask|reach out)|here(?:'s|’s| is) the updated|I(?:'ve|’ve| have) (?:added|updated)|great question|you(?:'re|’re) welcome)\b/gi,
   ],
 );
 
@@ -320,6 +332,6 @@ const restating: Rule = { ...customRule(
 ), appliesTo: SOURCE };
 
 export const commentRules: Rule[] = [
-  placeholder, todoMacro, changeNarration, assistantVoice, dashRule,
+  placeholder, todoMacro, changeNarration, assistantVoice, assistantSignoff, dashRule,
   banner, endMarker, emptyLabel, stepNarration, vagueTodo, emojiComment, restating,
 ];

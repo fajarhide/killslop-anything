@@ -7,7 +7,11 @@
 # test files, generated files and files of 50 lines or fewer, sort by path and
 # take the first 5. Two repos per language give 10 files per language; shell
 # has a third repo because bats-core has only 4 files that qualify.
+# Terraform takes the module's own variables.tf and outputs.tf first (sorted
+# paths put examples/ ahead of them, and they hold the description lines),
+# then fills up to 5 by the same rule.
 #
+# Runs on bash 3.2 (macOS) and later.
 # Usage: scripts/fetch-code-corpus.sh <out-dir> [work-dir]
 # The out dir gets one folder per language; files are named <repo>__<path with / as _>.
 set -euo pipefail
@@ -55,14 +59,21 @@ echo "$REPOS" | while read -r lang repo commit dir license; do
   [[ $date < 2022-01-01 ]] || { echo "$repo $commit is dated $date, not before 2022" >&2; exit 1; }
   mkdir -p "$OUT/$lang"
   name=${repo#*/}
-  mapfile -t files < <(git -C "$src" ls-files -- "$dir" | grep -E "$(ext_re "$lang")" | grep -Ev "$TEST_RE" | LC_ALL=C sort)
+  root=${dir#.}; root=${root#/}; root=${root:+$root/}
   n=0
-  for f in "${files[@]}"; do
+  while IFS= read -r f; do
     [ "$n" -lt "$PER_REPO" ] || break
+    [ -n "$f" ] || continue
     [ "$(wc -l < "$src/$f")" -gt 50 ] || continue
     head -n 5 "$src/$f" | grep -qiE 'Code generated|@generated|DO NOT EDIT' && continue
     cp "$src/$f" "$OUT/$lang/${name}__${f//\//_}"
     echo "$lang $repo $commit $f $license"
     n=$((n + 1))
-  done
+  done < <(
+    all=$(git -C "$src" ls-files -- "$dir" | grep -E "$(ext_re "$lang")" | grep -Ev "$TEST_RE" | LC_ALL=C sort)
+    first=""
+    [ "$lang" = tf ] && first=$(printf '%s\n' "$all" | grep -xF -e "${root}variables.tf" -e "${root}outputs.tf" || true)
+    printf '%s\n' "$first"
+    printf '%s\n' "$all" | grep -vxF -e "${root}variables.tf" -e "${root}outputs.tf" || true
+  )
 done

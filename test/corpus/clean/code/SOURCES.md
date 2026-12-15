@@ -5,6 +5,10 @@ Every file here is copied verbatim, license header included, from the repo and c
 in each repo at its pinned commit (dated before 2022-01-01, license MIT, Apache-2.0 or BSD),
 take the first 5 files by sorted path under the listed directory that have the language's
 extension and more than 50 lines, skipping test and generated files.
+Terraform is the one exception: it takes the module's own `variables.tf` and
+`outputs.tf` first, then fills up to 5 by the same rule. Sorted paths put
+`examples/` ahead of them, and the root files are where the `description` lines
+are, so without this the Terraform rules would barely be exercised.
 File names are `<repo>__<path with / as _>`.
 
 ## Repos
@@ -24,8 +28,8 @@ File names are `<repo>__<path with / as _>`.
 | sh | [bats-core/bats-core](https://github.com/bats-core/bats-core) | `99d64eb017ab` | MIT | Bash test runner; library code in .bash files. |
 | sh | [asdf-vm/asdf](https://github.com/asdf-vm/asdf) | `9ee24a3a75e2` | MIT | Version manager written in Bash, one file per command. |
 | sh | [ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh) | `116fc2feaa40` | MIT | Shell framework; install and upgrade scripts that print to the user. Added because bats-core has only 4 qualifying files. |
-| tf | [terraform-aws-modules/terraform-aws-vpc](https://github.com/terraform-aws-modules/terraform-aws-vpc) | `89a916e825a6` | Apache-2.0 | Widely used AWS module; examples with comments and outputs with descriptions. |
-| tf | [terraform-aws-modules/terraform-aws-eks](https://github.com/terraform-aws-modules/terraform-aws-eks) | `e90c877a741a` | Apache-2.0 | Widely used AWS module with variables, outputs and examples. |
+| tf | [terraform-aws-modules/terraform-aws-vpc](https://github.com/terraform-aws-modules/terraform-aws-vpc) | `89a916e825a6` | Apache-2.0 | Widely used AWS module; root variables.tf and outputs.tf carry hundreds of descriptions. |
+| tf | [terraform-aws-modules/terraform-aws-eks](https://github.com/terraform-aws-modules/terraform-aws-eks) | `e90c877a741a` | Apache-2.0 | Widely used AWS module; root variables.tf and outputs.tf plus examples. |
 
 ## Files
 
@@ -95,13 +99,13 @@ File names are `<repo>__<path with / as _>`.
 | sh/ohmyzsh__tools_install.sh | ohmyzsh/ohmyzsh | `116fc2feaa40` | tools/install.sh | MIT |
 | sh/ohmyzsh__tools_require_tool.sh | ohmyzsh/ohmyzsh | `116fc2feaa40` | tools/require_tool.sh | MIT |
 | sh/ohmyzsh__tools_theme_chooser.sh | ohmyzsh/ohmyzsh | `116fc2feaa40` | tools/theme_chooser.sh | MIT |
+| tf/terraform-aws-vpc__outputs.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | outputs.tf | Apache-2.0 |
+| tf/terraform-aws-vpc__variables.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | variables.tf | Apache-2.0 |
 | tf/terraform-aws-vpc__examples_complete-vpc_main.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | examples/complete-vpc/main.tf | Apache-2.0 |
 | tf/terraform-aws-vpc__examples_complete-vpc_outputs.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | examples/complete-vpc/outputs.tf | Apache-2.0 |
 | tf/terraform-aws-vpc__examples_issues_main.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | examples/issues/main.tf | Apache-2.0 |
-| tf/terraform-aws-vpc__examples_issues_outputs.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | examples/issues/outputs.tf | Apache-2.0 |
-| tf/terraform-aws-vpc__examples_network-acls_main.tf | terraform-aws-modules/terraform-aws-vpc | `89a916e825a6` | examples/network-acls/main.tf | Apache-2.0 |
+| tf/terraform-aws-eks__outputs.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | outputs.tf | Apache-2.0 |
+| tf/terraform-aws-eks__variables.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | variables.tf | Apache-2.0 |
 | tf/terraform-aws-eks__aws_auth.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | aws_auth.tf | Apache-2.0 |
 | tf/terraform-aws-eks__data.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | data.tf | Apache-2.0 |
 | tf/terraform-aws-eks__examples_bottlerocket_main.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | examples/bottlerocket/main.tf | Apache-2.0 |
-| tf/terraform-aws-eks__examples_complete_main.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | examples/complete/main.tf | Apache-2.0 |
-| tf/terraform-aws-eks__examples_fargate_main.tf | terraform-aws-modules/terraform-aws-eks | `e90c877a741a` | examples/fargate/main.tf | Apache-2.0 |

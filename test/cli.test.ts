@@ -74,6 +74,15 @@ test("fix without --write leaves the file unchanged and prints a diff", () => {
   expect(r.out).toMatch(/score \d+ -> \d+/);
 });
 
+test("fix on a Go file rebuilds the after side as source", () => {
+  const d = tmp();
+  const f = join(d, "a.go");
+  writeFileSync(f, "package a\n\n// retry \u2014 then fail\nfunc f() {}\n");
+  const r = run(["fix", f]);
+  expect(r.out).toContain("+// retry, then fail");
+  expect(r.out.trim().split("\n").at(-1)).toMatch(/-> 0 /);
+});
+
 test("fix --write edits the file in place", () => {
   const d = tmp();
   const f = join(d, "a.md");

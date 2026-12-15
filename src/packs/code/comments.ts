@@ -1,0 +1,168 @@
+import { finding } from "../../core/rule";
+import type { Finding, Rule, TextInput } from "../../core/types";
+import { LANGS } from "../../loaders/source/langs";
+import { proseEn } from "../prose-en";
+import { customRule, type RuleMeta } from "../shared";
+
+export interface CommentSpan { start: number; end: number; text: string; alone: boolean }
+
+const SOURCE: Rule["appliesTo"] = ["source"];
+const P = "code";
+
+const blankBetween = (text: string, from: number, to: number) => /^[ \t]*$/.test(text.slice(from, to));
+
+// One entry per comment, read off the comments view: every comment starts with its marker there.
+export function commentSpans(input: TextInput): CommentSpan[] {
+  const view = input.masked;
+  const block = input.source ? LANGS[input.source.lang].block : undefined;
+  const nest = input.source ? LANGS[input.source.lang].nestBlock : false;
+  const out: CommentSpan[] = [];
+  let i = 0;
+  while (i < view.length) {
+    if (/\s/.test(view[i]!)) { i++; continue; }
+    let end: number;
+    if (block && view.startsWith(block[0], i)) {
+      let depth = 1;
+      end = i + block[0].length;
+      while (end < view.length && depth > 0) {
+        if (nest && view.startsWith(block[0], end)) depth++, (end += block[0].length);
+        else if (view.startsWith(block[1], end)) depth--, (end += block[1].length);
+        else end++;
+      }
+    } else {
+      end = view.indexOf("\n", i);
+      if (end < 0) end = view.length;
+      while (end > i && /\s/.test(view[end - 1]!)) end--;
+    }
+    const lineStart = input.text.lastIndexOf("\n", i - 1) + 1;
+    let lineEnd = input.text.indexOf("\n", end);
+    if (lineEnd < 0) lineEnd = input.text.length;
+    const alone = blankBetween(input.text, lineStart, i) && /^[ \t]*\r?$/.test(input.text.slice(end, lineEnd));
+    out.push({ start: i, end, text: input.text.slice(i, end), alone });
+    i = end;
+  }
+  return out;
+}
+
+const TOOL = /^(?:\/\/go:|#!|\/\/\/[ \t]*<reference|(?:\/\/|\/\*+|#)[ \t]*(?:\+build|nolint|shellcheck|eslint-|prettier-ignore|@ts-))/;
+
+export function isToolComment(c: string, isLicenseHeader: boolean): boolean {
+  return isLicenseHeader || TOOL.test(c);
+}
+
+// The first comment block: the first comment plus the alone comments on the lines right after it.
+function headerCount(text: string, spans: CommentSpan[]): number {
+  let n = spans.length ? 1 : 0;
+  while (n < spans.length && spans[n]!.alone && /^[ \t]*\r?\n[ \t]*$/.test(text.slice(spans[n - 1]!.end, spans[n]!.start))) n++;
+  return n;
+}
+
+// Comments the comment rules look at: tool directives and the license header are left alone.
+export function checkedComments(input: TextInput): CommentSpan[] {
+  const spans = commentSpans(input);
+  const head = headerCount(input.text, spans);
+  const license = spans.slice(0, head).some((s) => /license|copyright|spdx/i.test(s.text));
+  return spans.filter((s, k) => !isToolComment(s.text, license && k < head));
+}
+
+// Where a comment's prose begins: after the marker on any line of the comment.
+const LEAD = String.raw`(?<=^[ \t]{0,40}(?:\/\/[\/!]?|#{1,3}|\/\*[*!]?|\*)[ \t]{0,8})`;
+
+function phraseRule(meta: RuleMeta, patterns: RegExp[]): Rule {
+  const rule = customRule(meta, (input, r) => {
+    const out: Finding[] = [];
+    for (const c of checkedComments(input))
+      for (const p of patterns)
+        for (const m of c.text.matchAll(p)) {
+          const [s, e] = [c.start + m.index!, c.start + m.index! + m[0].length];
+          // Two phrases can match the same words; report them once.
+          if (!out.some((f) => f.location.kind === "text" && s < f.location.endOffset && e > f.location.offset)) out.push(finding(r, input, s, e));
+        }
+    return out;
+  });
+  return { ...rule, appliesTo: SOURCE };
+}
+
+const placeholder = phraseRule(
+  { id: `${P}.placeholder`, name: "placeholder for unwritten code", severity: "error",
+    why: "A comment standing in for code means the code was never written or was cut out.",
+    howToFix: "Write the missing code, or tell the user it is missing." },
+  [
+    /(?:\.{3}|…)[ \t]*(?:the[ \t]+)?(?:rest|remaining|other|existing|previous|same|unchanged)\b/gi,
+    /\brest of (?:the )?(?:code|file|function|method|class|implementation|logic|body|module)\b/gi,
+    /\b(?:existing|previous|original|remaining|other) (?:code|logic|methods|functions|implementation) (?:here|goes here|unchanged|stays the same|remains the same|omitted)\b/gi,
+    /\b(?:your|the|actual|real) (?:code|logic|implementation) (?:goes )?here\b/gi,
+    /\b(?:code|logic|implementation|details) (?:omitted|elided|left out) (?:for brevity|here)\b/gi,
+  ],
+);
+
+const changeNarration = phraseRule(
+  { id: `${P}.change-narration`, name: "comment narrates the edit", severity: "warn",
+    why: "A comment that tells the story of the change is stale the moment the change lands.",
+    howToFix: "Say why the code exists, or delete the comment; the history belongs in the commit." },
+  [
+    new RegExp(LEAD + String.raw`(?:Added|Updated|Changed|Modified|Fixed|Removed|Refactored|Replaced|Rewrote|Switched|Moved|Renamed|Tweaked)(?=[ \t])(?![ \t]+in\b)`, "gm"),
+    /\b(?:as (?:you )?(?:requested|asked)|per (?:your|the user'?s?) request)\b/gi,
+    new RegExp(LEAD + String.raw`Now (?:uses|using|we|it)\b`, "gim"),
+    /\b(?:changed|switched) from \S+ to\b/gi,
+  ],
+);
+
+const assistantVoice = phraseRule(
+  { id: `${P}.assistant-voice`, name: "chat voice in a comment", severity: "warn",
+    why: "Comments that talk to the reader like a chat reply add words and no facts.",
+    howToFix: "State the fact plainly, or delete the comment." },
+  [
+    /\b(?:let['\u2019]s|let us)\b/gi,
+    /\bnote that\b/gi,
+    /\bThis (?:\w+ ){1,2}(?:is responsible for|serves to|is designed to|takes care of)\b/gi,
+    /\b(?:robust(?:ly)?|seamless(?:ly)?|leverag(?:e|es|ed|ing))\b/gi,
+    /\b(?:as you can see|feel free to|hope this helps|happy coding)\b/gi,
+  ],
+);
+
+const proseDash = ["prose.en.em-dash", "prose.en.en-dash"].map((id) => proseEn.rules.find((r) => r.id === id)!);
+const dashRule: Rule = {
+  id: `${P}.dash`, name: "em or en dash in a comment", severity: "warn", appliesTo: SOURCE,
+  why: "Em and en dashes in comments read as machine punctuation.",
+  howToFix: "Use a full stop or a comma; numeric ranges take a hyphen.",
+  detect(input) {
+    const spans = checkedComments(input);
+    return proseDash
+      .flatMap((r) => r.detect(input))
+      .filter((f) => f.fix && spans.some((s) => f.fix!.offset >= s.start && f.fix!.offset < s.end))
+      .map((f) => ({ ...f, ruleId: dashRule.id, severity: dashRule.severity, message: dashRule.name }));
+  },
+};
+
+// A path segment named test or tests, or a file named like one, is test code.
+const TEST_PATH = /(?:^|[\\/])(?:tests?|benches)[\\/]|(?:^|[\\/])tests?_[^\\/]*$|_tests?\.rs$|(?:^|[\\/])tests?\.rs$/;
+
+const todoMacro: Rule = {
+  ...customRule(
+    { id: `${P}.todo-macro`, name: "todo!() left in code", severity: "warn",
+      why: "todo!() panics at run time; outside tests it marks code that was never written.",
+      howToFix: "Write the code, or return an error the caller can handle." },
+    (input, rule) => {
+      if (input.source?.lang !== "rust" || TEST_PATH.test(input.path ?? "")) return [];
+      // bare blanks strings, so a "todo!()" in a message is not code.
+      const bare = input.source.bare;
+      const skip: Array<[number, number]> = [];
+      for (const m of bare.matchAll(/#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*\{/g)) skip.push([m.index!, blockClose(bare, m.index! + m[0].length)]);
+      return [...bare.matchAll(/\btodo!\s*[({[]/g)]
+        .filter((m) => !skip.some(([s, e]) => m.index! >= s && m.index! < e))
+        .map((m) => finding(rule, input, m.index!, m.index! + 5));
+    },
+  ),
+  appliesTo: SOURCE,
+};
+
+function blockClose(bare: string, i: number): number {
+  for (let depth = 1; i < bare.length; i++) {
+    if (bare[i] === "{") depth++;
+    else if (bare[i] === "}" && --depth === 0) return i + 1;
+  }
+  return bare.length;
+}
+
+export const commentRules: Rule[] = [placeholder, todoMacro, changeNarration, assistantVoice, dashRule];

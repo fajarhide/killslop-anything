@@ -210,3 +210,8 @@ Rewrite only the comments and leftovers that `killslop check` flagged, and leave
 
 | Rule | Severity | Why it reads as slop | Fix |
 | --- | --- | --- | --- |
+| `code.placeholder` | error | A comment standing in for code means the code was never written or was cut out. | Write the missing code, or tell the user it is missing. |
+| `code.todo-macro` | warn | todo!() panics at run time; outside tests it marks code that was never written. | Write the code, or return an error the caller can handle. |
+| `code.change-narration` | warn | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
+| `code.assistant-voice` | warn | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
+| `code.dash` | warn | Em and en dashes in comments read as machine punctuation. | Use a full stop or a comma; numeric ranges take a hyphen. |

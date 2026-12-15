@@ -1,0 +1,5 @@
+Quote column names before parsing the config
+
+A dot in a column name was read as a nested key.
+
+Co-authored-by: Sam Doe <sam@example.com>

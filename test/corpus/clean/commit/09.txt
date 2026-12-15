@@ -1,0 +1,3 @@
+Handle CSV files that start with a byte order mark
+
+The mark became part of the first column name, so lookups on id failed.

@@ -1,0 +1,3 @@
+Fix reminder date for the last Friday of the month
+
+In months with five Fridays the reminder fired on the fourth.

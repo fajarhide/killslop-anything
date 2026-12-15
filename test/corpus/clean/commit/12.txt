@@ -1,0 +1,4 @@
+Stream rows in the importer instead of loading the file
+
+Peak memory on a 5 GB file dropped from 7.1 GB to 180 MB. Import time
+went up about 4%.

@@ -1,0 +1,4 @@
+Split login error alert by server
+
+During the March outage the alert fired but did not say which server
+was failing. See the postmortem in docs/incidents.

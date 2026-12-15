@@ -1,0 +1,3 @@
+Log the order id instead of the request body on retry
+
+The body included card expiry dates.

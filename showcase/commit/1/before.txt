@@ -1,0 +1,14 @@
+Update
+
+## Summary
+
+This PR introduces a comprehensive retry mechanism for the payment client.
+
+## Key Changes
+
+- ✅ Added retries
+- 🚀 Enhanced reliability
+
+## Breaking Changes
+
+None

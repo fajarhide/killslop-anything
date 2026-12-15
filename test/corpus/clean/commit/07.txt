@@ -1,0 +1,4 @@
+Pin postgres image to 16.4
+
+The floating 16 tag pulled 16.5 on Monday, which changed a planner
+default and slowed the report query from 2 s to 40 s.

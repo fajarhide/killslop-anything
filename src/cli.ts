@@ -8,6 +8,7 @@ import { renderDiff } from "./core/render";
 import { check } from "./core/run";
 import { score } from "./core/score";
 import type { Pack, TextInput } from "./core/types";
+import { installHook, uninstallHook } from "./hook";
 import { loadCommitFile, loadGitMessage } from "./loaders/git";
 import { loadText } from "./loaders/text";
 import { getPack, packs } from "./packs";
@@ -18,6 +19,7 @@ const USAGE = `killslop: find and fix AI slop in prose, commit messages and PR b
   killslop fix [files... | -] [--pack <id>] [--write]
   killslop diff <before> <after> [--pack <id>]
   killslop rules [--pack <id>]
+  killslop hook install [--block] [--force] | hook uninstall
 
 Packs: ${packs.map((p) => p.id).join(", ")}
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
@@ -59,6 +61,8 @@ function main(argv: string[]): number {
       json: { type: "boolean" },
       "max-score": { type: "string" },
       write: { type: "boolean" },
+      block: { type: "boolean" },
+      force: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -128,6 +132,21 @@ function main(argv: string[]): number {
     const after = loadText({ ...afterSrc, kind: before.input.kind });
     process.stdout.write(renderDiff(before.input, after, [before.pack], { color }));
     return 0;
+  }
+
+  if (cmd === "hook") {
+    const sub = rest[0];
+    if (sub === "install") {
+      const r = installHook(process.cwd(), { block: Boolean(values.block), force: Boolean(values.force) });
+      process.stdout.write(r === "installed" ? `commit-msg hook installed (${values.block ? "blocks" : "warns"})\n` : "a commit-msg hook already exists; rerun with --force to replace it\n");
+      return r === "installed" ? 0 : 1;
+    }
+    if (sub === "uninstall") {
+      const r = uninstallHook(process.cwd());
+      process.stdout.write(r === "removed" ? "commit-msg hook removed\n" : "no killslop commit-msg hook found; left the existing file alone\n");
+      return 0;
+    }
+    throw new UsageError("hook needs install or uninstall");
   }
 
   throw new UsageError(`unknown command "${cmd}"`);

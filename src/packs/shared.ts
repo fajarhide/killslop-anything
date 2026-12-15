@@ -31,7 +31,7 @@ export function dashRules(lang: "en" | "id"): Rule[] {
       howToFix: "Use a full stop, a comma, parentheses for a real aside, or a colon before a list.",
     },
     (input, rule) =>
-      [...input.masked.matchAll(/[^\S\n]*—[^\S\n]*/g)].map((m) =>
+      [...input.masked.matchAll(/[^\S\n]*\u2014[^\S\n]*/g)].map((m) =>
         finding(rule, input, m.index!, m.index! + m[0].length, ", ")),
   );
   const en = customRule(
@@ -41,7 +41,7 @@ export function dashRules(lang: "en" | "id"): Rule[] {
       howToFix: "Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop.",
     },
     (input, rule) =>
-      [...input.masked.matchAll(/[^\S\n]*–[^\S\n]*/g)].map((m) => {
+      [...input.masked.matchAll(/[^\S\n]*\u2013[^\S\n]*/g)].map((m) => {
         const s = m.index!;
         const e = s + m[0].length;
         const numeric = /\d/.test(input.masked[s - 1] ?? "") && /\d/.test(input.masked[e] ?? "") && m[0].length === 1;

@@ -19,7 +19,7 @@ test("empty stdin: score 0, exit 0", () => {
 });
 
 test("em dash on stdin exits 1 with the rule id", () => {
-  const r = run(["check", "-"], "a — b");
+  const r = run(["check", "-"], "a \u2014 b");
   expect(r.code).toBe(1);
   expect(r.out).toContain("prose.en.em-dash");
   expect(r.out).toMatch(/^<stdin>:1:2 error prose\.en\.em-dash /m);
@@ -67,9 +67,9 @@ test("5 MB file finishes under 5 s", () => {
 test("fix without --write leaves the file unchanged and prints a diff", () => {
   const d = tmp();
   const f = join(d, "a.md");
-  writeFileSync(f, "We utilize a cache — finally.\n");
+  writeFileSync(f, "We utilize a cache \u2014 finally.\n");
   const r = run(["fix", f]);
-  expect(readFileSync(f, "utf8")).toBe("We utilize a cache — finally.\n");
+  expect(readFileSync(f, "utf8")).toBe("We utilize a cache \u2014 finally.\n");
   expect(r.out).toContain("+We use a cache, finally.");
   expect(r.out).toMatch(/score \d+ -> \d+/);
 });

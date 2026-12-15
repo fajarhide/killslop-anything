@@ -1,6 +1,6 @@
 ---
 name: killslop
-description: Find and fix AI slop in English, Indonesian or Chinese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
+description: Find and fix AI slop in English, Indonesian, Chinese or Japanese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
 ---
 
 # killslop
@@ -170,10 +170,12 @@ Per rule:
 
 ### Rewrite recipe: Japanese prose
 
-Rewrite only the spans `killslop check` flagged. Keep everything else byte for byte. Write the rewrite in Japanese, in the register of the original.
+Rewrite only the spans `killslop check` flagged. Keep everything else byte for byte. Write the rewrite in Japanese, in the register of the original: です・ます stays です・ます, だ・である stays だ・である.
 
 - Keep the meaning. Never add a fact, number, name, source or example that is not in the original.
+- Keep the writer's voice and wording outside the flagged spans.
 - Keep code, inline code, URLs and quoted text exactly as they are.
+- End on the last concrete point. Do not add a closing summary or a 参考になれば幸いです line.
 
 Per rule:
 
@@ -184,6 +186,13 @@ Per rule:
 - `seo-closer`: end the post on the last real point instead of いかがでしたか.
 - `first-second-last`: keep まず, 次に, 最後に only where the steps really happen in that order. Otherwise join the points into sentences.
 - `era-opener`: delete the 現代社会において or 近年…が注目を集めています opener and start with the fact.
+- `stock-phrase`: cut と言えるでしょう, 重要なのは, 注目すべきは, 結論として and the like, and keep the claim. Flagged at 3 or more and 4 per 1,000 words.
+- `inflated-significance`: replace 重要な役割を果たす, 欠かせない存在, 大きな可能性を秘めている with the concrete effect from the original, or cut the claim. Flagged at 3 or more and 4 per 1,000 words.
+- `not-but`: say the point directly. 単なるXではなくY and XではなくYこそ become Y. Flagged at 3 or more such frames and 4 per 1,000 words.
+- `connector-opener`: vary or drop the paragraph openers さらに, 加えて, 一方で, そのため, また、. Flagged when at least 3 paragraphs open with one and they make up at least 40% of the paragraphs.
+- `ending-repeat`: merge or reorder sentences so the endings vary, for example join two です。 sentences with が or て. Flagged when 4 or more sentences in a row in one paragraph end with the same last 5 characters before the stop.
+- `dash-density`: keep one ―― where a real pause is meant and use 、 or 。 elsewhere. A run of dashes counts once. Flagged at 3 or more and 4 per 1,000 words.
+- `bold-label`: write the points as sentences or a plain list without bold labels. Flagged at 3 or more bold labels with a colon and 4 per 1,000 words.
 
 | Rule | Severity | Why it reads as slop | Fix |
 | --- | --- | --- | --- |

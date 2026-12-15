@@ -11,7 +11,8 @@
 // Unnamed directories are written to assets/compare-<pack>-<n>.png.
 //
 // FONT_DIR must hold Inter.ttf (the variable font) and JetBrainsMono.ttf from github.com/google/fonts.
-// Chinese samples also need NotoSansSC.ttf (ofl/notosanssc, the variable font) there as the CJK fallback.
+// Chinese samples also need NotoSansSC.ttf (ofl/notosanssc, the variable font) there as the CJK fallback,
+// and Japanese samples NotoSansJP.ttf (ofl/notosansjp, the variable font).
 // The fonts are only used for rendering and are not committed.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -36,11 +37,13 @@ const NAMED: Record<string, { out: string; title: string }> = {
   "prose-id/2": { out: "compare-readme-id.png", title: "Project README (Indonesian), before and after" },
   "code/1": { out: "compare-code.png", title: "Source code comments, before and after" },
   "prose-zh/1": { out: "compare-zh.png", title: "Chinese prose, before and after" },
+  "prose-ja/1": { out: "compare-ja.png", title: "Japanese prose, before and after" },
 };
 const PACK_TITLE: Record<string, string> = {
   "prose-en": "English prose",
   "prose-id": "Indonesian prose",
   "prose-zh": "Chinese prose",
+  "prose-ja": "Japanese prose",
   commit: "Commit message",
   pr: "PR body",
   code: "Source code",
@@ -62,7 +65,8 @@ const css = readFileSync(join(ROOT, "scripts/assets/theme.css"), "utf8");
 const fontCss = `
 @font-face { font-family: "Inter"; src: url("file://${FONT_DIR}/Inter.ttf"); font-weight: 100 900; }
 @font-face { font-family: "JetBrains Mono"; src: url("file://${FONT_DIR}/JetBrainsMono.ttf"); font-weight: 100 800; }
-@font-face { font-family: "Noto Sans SC"; src: url("file://${FONT_DIR}/NotoSansSC.ttf"); font-weight: 100 900; }`;
+@font-face { font-family: "Noto Sans SC"; src: url("file://${FONT_DIR}/NotoSansSC.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Noto Sans JP"; src: url("file://${FONT_DIR}/NotoSansJP.ttf"); font-weight: 100 900; }`;
 const asset = (name: string) => `file://${join(ROOT, "assets", name)}`;
 
 function run(args: string[]): string {
@@ -147,7 +151,7 @@ function legend(findings: Finding[]): string {
   return [...groups]
     .map(([rule, g]) => {
       const nums = g.nums.map((n) => `<span class="n">${n}</span>`).join("");
-      return `<div class="row"><span class="nums">${nums}</span><code title="${esc(g.message)}">${esc(rule.replace(/^[^.]+\.(en\.|id\.|zh\.)?/, ""))}</code></div>`;
+      return `<div class="row"><span class="nums">${nums}</span><code title="${esc(g.message)}">${esc(rule.replace(/^[^.]+\.(en\.|id\.|zh\.|ja\.)?/, ""))}</code></div>`;
     })
     .join("");
 }
@@ -189,8 +193,8 @@ function compareHtml(s: Sample, title: string): string {
 </div>`;
 }
 
-function page(body: string, width: number): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${fontCss}${css} body{width:${width}px}</style></head><body>${body}
+function page(body: string, width: number, lang = "en"): string {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${fontCss}${css} body{width:${width}px}</style></head><body>${body}
 <script>document.fonts.ready.then(() => { document.body.dataset.h = Math.ceil(document.getElementById("root").getBoundingClientRect().height); });</script></body></html>`;
 }
 
@@ -223,7 +227,7 @@ function renderCompare(key: string) {
   // Mono cards widen so lines up to about 75 columns keep their breaks (12.5px JetBrains Mono is 7.5px a column).
   const cols = Math.max(...[s.before.text, s.after.text].flatMap((t) => t.split("\n").map((l) => l.replace(/\t/g, "    ").length)));
   const width = s.pack.startsWith("prose-") ? 1200 : Math.min(1400, Math.max(1200, Math.ceil(2 * (cols * 7.5 + 96) + 110)));
-  shoot(out, page(compareHtml(s, title), width), width, undefined, 2);
+  shoot(out, page(compareHtml(s, title), width, s.pack === "prose-zh" ? "zh" : "en"), width, undefined, 2);
 }
 
 function ruleCount(): number {

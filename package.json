@@ -1,6 +1,6 @@
 {
   "name": "killslop-anything",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Find and fix AI slop in anything: prose (English, Indonesian and Chinese), commit messages, PR bodies and source code comments. Shows a before and after.",
   "license": "MIT",
   "author": "fajarhide",
@@ -38,7 +38,9 @@
   "files": [
     "dist",
     "skill",
-    "AGENTS.md"
+    "AGENTS.md",
+    "action.yml",
+    "action"
   ],
   "engines": {
     "node": ">=18.3"

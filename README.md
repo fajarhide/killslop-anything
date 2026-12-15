@@ -112,6 +112,8 @@ killslop check notes.md docs/*.md          # findings and a score from 0 to 100
 killslop check --max-score 10 docs/*.md    # exit 1 if a file scores above 10
 killslop check --git HEAD                  # check the last commit message
 killslop check src/                        # every source and Markdown file under src/
+killslop check --files-from changed.txt    # paths from a file, one per line, path:3-7,12 for line ranges
+killslop check --format github docs/       # GitHub annotations plus a job summary
 gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix notes.md                      # print the safe fixes as a diff
 killslop fix --write notes.md              # write them to the file
@@ -123,7 +125,7 @@ killslop rules --pack prose-id             # list the rules in one pack
 <summary>Exit codes, JSON output and the score formula</summary>
 
 - **Exit codes**: `0` when clean, `1` when a finding has severity `error` (dashes, for now) or a score exceeds `--max-score`, `2` on bad usage, a missing file, a binary file or invalid UTF-8.
-- **JSON**: `--json` prints an array of `{ path, pack, score, findings }` objects.
+- **JSON**: `--json` (or `--format json`) prints an array of `{ path, pack, score, findings }` objects. Each object also has `older`, the count of findings outside the `--files-from` line ranges (0 without ranges).
 - **Score**: `min(100, round(sum * 1000 / max(50, wordCount)))`, with `error = 10`, `warn = 4`, `info = 1`. The 50-word floor keeps one finding from maxing out a short commit.
 - **Colors**: `fix` and `diff` use color on a terminal unless `NO_COLOR` is set.
 
@@ -131,13 +133,45 @@ killslop rules --pack prose-id             # list the rules in one pack
 
 ## Use it in CI
 
-Add one step to a GitHub Actions job to fail the build when docs get sloppy:
+The GitHub Action checks the PR body with the `pr` pack and the lines a pull request adds with the pack each file picks. Findings show as annotations on "Files changed" and as a full report in the job summary. By default it only reports and the step passes.
+
+```yaml
+name: killslop
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  killslop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: fajarhide/killslop-anything@v0
+```
+
+| input | default | meaning |
+| --- | --- | --- |
+| `pr-body` | `true` | Check the PR body with the `pr` pack. Skipped when the PR author is a bot. |
+| `files` | `changed` | `changed` checks the lines the PR adds; `none` skips files. |
+| `fail-on` | `none` | `none` never fails on findings. `error` fails on any error-level finding. `score` fails when a score is above `max-score` or any finding is an error. |
+| `max-score` | `30` | Used only with `fail-on: score`. |
+| `comment` | `false` | Post or update one PR comment with the summary. |
+| `version` | (unset) | The npm version to run. Unset means the version in `package.json` at the action's ref. |
+| `exclude` | (empty) | Newline-separated globs (`*`, `**`, `?`) of paths to leave out. |
+
+Only lines the PR added are judged. Older findings in a changed file show in the summary as a count and do not count toward `fail-on`. A file whose diff is too large for GitHub to return is skipped and named in the summary.
+
+`comment: true` needs `permissions: pull-requests: write`. On a pull request from a fork the token is read-only, so annotations and the summary still work, the comment is skipped with a notice, and the step passes. Use the `pull_request` event. The action never needs `pull_request_target`.
+
+Other CI systems can run the CLI directly:
 
 ```yaml
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-This repo runs the same check on its own README, CHANGELOG and skill files on every push, and the `code` pack on its own source.
+This repo runs the action on its own pull requests, and the same check on its README, CHANGELOG and skill files on every push, with the `code` pack on its own source.
 
 ## Commit hook
 
@@ -321,15 +355,16 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 
 ## Roadmap
 
-"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code and 0.3.0 adds Chinese prose; the rest are planned, in this order:
+"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code, 0.3.0 adds Chinese prose and 0.4.0 adds the GitHub Action; the rest are planned, in this order:
 
 | Area | Status |
 | --- | --- |
 | English prose, Indonesian prose, commit messages and PR bodies | release 1, available now |
 | Code | release 2, available now in 0.2.0 |
 | Chinese prose (`prose-zh`) | available now in 0.3.0; rules wait for a native reviewer |
+| GitHub Action | available now in 0.4.0 |
 | Web UI | release 2, next |
-| Docs, diagrams and a GitHub Action | release 3 |
+| Docs and diagrams | release 3 |
 | Model leaderboard and a web demo | release 4 |
 | Browser extension, motion and video | release 5 |
 

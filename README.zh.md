@@ -116,6 +116,8 @@ killslop check notes.md docs/*.md          # 列出问题，并给出 0 到 100 
 killslop check --max-score 10 docs/*.md    # 任一文件得分超过 10 时以 1 退出
 killslop check --git HEAD                  # 检查最近一次提交信息
 killslop check src/                        # src/ 下所有源文件和 Markdown 文件
+killslop check --files-from changed.txt    # 从文件读路径，每行一个，path:3-7,12 指定行范围
+killslop check --format github docs/       # GitHub 注释加 job 摘要
 gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix notes.md                      # 以 diff 形式打印安全修复
 killslop fix --write notes.md              # 把修复写入文件
@@ -127,7 +129,7 @@ killslop rules --pack prose-zh             # 列出某个规则包的规则
 <summary>退出码、JSON 输出和得分公式</summary>
 
 - 退出码：干净时为 `0`；有 `error` 级别的问题（目前是破折号）或得分超过 `--max-score` 时为 `1`；用法错误、文件不存在、二进制文件或无效 UTF-8 时为 `2`。
-- JSON：`--json` 输出 `{ path, pack, score, findings }` 对象的数组。
+- JSON：`--json`（或 `--format json`）输出 `{ path, pack, score, findings }` 对象的数组。每个对象还有 `older`，即 `--files-from` 行范围之外的问题数（没有范围时为 0）。
 - 得分：`min(100, round(sum * 1000 / max(50, wordCount)))`，其中 `error = 10`、`warn = 4`、`info = 1`。50 词的下限让一条问题不会把一条短提交直接打满分。中文按 `Intl.Segmenter` 分词计数。
 - 颜色：在终端里 `fix` 和 `diff` 会带颜色，设置 `NO_COLOR` 可关闭。
 
@@ -135,13 +137,45 @@ killslop rules --pack prose-zh             # 列出某个规则包的规则
 
 ## 在 CI 中使用
 
-在 GitHub Actions 的 job 里加一步，文档出现 AI 腔时让构建失败：
+这个 GitHub Action 用 `pr` 规则包检查 PR 描述，并按每个文件对应的规则包检查 pull request 新增的行。问题以注释形式显示在 "Files changed" 里，完整报告写在 job 摘要中。默认只报告，这一步照常通过。
+
+```yaml
+name: killslop
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  killslop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: fajarhide/killslop-anything@v0
+```
+
+| 输入 | 默认值 | 含义 |
+| --- | --- | --- |
+| `pr-body` | `true` | 用 `pr` 规则包检查 PR 描述。PR 作者是机器人时跳过。 |
+| `files` | `changed` | `changed` 检查 PR 新增的行；`none` 不检查文件。 |
+| `fail-on` | `none` | `none` 从不因问题失败。`error` 有任何 error 级别的问题时失败。`score` 在任一得分超过 `max-score` 或有 error 级别的问题时失败。 |
+| `max-score` | `30` | 只在 `fail-on: score` 时使用。 |
+| `comment` | `false` | 发布或更新一条带摘要的 PR 评论。 |
+| `version` | （不设） | 要运行的 npm 版本。不设时使用 action 所在 ref 的 `package.json` 里的版本。 |
+| `exclude` | （空） | 要跳过的路径 glob（`*`、`**`、`?`），每行一个。 |
+
+只评判 PR 新增的行。改动文件里原有的问题只在摘要里显示一个数量，不计入 `fail-on`。diff 太大、GitHub 不返回内容的文件会被跳过，并在摘要里列出文件名。
+
+`comment: true` 需要 `permissions: pull-requests: write`。来自 fork 的 pull request 只有只读 token：注释和摘要照常工作，评论会跳过并给出提示，这一步仍然通过。请使用 `pull_request` 事件，这个 action 从不需要 `pull_request_target`。
+
+其他 CI 系统可以直接运行 CLI：
 
 ```yaml
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-本仓库每次推送都会对自己的 README、CHANGELOG 和技能文件运行同样的检查，并对自己的源代码运行 `code` 规则包。
+本仓库在自己的 pull request 上运行这个 action，每次推送还会对自己的 README、CHANGELOG 和技能文件运行同样的检查，并对自己的源代码运行 `code` 规则包。
 
 ## 提交钩子
 
@@ -325,15 +359,16 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 ## 路线图
 
-名字里的 anything 指十个领域。第一个版本覆盖前三个，0.2.0 加入代码，0.3.0 加入中文文章，其余按以下顺序规划：
+名字里的 anything 指十个领域。第一个版本覆盖前三个，0.2.0 加入代码，0.3.0 加入中文文章，0.4.0 加入 GitHub Action，其余按以下顺序规划：
 
 | 领域 | 状态 |
 | --- | --- |
 | 英文文章、印尼文文章、提交信息和 PR 描述 | 第一个版本，现已可用 |
 | 代码 | 第二个版本，0.2.0 现已可用 |
 | 中文文章（`prose-zh`） | 0.3.0 现已可用；规则等待母语审校 |
+| GitHub Action | 0.4.0 现已可用 |
 | Web UI | 第二个版本，下一步 |
-| 文档、图表和 GitHub Action | 第三个版本 |
+| 文档和图表 | 第三个版本 |
 | 模型排行榜和网页演示 | 第四个版本 |
 | 浏览器扩展、动效和视频 | 第五个版本 |
 

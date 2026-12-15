@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+A GitHub Action: `uses: fajarhide/killslop-anything@v0`.
+
+- Checks the PR body with the `pr` pack and the lines a pull request adds with the pack each file picks. Findings show as annotations on "Files changed" and as a full report in the job summary, and both work on pull requests from forks.
+- Only added lines are judged. Older findings in a changed file show as a count in the summary and do not count toward `fail-on`. A file with no patch from the API (diff too large) is skipped and named in the summary.
+- Inputs: `pr-body`, `files`, `fail-on` (`none`, `error` or `score`), `max-score`, `comment`, `version` and `exclude`. The default `fail-on: none` never fails the step on findings. `fail-on: score` fails when a score is above `max-score` or any finding is an error.
+- `comment: true` posts or updates one PR comment and needs `pull-requests: write`. A read-only token gives a notice and the step still passes.
+- The PR body check is skipped when the PR author is a bot.
+- The action runs the npm version in `package.json` at its ref, installed into a temp dir with `--ignore-scripts`, never from the PR checkout. When `dist/cli.js` exists at the action path it runs that instead, which is how this repo tests its own branch.
+- `check --format text|json|github`. `github` prints workflow annotations, errors first, and appends a Markdown report to `$GITHUB_STEP_SUMMARY` when it is set. `--json` stays as a short form of `--format json`.
+- `--files-from <list>` on `check` and `fix` reads paths one per line, through the same filter as a directory walk. A line may carry line ranges, `path:3-7,12`, and then only findings that start in a range count, and the score uses only those. JSON output gains `older`, the count of findings left out by the ranges.
+- `.github/FUNDING.yml` adds a sponsor link.
+
 ## 0.3.0
 
 The `prose-zh` pack: AI slop in Chinese prose, Simplified and Traditional.

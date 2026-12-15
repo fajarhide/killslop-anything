@@ -113,6 +113,8 @@ killslop check catatan.md docs/*.md        # temuan dan skor dari 0 sampai 100
 killslop check --max-score 10 docs/*.md    # exit 1 jika ada file berskor di atas 10
 killslop check --git HEAD                  # periksa pesan commit terakhir
 killslop check src/                        # semua file kode dan Markdown di src/
+killslop check --files-from changed.txt    # path dari file, satu per baris, path:3-7,12 untuk rentang baris
+killslop check --format github docs/       # anotasi GitHub plus ringkasan job
 gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix catatan.md                    # cetak perbaikan aman sebagai diff
 killslop fix --write catatan.md            # tulis perbaikannya ke file
@@ -124,7 +126,7 @@ killslop rules --pack prose-id             # daftar aturan di satu pack
 <summary>Exit code, keluaran JSON, dan rumus skor</summary>
 
 - **Exit code**: `0` jika bersih, `1` jika ada temuan bertingkat `error` (saat ini em dash dan en dash) atau skor melebihi `--max-score`, `2` jika argumen salah, file tidak ada, file biner, atau bukan UTF-8 valid.
-- **JSON**: `--json` mencetak array objek `{ path, pack, score, findings }`.
+- **JSON**: `--json` (atau `--format json`) mencetak array objek `{ path, pack, score, findings }`. Tiap objek juga punya `older`, jumlah temuan di luar rentang baris `--files-from` (0 tanpa rentang).
 - **Skor**: `min(100, round(sum * 1000 / max(50, wordCount)))`, dengan bobot `error = 10`, `warn = 4`, `info = 1`. Batas bawah 50 kata mencegah satu temuan langsung membuat skor commit pendek mentok.
 - **Warna**: `fix` dan `diff` berwarna di terminal kecuali `NO_COLOR` disetel.
 
@@ -132,13 +134,45 @@ killslop rules --pack prose-id             # daftar aturan di satu pack
 
 ## Pakai di CI
 
-Tambahkan satu langkah di job GitHub Actions supaya build gagal saat dokumentasi mulai bertele-tele:
+GitHub Action ini memeriksa isi PR dengan pack `pr` dan baris yang ditambahkan pull request dengan pack yang cocok untuk tiap file. Temuan muncul sebagai anotasi di tab "Files changed" dan sebagai laporan lengkap di ringkasan job. Secara bawaan alat ini hanya melapor, dan langkahnya tetap lolos.
+
+```yaml
+name: killslop
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  killslop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: fajarhide/killslop-anything@v0
+```
+
+| input | bawaan | arti |
+| --- | --- | --- |
+| `pr-body` | `true` | Periksa isi PR dengan pack `pr`. Dilewati jika penulis PR adalah bot. |
+| `files` | `changed` | `changed` memeriksa baris yang ditambahkan PR; `none` melewati file. |
+| `fail-on` | `none` | `none` tidak pernah gagal karena temuan. `error` gagal jika ada temuan bertingkat error. `score` gagal jika ada skor di atas `max-score` atau ada temuan bertingkat error. |
+| `max-score` | `30` | Hanya dipakai dengan `fail-on: score`. |
+| `comment` | `false` | Kirim atau perbarui satu komentar PR berisi ringkasan. |
+| `version` | (kosong) | Versi npm yang dijalankan. Jika kosong, dipakai versi di `package.json` pada ref action. |
+| `exclude` | (kosong) | Glob (`*`, `**`, `?`) path yang dilewati, satu per baris. |
+
+Hanya baris yang ditambahkan PR yang dinilai. Temuan lama di file yang berubah muncul di ringkasan sebagai jumlah saja dan tidak dihitung untuk `fail-on`. File yang diff-nya terlalu besar untuk dikirim GitHub dilewati dan disebut namanya di ringkasan.
+
+`comment: true` butuh `permissions: pull-requests: write`. Pada pull request dari fork, token-nya hanya bisa membaca. Anotasi dan ringkasan tetap jalan, komentar dilewati dengan pesan notice, dan langkahnya tetap lolos. Pakai event `pull_request`. Action ini tidak pernah butuh `pull_request_target`.
+
+Sistem CI lain bisa menjalankan CLI-nya langsung:
 
 ```yaml
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-Repo ini menjalankan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya sendiri di tiap push, ditambah pack `code` pada kodenya sendiri.
+Repo ini menjalankan action tersebut di pull request-nya sendiri, dan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya di tiap push, ditambah pack `code` pada kodenya sendiri.
 
 ## Hook commit
 
@@ -322,15 +356,16 @@ Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open 
 
 ## Roadmap
 
-"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, 0.2.0 menambah kode, dan 0.3.0 menambah prosa Mandarin; sisanya direncanakan dengan urutan ini:
+"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, 0.2.0 menambah kode, 0.3.0 menambah prosa Mandarin, dan 0.4.0 menambah GitHub Action; sisanya direncanakan dengan urutan ini:
 
 | Wilayah | Status |
 | --- | --- |
 | Prosa Inggris, prosa Indonesia, pesan commit, dan isi PR | rilis 1, sudah tersedia |
 | Kode | rilis 2, sudah tersedia di 0.2.0 |
 | Prosa Mandarin (`prose-zh`) | sudah tersedia di 0.3.0; aturannya menunggu peninjau penutur asli |
+| GitHub Action | sudah tersedia di 0.4.0 |
 | Web UI | rilis 2, berikutnya |
-| Dokumentasi, diagram, dan GitHub Action | rilis 3 |
+| Dokumentasi dan diagram | rilis 3 |
 | Leaderboard model dan demo web | rilis 4 |
 | Ekstensi browser, motion, dan video | rilis 5 |
 

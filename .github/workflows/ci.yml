@@ -19,3 +19,24 @@ jobs:
       # The rule fixtures are sloppy on purpose, so the self-check skips them.
       - run: node dist/cli.js check --pack code $(git ls-files 'src/*.ts' 'scripts/*.ts' 'scripts/*.sh' ':!:src/packs/*/fixtures/*')
       - run: bun scripts/check-dashes.ts
+  # Runs this branch's own action on its pull requests. Notes only, never fails on findings.
+  killslop:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # The action runs dist/cli.js when it exists, so this tests the branch's own CLI.
+      - run: bun run build
+      - uses: ./
+        with:
+          exclude: |
+            src/packs/*/fixtures/**
+            test/corpus/**
+            showcase/*/*/before.*

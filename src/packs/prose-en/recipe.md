@@ -11,7 +11,7 @@ Per rule:
 
 - `em-dash`, `en-dash`: use a full stop, a comma, parentheses for a real aside, or a colon before a list. Ranges take "to" or a hyphen.
 - `banned-words`: use the plain word (use, help, strong, explore) or replace the word with the concrete fact it stands for.
-- `binary-contrast`: state the second half directly. "It's not X, it's Y" becomes "Y".
+- `binary-contrast`: state the second half directly. `It's not X, it's Y` becomes `Y`.
 - `throat-clearing`, `faux-insight`, `empty-phrase`, `rhetorical-setup`, `sycophancy`: delete the phrase and start with the point.
 - `in-order-to`: write "to".
 - `superficial-ing`: replace the trailing clause with what the fact lets the reader do, or delete it.

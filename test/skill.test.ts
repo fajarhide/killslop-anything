@@ -24,7 +24,7 @@ test("committed files match fresh output (run bun run build:skill)", () => {
 
 test("output has no em or en dash", () => {
   const { skill, agents } = buildSkill(packs);
-  expect(skill + agents).not.toMatch(/[–—]/);
+  expect(skill + agents).not.toMatch(/[\u2013\u2014]/);
 });
 
 test("skill has frontmatter with name killslop", () => {

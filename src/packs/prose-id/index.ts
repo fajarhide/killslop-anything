@@ -18,7 +18,7 @@ const rules: Rule[] = [
   }),
   patternRule({
     id: `${P}.mari-kita`, name: "mari kita selami", severity: "warn",
-    why: "A stock opener translated from 'let's dive in'.", howToFix: "Start with the point.",
+    why: "A stock opener translated from `let's dive in`.", howToFix: "Start with the point.",
     patterns: [/\bMari kita (?:selami|bahas|jelajahi|telusuri|kupas)\b/gi],
   }),
   patternRule({

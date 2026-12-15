@@ -6,7 +6,7 @@ Use these steps when asked to clean up AI-sounding prose, a commit message or a 
 2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
 3. Run `check` again on the result. Repeat until no `error` findings are left and the warnings that remain are ones the writer would keep.
 4. Show the before and after: save both versions and run `npx killslop-anything diff <before> <after>`. Its last line is the score change, for example `score 72 -> 8 (9 findings fixed)`.
-5. Safe mechanical fixes (dashes, "utilize", "in order to") can be applied with `npx killslop-anything fix --write <file>`.
+5. Safe mechanical fixes (dashes, `utilize`, `in order to`) can be applied with `npx killslop-anything fix --write <file>`.
 
 Never rewrite git history. For a commit, print the improved message and let the user amend it.
 

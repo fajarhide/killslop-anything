@@ -13,7 +13,7 @@ Deterministic rules find the slop; you rewrite the flagged spans. The CLI never 
 2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
 3. Run `check` again on the result. Repeat until no `error` findings are left and the warnings that remain are ones the writer would keep.
 4. Show the before and after: save both versions and run `npx killslop-anything diff <before> <after>`. Its last line is the score change, for example `score 72 -> 8 (9 findings fixed)`.
-5. Safe mechanical fixes (dashes, "utilize", "in order to") can be applied with `npx killslop-anything fix --write <file>`.
+5. Safe mechanical fixes (dashes, `utilize`, `in order to`) can be applied with `npx killslop-anything fix --write <file>`.
 
 Never rewrite git history. For a commit, print the improved message and let the user amend it.
 
@@ -40,7 +40,7 @@ Per rule:
 
 - `em-dash`, `en-dash`: use a full stop, a comma, parentheses for a real aside, or a colon before a list. Ranges take "to" or a hyphen.
 - `banned-words`: use the plain word (use, help, strong, explore) or replace the word with the concrete fact it stands for.
-- `binary-contrast`: state the second half directly. "It's not X, it's Y" becomes "Y".
+- `binary-contrast`: state the second half directly. `It's not X, it's Y` becomes `Y`.
 - `throat-clearing`, `faux-insight`, `empty-phrase`, `rhetorical-setup`, `sycophancy`: delete the phrase and start with the point.
 - `in-order-to`: write "to".
 - `superficial-ing`: replace the trailing clause with what the fact lets the reader do, or delete it.
@@ -107,7 +107,7 @@ Per rule:
 | `prose.id.em-dash` | error | Em dashes used as a rhythm crutch are the most common tell of machine-written prose. | Use a full stop, a comma, parentheses for a real aside, or a colon before a list. |
 | `prose.id.en-dash` | error | En dashes in running text read as machine punctuation. | Numeric ranges take a hyphen or 'to'; elsewhere use a comma or a full stop. |
 | `prose.id.sycophancy` | warn | Chat-assistant pleasantries left in the text. | Delete them. |
-| `prose.id.mari-kita` | warn | A stock opener translated from 'let's dive in'. | Start with the point. |
+| `prose.id.mari-kita` | warn | A stock opener translated from `let's dive in`. | Start with the point. |
 | `prose.id.di-era` | warn | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
 | `prose.id.binary-contrast` | warn | A straw man set up to be knocked down. | State Y directly. |
 | `prose.id.empty-phrase` | warn | Filler that delays the point. | Delete it and keep the rest of the sentence. |

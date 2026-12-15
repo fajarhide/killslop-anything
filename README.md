@@ -1,11 +1,6 @@
 <div align="center">
 
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img src="assets/wordmark-light.svg" width="420" alt="killslop-anything">
-  </picture>
-</h1>
+<h1><img src="assets/wordmark.svg" width="440" alt="killslop-anything"></h1>
 
 Find AI slop in your writing, fix it, and prove the fix with a before and after.
 

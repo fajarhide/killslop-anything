@@ -1,11 +1,6 @@
 <div align="center">
 
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-    <img src="assets/wordmark-light.svg" width="420" alt="killslop-anything">
-  </picture>
-</h1>
+<h1><img src="assets/wordmark.svg" width="440" alt="killslop-anything"></h1>
 
 Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandingan sebelum dan sesudah.
 

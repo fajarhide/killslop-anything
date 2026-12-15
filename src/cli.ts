@@ -146,8 +146,7 @@ function main(argv: string[]): number {
 
   if (cmd === "fix") {
     if (!raw || raw.length === 0) throw new UsageError("no input: pass files, directories or - for stdin");
-    if (!paths) return 2;
-    for (const { input, pack } of paths.flatMap((p) => tryLoad(p, values.pack, lang))) {
+    for (const { input, pack } of paths!.flatMap((p) => tryLoad(p, values.pack, lang))) {
       const result = applyFixes(input.text, check(input, [pack]));
       if (values.write && input.path) {
         if (result.text !== input.text) writeFileSync(input.path, result.text);

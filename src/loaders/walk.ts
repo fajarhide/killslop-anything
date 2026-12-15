@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { closeSync, existsSync, openSync, readSync, readdirSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 import type { Pack } from "../core/types";
 import { EXT } from "./source/index";
@@ -8,10 +8,17 @@ const PROSE = new Set([".md", ".mdx", ".markdown", ".txt"]);
 const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", ".terraform"]);
 const GENERATED = /Code generated.*DO NOT EDIT|@generated/is;
 
+const skipDir = (n: string) => n.startsWith(".") || SKIP_DIRS.has(n);
+
 function listFiles(dir: string): string[] {
   try {
     const out = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: dir, stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
-    return out.toString().split("\0").filter(Boolean).map((f) => join(dir, f));
+    return out
+      .toString()
+      .split("\0")
+      .filter((f) => f && !f.split("/").slice(0, -1).some(skipDir))
+      .map((f) => join(dir, f))
+      .filter(existsSync); // -c lists tracked files deleted in the work tree
   } catch {
     // git missing or not a work tree: plain walk
     return walk(dir);
@@ -20,7 +27,7 @@ function listFiles(dir: string): string[] {
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.isDirectory()) return e.name.startsWith(".") || SKIP_DIRS.has(e.name) ? [] : walk(join(dir, e.name));
+    if (e.isDirectory()) return skipDir(e.name) ? [] : walk(join(dir, e.name));
     return e.isFile() ? [join(dir, e.name)] : [];
   });
 }
@@ -28,8 +35,14 @@ function walk(dir: string): string[] {
 function isGenerated(path: string): boolean {
   if (/\.min\.js$|\.pb\.go$/.test(path)) return true;
   try {
-    const head = readFileSync(path, "utf8").split("\n", 5).join("\n");
-    return GENERATED.test(head);
+    const fd = openSync(path, "r");
+    try {
+      const buf = Buffer.alloc(4096);
+      const head = buf.toString("utf8", 0, readSync(fd, buf, 0, 4096, 0)).split("\n", 5).join("\n");
+      return GENERATED.test(head);
+    } finally {
+      closeSync(fd);
+    }
   } catch {
     return false;
   }
@@ -38,14 +51,16 @@ function isGenerated(path: string): boolean {
 export function expandPaths(paths: string[], cwd: string, pack?: Pack): string[] {
   const wantSource = !pack || pack.inputKinds.includes("source");
   const wantProse = !pack || !pack.inputKinds.includes("source");
-  return paths.flatMap((p) => {
+  const out = paths.flatMap((p) => {
     const abs = resolve(cwd, p);
     if (p === "-" || !statSync(abs, { throwIfNoEntry: false })?.isDirectory()) return [p];
     return listFiles(abs)
+      .sort()
       .filter((f) => {
         const ext = extname(f).toLowerCase();
         return ((wantSource && Object.hasOwn(EXT, ext)) || (wantProse && PROSE.has(ext))) && !isGenerated(f);
       })
       .map((f) => (p.startsWith("/") ? f : join(p, f.slice(abs.length + 1))));
   });
+  return [...new Set(out)];
 }

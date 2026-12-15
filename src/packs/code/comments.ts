@@ -68,6 +68,9 @@ export function checkedComments(input: TextInput): CommentSpan[] {
 // Where a comment's prose begins: after the marker on any line of the comment.
 const LEAD = String.raw`(?<=^[ \t]{0,40}(?:\/\/[\/!]?|#{1,3}|\/\*[*!]?|\*)[ \t]{0,8})`;
 
+// The phrase ends the comment (or its line in a block comment).
+const END = String.raw`(?=[ \t.]{0,8}(?:\*\/)?[ \t]{0,8}\r?$)`;
+
 function phraseRule(meta: RuleMeta, patterns: RegExp[]): Rule {
   const rule = customRule(meta, (input, r) => {
     const out: Finding[] = [];
@@ -88,10 +91,10 @@ const placeholder = phraseRule(
     why: "A comment standing in for code means the code was never written or was cut out.",
     howToFix: "Write the missing code, or tell the user it is missing." },
   [
-    /(?:\.{3}|…)[ \t]*(?:the[ \t]+)?(?:rest|remaining|other|existing|previous|same|unchanged)\b/gi,
-    /\brest of (?:the )?(?:code|file|function|method|class|implementation|logic|body|module)\b/gi,
-    /\b(?:existing|previous|original|remaining|other) (?:code|logic|methods|functions|implementation) (?:here|goes here|unchanged|stays the same|remains the same|omitted)\b/gi,
-    /\b(?:your|the|actual|real) (?:code|logic|implementation) (?:goes )?here\b/gi,
+    new RegExp(LEAD + String.raw`(?:\.{3}|…)[ \t]*(?:the[ \t]+)?(?:rest|remaining|other|existing|previous|same|unchanged)\b`, "gim"),
+    new RegExp(String.raw`\brest of (?:the )?(?:code|file|function|method|class|implementation|logic|body|module)(?: (?:unchanged|omitted|stays the same))?` + END, "gim"),
+    new RegExp(String.raw`\b(?:existing|previous|original|remaining|other) (?:code|logic|methods|functions|implementation) (?:here|goes here|unchanged|stays the same|remains the same|omitted)` + END, "gim"),
+    /\b(?:(?:your|the|actual|real) (?:code|logic|implementation) goes here|your (?:code|logic|implementation) here)\b/gi,
     /\b(?:code|logic|implementation|details) (?:omitted|elided|left out) (?:for brevity|here)\b/gi,
   ],
 );
@@ -113,7 +116,7 @@ const assistantVoice = phraseRule(
     why: "Comments that talk to the reader like a chat reply add words and no facts.",
     howToFix: "State the fact plainly, or delete the comment." },
   [
-    /\b(?:let['\u2019]s|let us)\b/gi,
+    /\b(?:let['\u2019]s(?![ \t]+encrypt\b)|let us)\b/gi,
     /\bnote that\b/gi,
     /\bThis (?:\w+ ){1,2}(?:is responsible for|serves to|is designed to|takes care of)\b/gi,
     /\b(?:robust(?:ly)?|seamless(?:ly)?|leverag(?:e|es|ed|ing))\b/gi,

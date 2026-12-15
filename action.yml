@@ -1,0 +1,48 @@
+name: killslop-anything
+description: Flag AI slop in the PR body and the lines a pull request adds, as annotations and a job summary.
+author: fajarhide
+branding:
+  icon: scissors
+  color: green
+
+inputs:
+  pr-body:
+    description: Check the PR body with the pr pack.
+    default: "true"
+  files:
+    description: "`changed` checks the lines the PR adds; `none` skips files."
+    default: changed
+  fail-on:
+    description: "`none` never fails on findings, `error` fails on any error-level finding, `score` fails when a score is above max-score."
+    default: none
+  max-score:
+    description: Used only with fail-on score.
+    default: "30"
+  comment:
+    description: Post or update one PR comment with the summary. Needs pull-requests write.
+    default: "false"
+  version:
+    description: The npm version to run. Unset means the version in package.json at the action's ref.
+    default: ""
+  exclude:
+    description: Newline-separated globs (*, **, ?) of paths to leave out.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      # Every input and PR field reaches the script through env only, never as script text.
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        PR_BODY: ${{ github.event.pull_request.body }}
+        PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        INPUT_PR_BODY: ${{ inputs.pr-body }}
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MAX_SCORE: ${{ inputs.max-score }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+      run: bash "$GITHUB_ACTION_PATH/action/run.sh"

@@ -13,9 +13,9 @@ English · [Bahasa Indonesia](README.id.md)
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 47 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 66 rules across prose, commits, PRs and code. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
-killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
+killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
 
 [Quick start](#quick-start) · [Examples](#before-and-after) · [Commands](#commands) · [Use it in CI](#use-it-in-ci) · [Agent skill](#agent-skill) · [Rules](#rules) · [FAQ](#faq) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -57,8 +57,12 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 <p align="center"><img src="assets/compare-commit.png" width="100%" alt="Commit message before and after. Before: score 100 with 9 findings (generic-subject, summary-section, restates-diff, filler-adjectives, key-changes, emoji-bullets, empty-section). After: score 0 with 0 findings, stating why the retry change was needed and exact bounds. Diff: score 100 -> 0 (9 findings fixed)."></p>
 
+### Source code
+
+<p align="center"><img src="assets/compare-code.png" width="100%" alt="TypeScript before and after. Before: score 100 with 11 findings (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). After: score 0 with 0 findings, the empty catch now rethrows anything but a missing file and the comments are gone or say why. Diff: score 100 -> 0 (11 findings fixed)."></p>
+
 <details>
-<summary>More examples: Indonesian prose, PR body, project READMEs</summary>
+<summary>More examples: Indonesian prose, PR body, project READMEs, Go and Terraform</summary>
 
 ### Indonesian prose
 
@@ -76,6 +80,10 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 <p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Indonesian project README before and after. Before: score 100 with 8 findings (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). After: score 0 with 0 findings, stating directly what the cache measures and the hit ratio. Diff: score 100 -> 0 (8 findings fixed)."></p>
 
+### Go and Terraform
+
+[showcase/code/2](showcase/code/2) is a Go function with chat voice, numbered steps and an empty `if err != nil {}`; [showcase/code/3](showcase/code/3) is a Terraform module with descriptions that repeat the variable name. Both drop from score 100 to 0.
+
 </details>
 
 ## What it checks
@@ -86,10 +94,11 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 | `prose-id` | Indonesian prose | 17 |
 | `commit` | Git commit messages | 13 |
 | `pr` | Pull request descriptions | 10 |
+| `code` | Comments and leftovers in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform | 19 |
 
-The pack is picked for you: git messages get `commit`, other text gets `prose-en` or `prose-id` by language. Pass `--pack pr` for a PR body, because it has no git subject line. The full rule list is under [Rules](#rules).
+The pack is picked for you: git messages get `commit`, source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en` or `prose-id` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
 
-Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is.
+Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does. In `.jsx` and `.tsx` files it fixes nothing and only reports, because the scanner does not read JSX text yet.
 
 ## Commands
 
@@ -97,6 +106,7 @@ Code blocks, inline code, URLs, link targets and HTML comments are never checked
 killslop check notes.md docs/*.md          # findings and a score from 0 to 100
 killslop check --max-score 10 docs/*.md    # exit 1 if a file scores above 10
 killslop check --git HEAD                  # check the last commit message
+killslop check src/                        # every source and Markdown file under src/
 gh pr view 12 --json body -q .body | killslop check --pack pr -
 killslop fix notes.md                      # print the safe fixes as a diff
 killslop fix --write notes.md              # write them to the file
@@ -122,7 +132,7 @@ Add one step to a GitHub Actions job to fail the build when docs get sloppy:
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-This repo runs the same check on its own README, CHANGELOG and skill files on every push.
+This repo runs the same check on its own README, CHANGELOG and skill files on every push, and the `code` pack on its own source.
 
 ## Commit hook
 
@@ -138,7 +148,8 @@ The hook respects `core.hooksPath` and falls back to `npx --yes killslop-anythin
 
 The CLI finds the problems. Your coding agent rewrites them, guided by a recipe per pack.
 
-- **Claude Code**: copy [skill/killslop](skill/killslop/SKILL.md) into `~/.claude/skills/`.
+- **Any agent with skills**: `npx skills add fajarhide/killslop-anything`.
+- **Claude Code**: or copy [skill/killslop](skill/killslop/SKILL.md) into `~/.claude/skills/`.
 - **Codex, Cursor and other agents**: they read [AGENTS.md](AGENTS.md).
 
 Then ask in plain words:
@@ -146,6 +157,7 @@ Then ask in plain words:
 ```text
 Unslop README.md and show me the diff
 Clean up my last commit message without rewriting git history
+Remove the AI slop from the comments in src/ and keep the code as it is
 Check the body of PR #12 with --pack pr and tighten what it flags
 ```
 
@@ -156,16 +168,16 @@ The agent runs `check`, rewrites only the flagged spans (code, URLs and quotes s
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="How killslop-anything works. Input text or git message goes through four steps: 1 Mask blanks out fenced code, inline code, URLs and HTML comments. 2 Check picks one pack (prose-en, prose-id, commit or pr) and scores 0 to 100 per 1,000 words. 3 Fix applies safe mechanical replacements or your agent rewrites only flagged spans using the pack recipe. Output renders a unified diff and score change."></p>
 
 1. **Mask**: code, URLs, link targets and HTML comments are blanked in place, so line and column numbers stay right.
-2. **Pick one pack**: `--pack` wins, git messages get `commit`, other text gets `prose-en` or `prose-id` from the language detector.
+2. **Pick one pack**: `--pack` wins, git messages get `commit`, source files get `code` by extension, other text gets `prose-en` or `prose-id` from the language detector.
 3. **Check and score**: each rule reports exact spans as `error`, `warn` or `info`, and the file gets a score per 1,000 words.
 4. **Fix or rewrite**: `fix` applies safe replacements; your agent handles phrasing and structure, then `diff` confirms the drop.
 
 ## Rules
 
-Release 1 has 47 unique rules. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
+There are 66 unique rules: 47 from release 1 and 19 in the `code` pack. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
 
 <details>
-<summary>All 47 rules by pack</summary>
+<summary>All 66 rules by pack</summary>
 
 #### `prose-en` (20 rules)
 
@@ -232,6 +244,32 @@ Release 1 has 47 unique rules. `commit` borrows three shared rules from `prose-e
 | `commit.hedging` | `info` | yes | `should hopefully`, `might potentially`, `could possibly` |
 | `commit.empty-section` | `warn` | yes | Headings whose body is empty, `None`, `N/A` or `-` |
 
+#### `code` (19 rules)
+
+| Rule ID | Severity | Autofix | Checks |
+| --- | --- | --- | --- |
+| `code.placeholder` | `error` | no | Unwritten code: `// ... rest of code`, `// existing code here`, `// your code here` |
+| `code.todo-macro` | `warn` | no | Rust `todo!()` outside test code |
+| `code.assistant-signoff` | `warn` | no | Chat replies in a comment: `Hope this helps`, `let me know if`, `as you can see` |
+| `code.restating-comment` | `warn` | no | A comment that repeats the next line, such as `// increment counter` over `counter++` |
+| `code.dash` | `warn` | yes | Em or en dash in a comment |
+| `code.debug-leftover` | `warn` | no | `debugger`, `console.debug`, `console.log("here")`, `dbg!`, `var_dump`, `dd(`, `spew.Dump` |
+| `code.emoji-output` | `warn` | no | Emoji in printed text: `echo "✅ Done!"` |
+| `code.tf-restating-description` | `warn` | no | Terraform `description = "The instance type"` on `instance_type` |
+| `code.change-narration` | `info` | no | The story of the edit: `// Added retry to handle timeout`, `// Updated as requested` |
+| `code.assistant-voice` | `info` | no | `Let's`, `Note that`, `This function is responsible for`, `robust`, `seamless`, `leverage` |
+| `code.swallowed-error` | `info` | no | Empty `catch (e) {}`, `Err(_) => {}`, `if err != nil {}` with no comment inside |
+| `code.debug-output` | `info` | no | Output that may be debugging: bare `console.log`, Go `fmt.Print*("DEBUG`, `set -x` |
+| `code.banner` | `info` | yes | Separator banners: `// ===== Helpers =====` |
+| `code.end-marker` | `info` | yes | `// end if`, `} // end for` |
+| `code.empty-label` | `info` | no | `// Main logic`, `# Helper functions`, `// Variables` |
+| `code.step-narration` | `info` | no | `// Step 1: ...`, `// Step 2: ...` |
+| `code.vague-todo` | `info` | no | `// TODO: improve this`, `# FIXME later` |
+| `code.emoji-comment` | `info` | no | Emoji in a comment |
+| `code.ts-escape-hatch` | `info` | no | `@ts-ignore`, `@ts-nocheck`, `as any` |
+
+`change-narration`, `assistant-voice` and `swallowed-error` are `info` because careful human code uses the same shapes ("Note that", a deliberate empty `catch`). They show up in the report and do not fail a build on their own.
+
 </details>
 
 ## Accuracy
@@ -240,27 +278,32 @@ Flagging good writing is worse than missing a tell, so when a rule and real writ
 
 | Check | Coverage | Bar |
 | --- | --- | --- |
-| Rule fixtures | 47 rules, 133 fixture files (`56` EN, `52` ID, `25` commit) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
-| Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits) | Zero `error` or `warn` findings |
-| Showcase | 7 before and after pairs | Every "after" scores lower, with zero `error` findings |
+| Rule fixtures | 66 rules, 239 fixture files (`56` EN, `52` ID, `25` commit, `106` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
+| Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits) and 74 source files from 15 open-source projects, all from before 2022 | Zero `error` or `warn` findings |
+| Showcase | 10 before and after pairs | Every "after" scores lower, with zero `error` findings |
+
+Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source projects (three per language, at tags from before 2022). It reported zero `error` findings in all seven languages.
 
 ## FAQ
 
 - **Does this help text pass AI detectors?** No, and it will not. The rules flag habits that make writing vague, which a reader can check line by line. It does not guess who wrote something.
 - **Does it send my text anywhere?** No. `check`, `fix`, `diff` and the hook run locally and offline.
 - **Will `fix` touch my code blocks or URLs?** No. They are masked before any rule or fix runs.
+- **Will `fix` change my source code?** No. In source files it only deletes banner and end-marker comments and replaces dashes inside comments, and in `.jsx` and `.tsx` files it changes nothing. Everything else goes to your agent through the recipe.
 - **Why did `--pack commit` flag the first line of my PR description?** `commit` treats line 1 as a git subject line. Use `--pack pr` for PR bodies.
 - **The language guess is wrong on a short draft.** Pass `--pack prose-en` or `--pack prose-id`. A mixed-language draft runs one prose pack, never both.
 - **How do I update?** `npx killslop-anything@latest check ...` or `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" means ten areas. Release 1 covers the first three; the rest are planned, in this order:
+"Anything" means ten areas. Release 1 covers the first three, and 0.2.0 adds code; the rest are planned, in this order:
 
 | Area | Status |
 | --- | --- |
 | English prose, Indonesian prose, commit messages and PR bodies | release 1, available now |
-| Code and web UI | release 2 |
+| Code | release 2, available now in 0.2.0 |
+| Web UI | release 2, next |
+| Chinese prose (`prose-zh`) | planned |
 | Docs, diagrams and a GitHub Action | release 3 |
 | Model leaderboard and a web demo | release 4 |
 | Browser extension, motion and video | release 5 |
@@ -273,7 +316,7 @@ What each release adds, and why the other areas are not out yet, is in [ROADMAP.
 
 ## Credits
 
-Rule ideas come from these projects, all MIT or Apache-2.0. The rules here are written from scratch.
+Rule ideas come from these projects. The rules here are written from scratch.
 
 - [no-ai-slop](https://github.com/petergyang/no-ai-slop) (MIT): the word list and most English patterns
 - [stop-slop](https://github.com/hardikpandya/stop-slop) (MIT)
@@ -284,6 +327,7 @@ Rule ideas come from these projects, all MIT or Apache-2.0. The rules here are w
 - [unslop-anything](https://github.com/erkamyaman/unslop-anything) (MIT)
 - [anti-slop by dmmulroy](https://github.com/dmmulroy/anti-slop) (MIT)
 - [humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) (MIT): the stance on detector evasion
+- [desloppify](https://github.com/peteromallet/desloppify) (custom license): ideas only for the code pack, no code or phrase lists copied
 
 ## License
 

@@ -1,7 +1,8 @@
 import type { Pack } from "./core/types";
 
-const LOOP = `1. Run \`npx killslop-anything check --json <file>\` (or pipe text with \`-\`). For a commit message use \`--pack commit\`, for a PR body \`--pack pr\`, and for the last commit \`--git HEAD\`.
-2. Rewrite only the flagged spans, following the recipe for that pack below. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
+// AGENTS.md has no recipes of its own, so it points at the skill for them.
+const loop = (recipes: string) => `1. Run \`npx killslop-anything check --json <file>\` (or pipe text with \`-\`). For a commit message use \`--pack commit\`, for a PR body \`--pack pr\`, and for the last commit \`--git HEAD\`.
+2. Rewrite only the flagged spans, following the recipe for that pack ${recipes}. Keep the meaning and the writer's voice. Keep code, inline code, URLs and quotes byte for byte. Never add facts, numbers or sources.
 3. Run \`check\` again on the result. Repeat until no \`error\` findings are left and the warnings that remain are ones the writer would keep.
 4. Show the before and after: save both versions and run \`npx killslop-anything diff <before> <after>\`. Its last line is the score change, for example \`score 72 -> 8 (9 findings fixed)\`.
 5. Safe mechanical fixes (dashes, \`utilize\`, \`in order to\`) can be applied with \`npx killslop-anything fix --write <file>\`.
@@ -20,7 +21,7 @@ function ruleTable(p: Pack): string {
 export function buildSkill(packs: Pack[]): { skill: string; agents: string } {
   const skill = `---
 name: killslop
-description: Find and fix AI slop in English or Indonesian prose, commit messages and PR bodies, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message or PR description, or to check whether text reads as AI-written.
+description: Find and fix AI slop in English or Indonesian prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
 ---
 
 # killslop
@@ -29,21 +30,21 @@ Deterministic rules find the slop; you rewrite the flagged spans. The CLI never 
 
 ## Loop
 
-${LOOP}
+${loop("below")}
 
 ## Packs
 
 ${packs.map((p) => `- \`${p.id}\`: ${p.name}`).join("\n")}
 
-The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, other text gets \`prose-en\` or \`prose-id\` by language.
+The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\` or \`prose-id\` by language.
 
 ${packs.map((p) => `## Pack ${p.id}\n\n${demote(p.recipe)}\n\n${ruleTable(p)}`).join("\n\n")}
 `;
   const agents = `# killslop-anything
 
-Use these steps when asked to clean up AI-sounding prose, a commit message or a PR body in this repo or any other.
+Use these steps when asked to clean up AI-sounding prose, a commit message, a PR body or code comments in this repo or any other.
 
-${LOOP}
+${loop("in `skill/killslop/SKILL.md`")}
 
 List every rule with \`npx killslop-anything rules\`, or one pack with \`--pack <id>\` (${packs.map((p) => p.id).join(", ")}).
 `;

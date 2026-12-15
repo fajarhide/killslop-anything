@@ -8,5 +8,6 @@
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["src", "test", "scripts"]
+  "include": ["src", "test", "scripts"],
+  "exclude": ["test/corpus", "src/packs/*/fixtures"]
 }

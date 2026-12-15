@@ -1,6 +1,6 @@
 # Roadmap
 
-killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. This file says what comes next, in order, and why the other seven are not out yet.
+killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2. This file says what comes next, in order, and why the other areas are not out yet.
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
@@ -30,12 +30,12 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 
 ## Release 2: code and web UI
 
-**Code.** Comes first, because it needs no browser.
+**Code.** Done in 0.2.0.
 
-- Input: source files, parsed into a syntax tree. One parser library for several languages (tree-sitter or similar), starting with TypeScript and JavaScript, then Python, Go and shell.
-- Candidate rules: comments that restate the next line, section banner comments, comments that narrate the change ("Added X to handle Y"), `try`/`catch` blocks that swallow the error, wrappers that only pass their arguments through, fallbacks that hide missing required config, leftover debug logging.
-- Fix: autofix for the safe ones (delete a comment that restates the code), the agent recipe for the rest.
-- Before and after: code diff with the score change.
+- The `code` pack: 19 rules over comments and leftovers in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. A character scanner with one table per language finds comments and strings, so no syntax tree or parser dependency was needed.
+- Autofix deletes banner and end-marker comments and replaces dashes in comments. Everything else goes through the agent recipe.
+- Met the bar: fixtures for every rule, zero `error` and `warn` on a clean corpus of 74 files from before 2022, three pairs in `showcase/code/`.
+- Left for later: wrappers that only pass their arguments through, and fallbacks that hide missing required config. Both need more than one line of context to judge.
 
 **Web UI.**
 
@@ -43,6 +43,10 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 - Candidate rules: one font and one accent gradient everywhere, emoji as icons, the same large radius and drop shadow on every card, a centered hero over three feature cards, low contrast text.
 - Fix: the agent recipe edits the source.
 - Before and after: two screenshots. The screenshot step uses a headless browser installed as an optional dependency, so `npx killslop-anything check` stays fast for everyone else.
+
+## Planned: Chinese prose
+
+**`prose-zh`.** A prose pack for Simplified Chinese, after the web UI. It needs its own word counting (Chinese has no spaces between words, so the score cannot divide by space-separated words) and its own dash rules, since a double em dash is standard punctuation in Chinese.
 
 ## Release 3: docs, diagrams, GitHub Action
 

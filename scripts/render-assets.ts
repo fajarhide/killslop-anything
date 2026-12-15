@@ -33,6 +33,7 @@ const NAMED: Record<string, { out: string; title: string }> = {
   "pr/1": { out: "compare-pr.png", title: "PR body, before and after" },
   "prose-en/1": { out: "compare-readme-en.png", title: "Project README (English), before and after" },
   "prose-id/2": { out: "compare-readme-id.png", title: "Project README (Indonesian), before and after" },
+  "code/1": { out: "compare-code.png", title: "Source code comments, before and after" },
 };
 const PACK_TITLE: Record<string, string> = {
   "prose-en": "English prose",
@@ -248,8 +249,8 @@ function posterHtml(s: Sample, rules: number): string {
     <div class="eyebrow">Offline · deterministic · <b>zero model calls</b></div>
     <div style="font-size:52px;font-weight:800;line-height:1.04;letter-spacing:-0.035em">Find AI slop, fix it, <span class="lime">show the diff.</span></div>
     <div style="display:grid;gap:10px">
-      <div class="check"><span><b>${rules} rules</b> across English, Indonesian, commits and PRs</span></div>
-      <div class="check"><span><b>Skips</b> fenced code, inline code, URLs and comments</span></div>
+      <div class="check"><span><b>${rules} rules</b> across prose, commits, PRs and code</span></div>
+      <div class="check"><span><b>Skips</b> fenced code, inline code and URLs in prose</span></div>
       <div class="check"><span><b>Proves</b> the fix with a before and after diff and score</span></div>
     </div>
     <span class="pill" style="align-self:flex-start;font-size:19px;padding:14px 22px">npx killslop-anything check README.md</span>

@@ -1,6 +1,6 @@
 ---
 name: killslop
-description: Find and fix AI slop in English or Indonesian prose, commit messages and PR bodies, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message or PR description, or to check whether text reads as AI-written.
+description: Find and fix AI slop in English or Indonesian prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
 ---
 
 # killslop
@@ -23,8 +23,9 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `prose-id`: Prose (Indonesian)
 - `commit`: Commit messages
 - `pr`: PR bodies
+- `code`: Source code comments and leftovers
 
-The CLI picks one pack per input: `--pack` wins, git messages get `commit`, other text gets `prose-en` or `prose-id` by language.
+The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en` or `prose-id` by language.
 
 ## Pack prose-en
 
@@ -200,3 +201,53 @@ Per rule:
 | `commit.filler-adjectives` | warn | Adjectives that praise the change instead of describing it. | Say what it does, with a number if there is one. |
 | `commit.hedging` | info | Stacked hedges hide whether the fix was verified. | Say what was tested, or say plainly it was not. |
 | `commit.empty-section` | warn | A heading with 'None' or 'N/A' under it is template filler. | Delete the section. |
+
+## Pack code
+
+### Rewrite recipe: source code comments
+
+Rewrite only the comments and leftovers that `killslop check` flagged. Leave the code alone unless the rule below says to change it, and then change only the flagged lines.
+
+- A good comment says why the code is the way it is: a constraint, a bug it works around, a reason a simpler version fails. Delete a comment that only says what the next line does.
+- Keep license headers, tool directives (`//go:`, `// eslint-`, `# shellcheck`, `@ts-` comments) and doc comments that describe an API.
+- Run `killslop fix --write <file>` first. It deletes banners and end markers and replaces dashes in comments, and it never touches code or strings.
+
+Per rule:
+
+- `placeholder`: the code is missing. Write it if the task asked for it. If not, tell the user what is missing and where; never leave the placeholder in.
+- `todo-macro`: implement the function, or return an error the caller can handle.
+- `change-narration`: replace the story of the edit with the reason the code exists, or delete it. The history belongs in the commit message.
+- `restating-comment`: delete it, or replace it with why the line is there.
+- `assistant-voice`, `assistant-signoff`: rewrite as a plain statement about the code, or delete. Drop sign-offs such as "Hope this helps" entirely.
+- `dash`: use a comma, a full stop or parentheses.
+- `banner`, `end-marker`, `empty-label`: delete. A label is fine only when it says something the code does not.
+- `step-narration`: delete the numbers. Keep a step comment only if it says why that step is needed.
+- `vague-todo`: name the task ("TODO: retry on 503 once the client supports backoff"), or delete it.
+- `emoji-comment`: remove the emoji.
+- `debug-leftover`: delete the line. `debug-output`: delete it, or keep it when printing is the program's job.
+- `swallowed-error`: handle the error, return it to the caller, or leave a comment inside the empty block that says why ignoring it is safe.
+- `emoji-output`: print words, for example `done` or `failed`.
+- `tf-restating-description`: say what the value is for and its constraints (allowed values, units, format).
+- `ts-escape-hatch`: fix the type, or add a comment on why the checker is wrong here.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `code.placeholder` | error | A comment standing in for code means the code was never written or was cut out. | Write the missing code, or tell the user it is missing. |
+| `code.todo-macro` | warn | todo!() panics at run time; outside tests it marks code that was never written. | Write the code, or return an error the caller can handle. |
+| `code.change-narration` | info | A comment that tells the story of the change is stale the moment the change lands. | Say why the code exists, or delete the comment; the history belongs in the commit. |
+| `code.assistant-voice` | info | Comments that talk to the reader like a chat reply add words and no facts. | State the fact plainly, or delete the comment. |
+| `code.assistant-signoff` | warn | Phrases like `hope this helps` or `as you can see` belong to a chat reply; human code comments do not use them. | Delete the phrase; keep only the fact the comment needs. |
+| `code.dash` | warn | Em and en dashes in comments read as machine punctuation. | Use a full stop or a comma; numeric ranges take a hyphen. |
+| `code.banner` | info | Banners of = or - split a file by hand; the editor's outline already shows its structure. | Delete the banner, or move the section into its own file. |
+| `code.end-marker` | info | Markers like `// end if` repeat what the closing brace and the indentation already show. | Delete the marker; if the block is too long to follow, split it. |
+| `code.empty-label` | info | A label like `// Main logic` names a section without saying anything about it. | Delete it, or say what the code below is for. |
+| `code.step-narration` | info | `Step 1`, `Step 2` comments narrate the code line by line instead of saying why it is shaped this way. | Delete the step labels; keep only a reason the code cannot show. |
+| `code.vague-todo` | info | A TODO that says only `improve this` or `later` gives the next reader nothing to act on. | Say what is missing and when it matters, link an issue, or do it now. |
+| `code.emoji-comment` | info | Emoji in code comments are decoration that tools and greps trip over. | Delete the emoji; keep the words. |
+| `code.restating-comment` | warn | A comment that says what the next line says in words adds reading time and goes stale. | Delete it, or say why the line is there. |
+| `code.debug-leftover` | warn | Debugger statements and dump calls are for the session that wrote them, not for the code that ships. | Delete the line, or replace it with the project's logger at the right level. |
+| `code.debug-output` | info | A plain console.log, a DEBUG print or set -x is often a leftover from finding a bug, though real programs print too. | Keep it if the program means to print this; otherwise delete it or use the logger. |
+| `code.swallowed-error` | info | An empty catch or a discarded error hides the failure; the next bug report starts with no trace. | Handle the error, return it, or log it; if dropping it is right, say why in a comment inside the body. |
+| `code.emoji-output` | warn | Emoji in program output is decoration; it breaks on plain terminals and in logs, and reads as generated. | Print words: `done`, `failed`, or a plain status prefix. |
+| `code.tf-restating-description` | warn | A description that only spells out the variable name tells the reader nothing the name did not. | Say what the value is for, what it affects, or which values are valid. |
+| `code.ts-escape-hatch` | info | @ts-ignore, @ts-nocheck and `as any` switch off the checks TypeScript is there for. | Fix the type, narrow it, or use @ts-expect-error with the reason. |

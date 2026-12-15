@@ -10,18 +10,21 @@ import { score } from "./core/score";
 import type { Pack, TextInput } from "./core/types";
 import { installHook, uninstallHook } from "./hook";
 import { loadCommitFile, loadGitMessage } from "./loaders/git";
+import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
+import { expandPaths } from "./loaders/walk";
 import { getPack, packs } from "./packs";
 
-const USAGE = `killslop: find and fix AI slop in prose, commit messages and PR bodies
+const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
-  killslop check [files... | -] [--pack <id>] [--git <ref>] [--json] [--max-score N]
-  killslop fix [files... | -] [--pack <id>] [--write]
-  killslop diff <before> <after> [--pack <id>]
+  killslop check [files|dirs... | -] [--pack <id>] [--lang <l>] [--git <ref>] [--json] [--max-score N]
+  killslop fix [files|dirs... | -] [--pack <id>] [--lang <l>] [--write]
+  killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
   killslop hook install [--block] [--force] | hook uninstall
 
 Packs: ${packs.map((p) => p.id).join(", ")}
+--lang sets the source language for stdin or an unknown extension: ${Object.keys(LANGS).join(", ")}
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
 
 class UsageError extends Error {}
@@ -47,26 +50,30 @@ function readSource(path: string): { path?: string; text: string } {
   return { path: path === "-" ? undefined : path, text };
 }
 
-function load(path: string, pack?: string): { input: TextInput; pack: Pack } {
+function load(path: string, pack?: string, lang?: Lang): { input: TextInput; pack: Pack } {
   const src = readSource(path);
   const isCommitFile = src.path !== undefined && basename(src.path) === "COMMIT_EDITMSG";
-  let input = isCommitFile ? loadCommitFile(src.path!) : loadText(src);
+  let input = isCommitFile ? loadCommitFile(src.path!) : loadText({ ...src, lang });
   const chosen = choosePack(input, { pack });
+  if (chosen.id === "code" && input.kind !== "source")
+    throw new UsageError(`${path}: not a source file; the code pack reads .go .rs .php .js .ts .sh .tf`);
   // The commit and pr packs only read git messages.
   if ((chosen.id === "commit" || chosen.id === "pr") && input.kind !== "git-message") input = { ...input, kind: "git-message" };
   return { input, pack: chosen };
 }
 
 let skipped = false;
+let named = new Set<string>();
 
-// A file that cannot be read is reported and skipped, so one binary file does not hide the others. The run still exits 2.
-function tryLoad(path: string, pack?: string): Array<{ input: TextInput; pack: Pack }> {
+// A file that cannot be read is reported and skipped, so one binary file does not hide the others.
+// The run still exits 2 when the file was named; one found by a directory walk only gets the note.
+function tryLoad(path: string, pack?: string, lang?: Lang): Array<{ input: TextInput; pack: Pack }> {
   try {
-    return [load(path, pack)];
+    return [load(path, pack, lang)];
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     process.stderr.write(`killslop: ${e.message}\n`);
-    skipped = true;
+    if (named.has(path)) skipped = true;
     return [];
   }
 }
@@ -81,6 +88,7 @@ function main(argv: string[]): number {
     allowPositionals: true,
     options: {
       pack: { type: "string" },
+      lang: { type: "string" },
       git: { type: "string" },
       json: { type: "boolean" },
       "max-score": { type: "string" },
@@ -96,9 +104,14 @@ function main(argv: string[]): number {
     return 2;
   }
   if (values.pack) getPack(values.pack);
+  if (values.lang !== undefined && !Object.hasOwn(LANGS, values.lang))
+    throw new UsageError(`unknown --lang "${values.lang}". Known: ${Object.keys(LANGS).join(", ")}`);
+  const lang = values.lang as Lang | undefined;
   const color = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
-  const paths = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+  const raw = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+  const paths = raw && (cmd === "check" || cmd === "fix") ? expandPaths(raw, process.cwd(), values.pack ? getPack(values.pack) : undefined) : raw;
   implicitStdin = rest.length === 0 && !values.git;
+  named = new Set(raw);
 
   if (cmd === "rules") {
     for (const p of values.pack ? [getPack(values.pack)] : packs)
@@ -110,7 +123,7 @@ function main(argv: string[]): number {
     if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
     const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
     if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
-    const loaded = paths.flatMap((p) => tryLoad(p, values.pack));
+    const loaded = paths.flatMap((p) => tryLoad(p, values.pack, lang));
     if (values.git) {
       const input = loadGitMessage(values.git, process.cwd());
       loaded.push({ input: { ...input, path: `git:${values.git}` }, pack: choosePack(input, { pack: values.pack, git: values.git }) });
@@ -135,14 +148,14 @@ function main(argv: string[]): number {
   }
 
   if (cmd === "fix") {
-    if (!paths || paths.length === 0) throw new UsageError("no input: pass files or - for stdin");
-    for (const { input, pack } of paths.flatMap((p) => tryLoad(p, values.pack))) {
+    if (!raw || raw.length === 0) throw new UsageError("no input: pass files, directories or - for stdin");
+    for (const { input, pack } of paths!.flatMap((p) => tryLoad(p, values.pack, lang))) {
       const result = applyFixes(input.text, check(input, [pack]));
       if (values.write && input.path) {
         if (result.text !== input.text) writeFileSync(input.path, result.text);
         process.stdout.write(`${input.path}: ${result.applied} fixed, ${result.skipped} skipped\n`);
       } else {
-        const after = { ...loadText({ path: input.path, text: result.text, kind: input.kind }) };
+        const after = { ...loadText({ path: input.path, text: result.text, kind: input.kind, lang: input.source?.lang }) };
         process.stdout.write(renderDiff(input, after, [pack], { color }));
       }
     }
@@ -151,9 +164,9 @@ function main(argv: string[]): number {
 
   if (cmd === "diff") {
     if (rest.length !== 2) throw new UsageError("diff needs two files: <before> <after>");
-    const before = load(rest[0], values.pack);
+    const before = load(rest[0], values.pack, lang);
     const afterSrc = readSource(rest[1]);
-    const after = loadText({ ...afterSrc, kind: before.input.kind });
+    const after = loadText({ ...afterSrc, kind: before.input.kind, lang: before.input.source?.lang });
     process.stdout.write(renderDiff(before.input, after, [before.pack], { color }));
     return 0;
   }

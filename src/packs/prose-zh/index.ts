@@ -126,7 +126,8 @@ const firstSecondLast = customRule(
   },
 );
 
-// Provisional thresholds; Task 5 tunes them on the clean corpus.
+// Tuned on test/corpus/clean/zh: the lowest per-1000-word density that keeps the corpus clean.
+// Rules with no corpus file at MIN hits keep PER_K, since the corpus gives no evidence to move it.
 const MIN = 3, PER_K = 4;
 // The gap stays inside one sentence and is bounded so each start scans at most 40 characters.
 const GAP = "[^。！？.!?\\n]{1,40}?";
@@ -157,20 +158,20 @@ const inflatedSignificance = densityRule(
   },
   {
     patterns: [
-      /至[关關]重要|具有重要意[义義]|意[义義]重大|[发發][挥揮][着著]?[关關][键鍵]作用|深入探[讨討]|重塑|令人[叹嘆歎][为為][观觀]止/g,
+      /至[关關]重要|具有重要意[义義]|意[义義]重大|[发發][挥揮][着著了]?(?:[关關][键鍵]|重要)作用|深入探[讨討]|重塑|令人[叹嘆歎][为為][观觀]止/g,
       /奠定了[^。！？.!?\n]{0,6}?基[础礎]|[开開][启啟啓][^。！？.!?\n]{0,6}?新篇章/g,
     ],
-    min: MIN, perK: PER_K,
+    min: MIN, perK: 1.5,
   },
 );
 
-// A doubled em dash is one match; a lone em or en dash is one match.
+// A run of em dashes is one match; a lone em or en dash is one match.
 const dashDensity = densityRule(
   {
     id: `${P}.dash-density`, name: "破折号过多", severity: "info",
     why: "Dashes used as a rhythm habit.", howToFix: "Keep one where a pause is meant; use a comma or full stop elsewhere.",
   },
-  { patterns: [/\u2014\u2014|[\u2014\u2013]/g], min: MIN, perK: PER_K },
+  { patterns: [/\u2014{2,}|[\u2014\u2013]/g], min: MIN, perK: 3.5 },
 );
 
 const boldLabel = densityRule(

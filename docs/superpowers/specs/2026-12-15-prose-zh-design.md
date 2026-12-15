@@ -27,7 +27,7 @@ Nobody on the team reads Chinese. So every rule comes from tells that Chinese so
 ## Anti-goals
 
 - `warn` or `error` on text a careful human writes: 公文, theses, news, legal text, tutorials. A false alarm in a language we cannot read is worse than a miss.
-- Flagging a single `——`. It is standard Chinese punctuation.
+- Flagging a single double dash (U+2014 U+2014). It is standard Chinese punctuation.
 - A new runtime dependency or a model call.
 - Changing any English or Indonesian score.
 
@@ -72,7 +72,7 @@ Prefix `prose.zh`.
 | `connector-opener` | info | density | A paragraph that opens with 此外, 然而, 因此, 与此同时, 另一方面 or 总之. Fires when 3 or more paragraphs do it, and they are at least 40% of the paragraphs. | recipe |
 | `first-second-last` | info | per paragraph | 首先, 其次 and 最后 (or 再次/然后) all inside one paragraph. | recipe |
 | `era-opener` | info | per hit | 在当今…时代 / 在这个…的时代 / 在…飞速发展的今天 at the start of the text or of a paragraph. | recipe |
-| `dash-density` | info | density | `——` used often. A single dash never fires. | recipe |
+| `dash-density` | info | density | The double dash (U+2014 U+2014) used often. A single dash never fires. | recipe |
 | `bold-label` | info | density | Lines that start with a bold label and a colon, `**原理**：`, three or more times. | recipe |
 
 Left out on purpose, with the reason: 赋能, 抓手 and 闭环 (human tech writing uses them as much as AI does), 截至 alone (financial reports), mixed quote styles and scare quotes (weak evidence).
@@ -101,7 +101,7 @@ Left out on purpose, with the reason: 赋能, 抓手 and 闭环 (human tech writ
 
 These were settled by the designer, not the owner, and can be changed.
 
-- **Dashes.** `prose-zh` leaves out the shared `dashRules`, which flag every U+2014 as an error and would hit every `——`. `dash-density` counts `——` pairs and lone U+2014 or U+2013 together. No dash finding is ever above `info` in this pack.
+- **Dashes.** `prose-zh` leaves out the shared `dashRules`, which flag every U+2014 as an error and would hit every double dash. `dash-density` counts a run of two or more U+2014 as one and lone U+2014 or U+2013 together. No dash finding is ever above `info` in this pack.
 - **Fixes.** Only `assistant-leftover` (the closing 希望…帮助 sentence) and `citation-artifact` have a fix. Every other rule is report-only.
 - **Boundaries.** Sentences end at 。！？ and their ASCII forms. A paragraph is a block between blank lines; in a file with no blank lines at all, each non-empty line is a paragraph. `connector-opener` and `first-second-last` use that definition.
 - **Language detection.** Any kana (`\p{Script=Hiragana}`, `\p{Script=Katakana}`) or hangul in more than a trace (1% of letters) rules out `zh`, so Japanese and Korean stay on the English pack. A test pins that `README.md` and `README.id.md`, which quote Chinese examples, still pick their own packs.

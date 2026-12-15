@@ -6,10 +6,12 @@ import { check } from "../src/core/run";
 import { loadText } from "../src/loaders/text";
 
 const ROOT = join(import.meta.dir, "corpus/clean");
-const PACK: Record<string, string> = { en: "prose-en", id: "prose-id", commit: "commit" };
+const PACK: Record<string, string> = { en: "prose-en", id: "prose-id", commit: "commit", zh: "prose-zh" };
+const ZH_DENSITY = ["not-but", "stock-phrase", "inflated-significance", "connector-opener", "dash-density", "bold-label"].map((r) => `prose.zh.${r}`);
 
 for (const dir of Object.keys(PACK)) {
   for (const f of readdirSync(join(ROOT, dir))) {
+    if (f === "SOURCES.md") continue;
     test(`clean corpus ${dir}/${f} has no error or warn findings`, () => {
       const path = join(ROOT, dir, f);
       const kind = dir === "commit" ? "git-message" : "text";
@@ -19,6 +21,13 @@ for (const dir of Object.keys(PACK)) {
       const bad = check(input, [pack]).filter((x) => x.severity !== "info").map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
       expect(bad).toEqual([]);
     });
+    if (dir === "zh")
+      test(`clean corpus zh/${f} has no density findings`, () => {
+        const path = join(ROOT, dir, f);
+        const input = loadText({ path, text: readFileSync(path, "utf8"), kind: "text" });
+        const hits = check(input, [choosePack(input, {})]).filter((x) => ZH_DENSITY.includes(x.ruleId)).map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
+        expect(hits).toEqual([]);
+      });
   }
 }
 
@@ -43,5 +52,6 @@ test("corpus sizes meet the release bar", () => {
   expect(readdirSync(join(ROOT, "en")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "id")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "commit")).length).toBeGreaterThanOrEqual(20);
+  expect(readdirSync(join(ROOT, "zh")).filter((f) => f.endsWith(".md") && f !== "SOURCES.md").length).toBeGreaterThanOrEqual(20);
   for (const lang of LANGS) expect(readdirSync(join(ROOT, "code", lang)).length).toBeGreaterThanOrEqual(10);
 });

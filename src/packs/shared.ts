@@ -52,3 +52,27 @@ export function dashRules(lang: "en" | "id"): Rule[] {
 }
 
 export { caseLike };
+
+export function emojiHeadingRule(prefix: string): Rule {
+  return patternRuleLite(prefix + ".emoji-heading", "emoji in heading", "warn",
+    "Decorative emoji in headings is a template look.", "Remove the emoji.",
+    /^#{1,6} [^\n]*\p{Extended_Pictographic}[^\n]*/gmu);
+}
+
+function patternRuleLite(id: string, name: string, severity: Severity, why: string, howToFix: string, pattern: RegExp): Rule {
+  return customRule({ id, name, severity, why, howToFix }, (input, rule) =>
+    [...input.masked.matchAll(pattern)].map((m) => finding(rule, input, m.index!, m.index! + m[0].length)));
+}
+
+// The last paragraph opens with a recap word. Needs at least two paragraphs.
+export function summaryEndingRule(id: string, starters: RegExp, why: string, howToFix: string): Rule {
+  return customRule({ id, name: "summary ending", severity: "warn", why, howToFix }, (input, rule) => {
+    const ps = paragraphs(input.masked);
+    if (ps.length < 2) return [];
+    const [s, e] = ps[ps.length - 1];
+    const para = input.masked.slice(s, e);
+    const lead = para.length - para.trimStart().length;
+    const m = para.trimStart().match(starters);
+    return m && m.index === 0 ? [finding(rule, input, s + lead, s + lead + m[0].length)] : [];
+  });
+}

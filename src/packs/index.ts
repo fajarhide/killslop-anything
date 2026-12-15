@@ -1,7 +1,8 @@
 import type { Pack } from "../core/types";
 import { proseEn } from "./prose-en";
+import { proseId } from "./prose-id";
 
-export const packs: Pack[] = [proseEn];
+export const packs: Pack[] = [proseEn, proseId];
 
 export function getPack(id: string): Pack {
   const p = packs.find((x) => x.id === id);

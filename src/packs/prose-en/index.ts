@@ -1,6 +1,6 @@
 import { finding, patternRule } from "../../core/rule";
 import type { Pack, Rule } from "../../core/types";
-import { caseLike, customRule, dashRules, paragraphs, SENT } from "../shared";
+import { caseLike, customRule, dashRules, emojiHeadingRule, paragraphs, SENT, summaryEndingRule } from "../shared";
 import recipe from "./recipe.md" with { type: "text" };
 
 const P = "prose.en";
@@ -74,17 +74,8 @@ const rules: Rule[] = [
     why: "A claim with no source.", howToFix: "Name the source or cut the claim.",
     patterns: [/\b(?:experts (?:agree|say)|studies (?:show|suggest)|many (?:argue|believe)|widely regarded as|research shows)\b/gi],
   }),
-  customRule(
-    { id: `${P}.summary-ending`, name: "summary ending", severity: "warn",
-      why: "The reader was just there; a recap adds nothing.", howToFix: "End on the last concrete point or next step." },
-    (input, rule) => {
-      const ps = paragraphs(input.masked);
-      if (ps.length < 2) return [];
-      const [s, e] = ps[ps.length - 1];
-      const m = input.masked.slice(s, e).match(/^\s*(In conclusion|Ultimately,|Overall,|In summary|To sum up|All in all)/i);
-      return m ? [finding(rule, input, s + m.index! + (m[0].length - m[1].length), s + m[0].length)] : [];
-    },
-  ),
+  summaryEndingRule(`${P}.summary-ending`, /^(?:In conclusion|Ultimately,|Overall,|In summary|To sum up|All in all)/i,
+    "The reader was just there; a recap adds nothing.", "End on the last concrete point or next step."),
   patternRule({
     id: `${P}.colon-reveal`, name: "colon reveal", severity: "info",
     why: "Fake drama: a label, a colon, then the point.", howToFix: "Write it as one plain sentence.",
@@ -105,11 +96,7 @@ const rules: Rule[] = [
     why: "Chat-assistant filler left in the text.", howToFix: "Delete it.",
     patterns: [re(`${SENT}(?:Great question[!.,]|Certainly!|Absolutely!|Of course!)|\\bI hope this helps\\b`, "gim")],
   }),
-  patternRule({
-    id: `${P}.emoji-heading`, name: "emoji in heading", severity: "warn",
-    why: "Decorative emoji in headings is a template look.", howToFix: "Remove the emoji.",
-    patterns: [/^#{1,6} [^\n]*\p{Extended_Pictographic}[^\n]*/gmu],
-  }),
+  emojiHeadingRule(P),
   customRule(
     { id: `${P}.bold-sprinkle`, name: "bold sprinkled in a paragraph", severity: "info",
       why: "Bold on many words in one paragraph stops meaning anything.", howToFix: "Keep bold for one term or none." },

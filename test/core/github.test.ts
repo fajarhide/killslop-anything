@@ -34,6 +34,7 @@ test("escapes message data and property values", () => {
 test("stdin and a PR body carry no file", () => {
   expect(githubAnnotations([entry([f("warn")], { path: "<stdin>" })])).toStartWith("::warning line=1,");
   expect(githubAnnotations([entry([f("warn")], { path: "/tmp/body", pack: "pr" })])).toStartWith("::warning line=1,");
+  expect(githubAnnotations([entry([f("warn")], { path: "git:HEAD", pack: "commit" })])).toStartWith("::warning line=1,");
 });
 
 test("errors print first, then warnings, then notices", () => {
@@ -63,15 +64,16 @@ const CLI = join(import.meta.dir, "../../src/cli.ts");
 
 function run(args: string[], env: Record<string, string> = {}) {
   const d = mkdtempSync(join(tmpdir(), "ks-gh-"));
-  writeFileSync(join(d, "a.md"), "a — b\n");
+  writeFileSync(join(d, "a.md"), "a \u2014 b\n");
   const p = Bun.spawnSync(["bun", CLI, ...args], { cwd: d, stdin: Buffer.from(""), env: { ...process.env, GITHUB_STEP_SUMMARY: "", ...env } });
   return { d, code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 }
 
 test("check --format github prints annotations and appends the summary", () => {
   const sum = join(mkdtempSync(join(tmpdir(), "ks-sum-")), "summary.md");
-  writeFileSync(sum, "before\n");
+  writeFileSync(sum, "before");
   const r = run(["check", "--format", "github", "a.md", "missing.md"], { GITHUB_STEP_SUMMARY: sum });
+  expect(r.code).toBe(2);
   expect(r.out).toContain("file=a.md,line=1");
   expect(r.out).toContain("title=prose.en.em-dash");
   const s = readFileSync(sum, "utf8");
@@ -83,4 +85,7 @@ test("check --format github prints annotations and appends the summary", () => {
 test("--format json matches --json and an unknown format is a usage error", () => {
   expect(run(["check", "--format", "json", "a.md"]).out).toBe(run(["check", "--json", "a.md"]).out);
   expect(run(["check", "--format", "xml", "a.md"]).code).toBe(2);
+  const both = run(["check", "--json", "--format", "xml", "a.md"]);
+  expect(both.code).toBe(2);
+  expect(both.err).toContain('unknown --format "xml"');
 });

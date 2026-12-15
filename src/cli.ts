@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { choosePack } from "./core/choose";
@@ -186,8 +186,9 @@ function main(argv: string[]): number {
 
   if (cmd === "check") {
     if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
+    if (values.format !== undefined && !["text", "json", "github"].includes(values.format))
+      throw new UsageError(`unknown --format "${values.format}". Known: text, json, github`);
     const format = values.json ? "json" : (values.format ?? "text");
-    if (!["text", "json", "github"].includes(format)) throw new UsageError(`unknown --format "${format}". Known: text, json, github`);
     const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
     if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
     const loaded = paths.flatMap((p) => tryLoad(p, values.pack, lang));
@@ -206,7 +207,12 @@ function main(argv: string[]): number {
     if (format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
     else if (format === "github") {
       process.stdout.write(githubAnnotations(report));
-      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, githubSummary(report, notes));
+      const sum = process.env.GITHUB_STEP_SUMMARY;
+      if (sum) {
+        // Start on a fresh line when the file so far does not end with one.
+        const prev = existsSync(sum) ? readFileSync(sum, "utf8") : "";
+        appendFileSync(sum, (prev && !prev.endsWith("\n") ? "\n" : "") + githubSummary(report, notes));
+      }
     } else
       for (const r of report) {
         for (const f of r.findings) {

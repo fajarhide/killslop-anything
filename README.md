@@ -1,19 +1,24 @@
 <div align="center">
 
-# killslop-anything
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
+    <img src="assets/wordmark-light.svg" width="420" alt="killslop-anything">
+  </picture>
+</h1>
 
 Find AI slop in your writing, fix it, and prove the fix with a before and after.
 
 English · [Bahasa Indonesia](README.id.md)
 
-[![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=f5a623&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
-[![Node.js](https://img.shields.io/badge/Node.js-18.3%2B-339933?style=flat-square&logo=node.js&logoColor=white)](#quick-start)
-[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
+[![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0b1220)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=b6ff3b&labelColor=0b1220&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
+[![Node.js](https://img.shields.io/badge/Node.js-18.3%2B-b6ff3b?style=flat-square&labelColor=0b1220&logo=node.js&logoColor=white)](#quick-start)
+[![MIT license](https://img.shields.io/badge/license-MIT-b6ff3b?style=flat-square&labelColor=0b1220)](LICENSE)
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: draft.md at score 100 with highlighted filler phrases. After: clean direct prose at score 0 with 11 findings fixed. Beside it: Find AI slop, fix it, show the diff. 47 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before/after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 60 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
 killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
 
@@ -51,30 +56,30 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 ### English prose
 
-<p align="center"><img src="assets/compare-prose.png" width="100%" alt="English prose before and after. Before: score 100 with 11 findings (sycophancy, empty-phrase, banned-words, in-order-to, transition-opener, puffery, summary-ending). After: score 0 with 0 findings, starting directly with concrete numbers and what plugins do."></p>
+<p align="center"><img src="assets/compare-prose.png" width="100%" alt="English prose before and after. Before: score 100 with 11 findings (sycophancy, empty-phrase, banned-words, in-order-to, transition-opener, fake-strong-verb, puffery, summary-ending). After: score 0 with 0 findings, starting directly with concrete numbers and what plugins do. Diff: score 100 -> 0 (11 findings fixed)."></p>
 
 ### Commit message
 
-<p align="center"><img src="assets/compare-commit.png" width="100%" alt="Commit message before and after. Before: score 100 with 9 findings (generic-subject, summary-section, restates-diff, key-changes, emoji-bullets, filler-adjectives, empty-section). After: score 0 with 0 findings, stating why the retry change was needed and exact bounds."></p>
+<p align="center"><img src="assets/compare-commit.png" width="100%" alt="Commit message before and after. Before: score 100 with 9 findings (generic-subject, summary-section, restates-diff, filler-adjectives, key-changes, emoji-bullets, empty-section). After: score 0 with 0 findings, stating why the retry change was needed and exact bounds. Diff: score 100 -> 0 (9 findings fixed)."></p>
 
 <details>
 <summary>More examples: Indonesian prose, PR body, project READMEs</summary>
 
 ### Indonesian prose
 
-<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Indonesian prose before and after. Before: score 100 with 12 findings (emoji-heading, di-era, puffery, mari-kita, em-dash, stock-words, transition-opener, empty-phrase, superficial-analysis, summary-ending, sycophancy). After: score 0 with 0 findings, naming exact jobs, worker count and latency numbers."></p>
+<p align="center"><img src="assets/compare-prose-id.png" width="100%" alt="Indonesian prose before and after. Before: score 100 with 12 findings (emoji-heading, di-era, puffery, mari-kita, em-dash, stock-words, transition-opener, empty-phrase, superficial-analysis, summary-ending, sycophancy). After: score 0 with 0 findings, naming exact jobs, worker count and latency numbers. Diff: score 100 -> 0 (12 findings fixed)."></p>
 
 ### PR body
 
-<p align="center"><img src="assets/compare-pr.png" width="100%" alt="PR description before and after. Before: score 100 with 13 findings (summary-section, restates-diff, em-dash, banned-words, hedging, key-changes, emoji-bullets, filler-adjectives, empty-section). After: score 0 with 0 findings, stating why the change exists, fallback behavior and test results."></p>
+<p align="center"><img src="assets/compare-pr.png" width="100%" alt="PR description before and after. Before: score 100 with 13 findings (summary-section, restates-diff, filler-adjectives, em-dash, banned-words, hedging, key-changes, emoji-bullets, empty-section). After: score 0 with 0 findings, stating why the change exists, fallback behavior and test results. Diff: score 100 -> 0 (13 findings fixed)."></p>
 
 ### Project README (English)
 
-<p align="center"><img src="assets/compare-readme-en.png" width="100%" alt="English project README before and after. Before: score 100 with 11 findings (emoji-heading, empty-phrase, banned-words, throat-clearing, puffery, em-dash, summary-ending). After: score 0 with 0 findings, stating directly what the cache tracks and the measured hit rate."></p>
+<p align="center"><img src="assets/compare-readme-en.png" width="100%" alt="English project README before and after. Before: score 100 with 11 findings (emoji-heading, empty-phrase, banned-words, throat-clearing, puffery, em-dash, summary-ending). After: score 0 with 0 findings, stating directly what the cache tracks and the measured hit rate. Diff: score 100 -> 0 (11 findings fixed)."></p>
 
 ### Project README (Indonesian)
 
-<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Indonesian project README before and after. Before: score 100 with 8 findings (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). After: score 0 with 0 findings, stating directly what the cache measures and the hit ratio."></p>
+<p align="center"><img src="assets/compare-readme-id.png" width="100%" alt="Indonesian project README before and after. Before: score 100 with 8 findings (emoji-heading, di-era, binary-contrast, stock-words, puffery, em-dash, summary-ending, sycophancy). After: score 0 with 0 findings, stating directly what the cache measures and the hit ratio. Diff: score 100 -> 0 (8 findings fixed)."></p>
 
 </details>
 

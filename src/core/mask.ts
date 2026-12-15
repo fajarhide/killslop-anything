@@ -8,7 +8,8 @@ const INLINE_CODE_RE = /(`+)[^\n]*?\1/g;
 // Link and image targets, and reference definitions: an autofix must never rewrite a path.
 const LINK_TARGET_RE = /(?<=\]\()[^)\s]+/g;
 const REF_DEF_RE = /^([ \t]{0,3}\[[^\]\n]+\]:[ \t]*)(\S+)/gm;
-const FENCE_RE = /^ {0,3}(```|~~~)/;
+// Any indent: a fence nested under a list item sits deeper than the usual 0 to 3 spaces.
+const FENCE_RE = /^[ \t]*(```|~~~)/;
 
 function blank(chars: string[], from: number, to: number): void {
   for (let i = from; i < to; i++) if (chars[i] !== "\n") chars[i] = " ";

@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+Fixes from the release 1 review:
+
+- A code fence indented under a list item is masked like any other fence.
+- `fix` drops an em or en dash that opens a line, where it used to write `, `.
+- `UTILIZE` is fixed as `USE`, keeping the case.
+- `hook install --force` keeps a foreign hook as `commit-msg.killslop-backup`, and `hook uninstall` puts it back.
+- `check` and `fix` report a binary or unreadable file and go on with the others. The run still exits 2.
+- A `COMMIT_EDITMSG` follows `core.commentChar` when it drops comment lines.
 
 Indonesian rules after the owner's review:
 

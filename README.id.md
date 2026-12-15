@@ -133,7 +133,7 @@ killslop hook install --block   # tolak commit jika ada temuan bertingkat error
 killslop hook uninstall
 ```
 
-Hook mengikuti `core.hooksPath` dan memakai `npx --yes killslop-anything` bila `killslop` belum terinstal. Hook yang bukan buatannya tidak akan ditimpa kecuali Anda memberi `--force`.
+Hook mengikuti `core.hooksPath` dan memakai `npx --yes killslop-anything` bila `killslop` belum terinstal. Hook yang bukan buatannya tidak akan ditimpa kecuali Anda memberi `--force`; hook lama itu lalu disimpan sebagai `commit-msg.killslop-backup` dan dipulihkan oleh `hook uninstall`.
 
 ## Skill agen
 

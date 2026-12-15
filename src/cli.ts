@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { choosePack } from "./core/choose";
 import { applyFixes } from "./core/fix";
+import { githubAnnotations, githubSummary } from "./core/github";
 import { renderDiff } from "./core/render";
 import { check } from "./core/run";
 import { score } from "./core/score";
@@ -17,7 +18,7 @@ import { getPack, packs } from "./packs";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
-  killslop check [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--git <ref>] [--json] [--max-score N]
+  killslop check [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--git <ref>] [--format text|json|github] [--json] [--max-score N]
   killslop fix [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--write]
   killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
@@ -25,6 +26,7 @@ const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodi
 
 Packs: ${packs.map((p) => p.id).join(", ")}
 --lang sets the source language for stdin or an unknown extension: ${Object.keys(LANGS).join(", ")}
+--format github prints workflow annotations and appends a report to $GITHUB_STEP_SUMMARY when set.
 --files-from reads one path per line, optionally path:<ranges> (3-7,12) to judge only those lines.
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
 
@@ -143,6 +145,7 @@ function main(argv: string[]): number {
       lang: { type: "string" },
       git: { type: "string" },
       json: { type: "boolean" },
+      format: { type: "string" },
       "max-score": { type: "string" },
       write: { type: "boolean" },
       "files-from": { type: "string" },
@@ -183,6 +186,8 @@ function main(argv: string[]): number {
 
   if (cmd === "check") {
     if (!paths) throw new UsageError("no input: pass files, - for stdin, or --git <ref>");
+    const format = values.json ? "json" : (values.format ?? "text");
+    if (!["text", "json", "github"].includes(format)) throw new UsageError(`unknown --format "${format}". Known: text, json, github`);
     const maxScore = values["max-score"] === undefined ? undefined : Number(values["max-score"]);
     if (maxScore !== undefined && !Number.isFinite(maxScore)) throw new UsageError("--max-score needs a number");
     const loaded = paths.flatMap((p) => tryLoad(p, values.pack, lang));
@@ -198,8 +203,11 @@ function main(argv: string[]): number {
       if (findings.some((f) => f.severity === "error") || (maxScore !== undefined && s > maxScore)) code = 1;
       return { path: label(input, "<stdin>"), pack: pack.id, score: s, findings, older: all.length - findings.length };
     });
-    if (values.json) process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    else
+    if (format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    else if (format === "github") {
+      process.stdout.write(githubAnnotations(report));
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, githubSummary(report, notes));
+    } else
       for (const r of report) {
         for (const f of r.findings) {
           const loc = f.location.kind === "text" ? `${f.location.line}:${f.location.col}` : "";

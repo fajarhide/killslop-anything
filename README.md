@@ -308,7 +308,7 @@ Density rules fire only when a file has at least 3 matches and at least 4 per 1,
 | `prose.ja.stock-phrase` | `info` | no | `と言えるでしょう`, `重要なのは`, `注目すべきは`, `結論として`, `総じて` (density) |
 | `prose.ja.inflated-significance` | `info` | no | `重要な役割を果たす`, `欠かせない存在`, `大きな可能性を秘めている`, `不可欠です` (density) |
 | `prose.ja.not-but` | `info` | no | `単なるXではなくY`, `XではなくYこそ`, `というよりも` (density) |
-| `prose.ja.connector-opener` | `info` | no | 3 or more paragraphs, and at least 40% of them, open with `さらに`, `加えて`, `一方で`, `そのため`, `また、` |
+| `prose.ja.connector-opener` | `info` | no | 3 or more paragraphs, and at least 40% of them, open with `さらに`, `加えて`, `一方で`, `そのため`, `結論として`, `総じて`, `また、` |
 | `prose.ja.ending-repeat` | `info` | no | 4 or more sentences in a row in one paragraph with the same last 5 characters, such as `しています。` |
 | `prose.ja.dash-density` | `info` | no | Dashes as a rhythm habit; a run such as `――` counts once (density) |
 | `prose.ja.bold-label` | `info` | no | Lines that open with a bold label and a colon, such as `**場所：**` (density) |
@@ -367,7 +367,7 @@ Flagging good writing is worse than missing a tell, so when a rule and real writ
 
 | Check | Coverage | Bar |
 | --- | --- | --- |
-| Rule fixtures | 91 rules, 361 fixture files (`58` EN, `52` ID, `53` ZH, `63` JA, `25` commit, `110` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
+| Rule fixtures | 91 rules, 360 fixture files (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
 | Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits), 51 Chinese texts (`23` official, `20` docs, `8` literature), 35 Japanese texts (`27` docs and Wikipedia, `8` essays and laws) and 74 source files from 15 open-source projects, all from before 2022 | Zero `error` or `warn` findings; zero findings of any level for Chinese and Japanese |
 | Showcase | 14 before and after pairs | Every "after" scores lower, with zero `error` findings |
 

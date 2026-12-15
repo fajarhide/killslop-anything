@@ -309,7 +309,7 @@ Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan mini
 | `prose.ja.stock-phrase` | `info` | tidak | `と言えるでしょう`, `重要なのは`, `注目すべきは`, `結論として`, `総じて` (kepadatan) |
 | `prose.ja.inflated-significance` | `info` | tidak | `重要な役割を果たす`, `欠かせない存在`, `大きな可能性を秘めている`, `不可欠です` (kepadatan) |
 | `prose.ja.not-but` | `info` | tidak | `単なるXではなくY`, `XではなくYこそ`, `というよりも` (kepadatan) |
-| `prose.ja.connector-opener` | `info` | tidak | 3 paragraf atau lebih, dan minimal 40% dari semua paragraf, dibuka `さらに`, `加えて`, `一方で`, `そのため`, `また、` |
+| `prose.ja.connector-opener` | `info` | tidak | 3 paragraf atau lebih, dan minimal 40% dari semua paragraf, dibuka `さらに`, `加えて`, `一方で`, `そのため`, `結論として`, `総じて`, `また、` |
 | `prose.ja.ending-repeat` | `info` | tidak | 4 kalimat berturut-turut atau lebih dalam satu paragraf dengan 5 karakter akhir yang sama, misalnya `しています。` |
 | `prose.ja.dash-density` | `info` | tidak | Tanda pisah sebagai kebiasaan ritme; deretan seperti `――` dihitung satu (kepadatan) |
 | `prose.ja.bold-label` | `info` | tidak | Baris yang dibuka label tebal dan titik dua, misalnya `**場所：**` (kepadatan) |
@@ -368,7 +368,7 @@ Menandai tulisan yang bagus lebih buruk daripada melewatkan satu ciri, jadi saat
 
 | Pemeriksaan | Cakupan | Standar lolos |
 | --- | --- | --- |
-| Fixture aturan | 91 aturan, 361 file fixture (`58` EN, `52` ID, `53` ZH, `63` JA, `25` commit, `110` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
+| Fixture aturan | 91 aturan, 360 file fixture (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
 | Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit), 51 teks Mandarin (`23` dokumen resmi, `20` dokumentasi, `8` sastra), 35 teks Jepang (`27` dokumentasi dan Wikipedia, `8` esai dan undang-undang), dan 74 file kode dari 15 proyek open source, semuanya dari sebelum 2022 | Nol temuan `error` maupun `warn`; untuk Mandarin dan Jepang nol temuan di semua tingkat |
 | Showcase | 14 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
 

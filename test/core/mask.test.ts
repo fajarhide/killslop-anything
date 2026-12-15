@@ -11,8 +11,9 @@ test("mask keeps length and newlines and hides code and URLs", () => {
   expect(m).toContain("ok");
 });
 
-test("plain text is masked only for URLs", () => {
-  expect(maskText("a `b` c", "plain")).toBe("a `b` c");
+test("plain text masks inline code and URLs only", () => {
+  expect(maskText("a `b` c", "plain")).toBe("a     c");
+  expect(maskText("a\n    b \u2014", "plain")).toContain("\u2014");
   expect(maskText("go https://x.dev/y now", "plain")).toBe("go " + " ".repeat("https://x.dev/y".length) + " now");
 });
 

@@ -1,4 +1,5 @@
-// Blanks out spans that must not be judged as prose (code, URLs, HTML comments).
+// Blanks out spans that must not be judged as prose: inline code and URLs always,
+// fenced and indented code and HTML comments in Markdown.
 // Output has the same length and the same newlines, so offsets stay valid.
 
 const URL_RE = /\bhttps?:\/\/[^\s)>\]"']+/g;
@@ -50,9 +51,8 @@ export function maskText(text: string, format: "plain" | "markdown"): string {
       }
       prevBlank = isBlank;
     }
-    const partial = units.join("");
-    blankAll(units, partial, INLINE_CODE_RE);
   }
+  blankAll(units, units.join(""), INLINE_CODE_RE);
   blankAll(units, units.join(""), URL_RE);
   return units.join("");
 }

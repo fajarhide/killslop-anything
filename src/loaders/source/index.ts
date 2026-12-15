@@ -3,7 +3,7 @@ import type { TextInput } from "../../core/types";
 import type { Lang } from "./langs";
 import { scan } from "./scan";
 
-const EXT: Record<string, Lang> = {
+export const EXT: Record<string, Lang> = {
   ".go": "go",
   ".rs": "rust",
   ".php": "php",

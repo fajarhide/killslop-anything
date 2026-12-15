@@ -12,12 +12,13 @@ import { installHook, uninstallHook } from "./hook";
 import { loadCommitFile, loadGitMessage } from "./loaders/git";
 import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
+import { expandPaths } from "./loaders/walk";
 import { getPack, packs } from "./packs";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
-  killslop check [files... | -] [--pack <id>] [--lang <l>] [--git <ref>] [--json] [--max-score N]
-  killslop fix [files... | -] [--pack <id>] [--lang <l>] [--write]
+  killslop check [files|dirs... | -] [--pack <id>] [--lang <l>] [--git <ref>] [--json] [--max-score N]
+  killslop fix [files|dirs... | -] [--pack <id>] [--lang <l>] [--write]
   killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
   killslop hook install [--block] [--force] | hook uninstall
@@ -105,7 +106,8 @@ function main(argv: string[]): number {
     throw new UsageError(`unknown --lang "${values.lang}". Known: ${Object.keys(LANGS).join(", ")}`);
   const lang = values.lang as Lang | undefined;
   const color = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
-  const paths = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+  const raw = rest.length ? rest : values.git ? [] : process.stdin.isTTY ? null : ["-"];
+  const paths = raw && (cmd === "check" || cmd === "fix") ? expandPaths(raw, process.cwd(), values.pack ? getPack(values.pack) : undefined) : raw;
   implicitStdin = rest.length === 0 && !values.git;
 
   if (cmd === "rules") {
@@ -143,7 +145,8 @@ function main(argv: string[]): number {
   }
 
   if (cmd === "fix") {
-    if (!paths || paths.length === 0) throw new UsageError("no input: pass files or - for stdin");
+    if (!raw || raw.length === 0) throw new UsageError("no input: pass files, directories or - for stdin");
+    if (!paths) return 2;
     for (const { input, pack } of paths.flatMap((p) => tryLoad(p, values.pack, lang))) {
       const result = applyFixes(input.text, check(input, [pack]));
       if (values.write && input.path) {

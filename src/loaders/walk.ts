@@ -51,20 +51,23 @@ function isGenerated(path: string): boolean {
   }
 }
 
-export function expandPaths(paths: string[], cwd: string, pack?: Pack): string[] {
+// The test a directory walk applies to one file: a known extension for the pack, and not generated.
+export function acceptsPath(path: string, pack?: Pack): boolean {
   const wantSource = !pack || pack.inputKinds.includes("source");
   const wantProse = !pack || !pack.inputKinds.includes("source");
   // .txt is often data (golden files, requirements.txt, CMakeLists.txt), so only a prose pack takes it.
   const wantTxt = !!pack?.inputKinds.includes("text");
+  const ext = extname(path).toLowerCase();
+  return ((wantSource && Object.hasOwn(EXT, ext)) || (wantProse && MARKDOWN.has(ext)) || (wantTxt && ext === ".txt")) && !isGenerated(path);
+}
+
+export function expandPaths(paths: string[], cwd: string, pack?: Pack): string[] {
   const out = paths.flatMap((p) => {
     const abs = resolve(cwd, p);
     if (p === "-" || !statSync(abs, { throwIfNoEntry: false })?.isDirectory()) return [p];
     return listFiles(abs)
       .sort()
-      .filter((f) => {
-        const ext = extname(f).toLowerCase();
-        return ((wantSource && Object.hasOwn(EXT, ext)) || (wantProse && MARKDOWN.has(ext)) || (wantTxt && ext === ".txt")) && !isGenerated(f);
-      })
+      .filter((f) => acceptsPath(f, pack))
       .map((f) => (p.startsWith("/") ? f : join(p, f.slice(abs.length + 1))));
   });
   return [...new Set(out)];

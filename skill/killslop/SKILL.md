@@ -137,6 +137,12 @@ Per rule:
 | `prose.zh.emoji-heading` | warn | Decorative emoji in headings is a template look. | Remove the emoji. |
 | `prose.zh.era-opener` | info | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
 | `prose.zh.first-second-last` | info | A three-step scaffold that orders points without connecting them. | Keep the steps that are real steps; join the rest. |
+| `prose.zh.not-but` | info | Frames each point against a claim nobody made. | Say the point directly. |
+| `prose.zh.stock-phrase` | info | Stock transitions that announce a point instead of making it. | Cut the phrase and keep the sentence. |
+| `prose.zh.inflated-significance` | info | Claims of importance with nothing behind them. | Name the concrete effect instead. |
+| `prose.zh.connector-opener` | info | Paragraph after paragraph opens with the same kind of connector. | Vary the openers or drop them. |
+| `prose.zh.dash-density` | info | Dashes used as a rhythm habit. | Keep one where a pause is meant; use a comma or full stop elsewhere. |
+| `prose.zh.bold-label` | info | A bold label and a colon on every line turns prose into a slide. | Write the points as sentences or a plain list. |
 
 ## Pack commit
 

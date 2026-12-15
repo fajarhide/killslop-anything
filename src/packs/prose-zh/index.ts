@@ -1,7 +1,7 @@
 import { maskCode } from "../../core/mask";
 import { finding } from "../../core/rule";
 import type { Finding, Pack, Rule } from "../../core/types";
-import { customRule, emojiHeadingRule, ZH_SENT, zhParagraphs } from "../shared";
+import { customRule, densityRule, emojiHeadingRule, ZH_SENT, zhParagraphs } from "../shared";
 import recipe from "./recipe.md" with { type: "text" };
 
 const P = "prose.zh";
@@ -126,6 +126,85 @@ const firstSecondLast = customRule(
   },
 );
 
-const rules: Rule[] = [assistantLeftover, citationArtifact, emojiHeadingRule(P), eraOpener, firstSecondLast];
+// Provisional thresholds; Task 5 tunes them on the clean corpus.
+const MIN = 3, PER_K = 4;
+// The gap stays inside one sentence and is bounded so each start scans at most 40 characters.
+const GAP = "[^。！？.!?\\n]{1,40}?";
+
+const notBut = densityRule(
+  {
+    id: `${P}.not-but`, name: "不是…而是", severity: "info",
+    why: "Frames each point against a claim nobody made.", howToFix: "Say the point directly.",
+  },
+  {
+    patterns: [re(`(?:不是|[并並]非|不[仅僅]{2}是)${GAP}而是`, "g"), re(`不只是${GAP}更是`, "g"), re(`[与與]其[说說]${GAP}不如[说說]`, "g")],
+    min: MIN, perK: PER_K,
+  },
+);
+
+const stockPhrase = densityRule(
+  {
+    id: `${P}.stock-phrase`, name: "套话", severity: "info",
+    why: "Stock transitions that announce a point instead of making it.", howToFix: "Cut the phrase and keep the sentence.",
+  },
+  { patterns: [/值得注意的是|需要指出的是|[总總]而言之|[综綜]上所述|[总總]的[来來][说說]|由此可[见見]|不[难難]看出/g], min: MIN, perK: PER_K },
+);
+
+const inflatedSignificance = densityRule(
+  {
+    id: `${P}.inflated-significance`, name: "夸大意义", severity: "info",
+    why: "Claims of importance with nothing behind them.", howToFix: "Name the concrete effect instead.",
+  },
+  {
+    patterns: [
+      /至[关關]重要|具有重要意[义義]|意[义義]重大|[发發][挥揮][着著]?[关關][键鍵]作用|深入探[讨討]|重塑|令人[叹嘆歎][为為][观觀]止/g,
+      /奠定了[^。！？.!?\n]{0,6}?基[础礎]|[开開][启啟啓][^。！？.!?\n]{0,6}?新篇章/g,
+    ],
+    min: MIN, perK: PER_K,
+  },
+);
+
+// A doubled em dash is one match; a lone em or en dash is one match.
+const dashDensity = densityRule(
+  {
+    id: `${P}.dash-density`, name: "破折号过多", severity: "info",
+    why: "Dashes used as a rhythm habit.", howToFix: "Keep one where a pause is meant; use a comma or full stop elsewhere.",
+  },
+  { patterns: [/\u2014\u2014|[\u2014\u2013]/g], min: MIN, perK: PER_K },
+);
+
+const boldLabel = densityRule(
+  {
+    id: `${P}.bold-label`, name: "粗体标签", severity: "info",
+    why: "A bold label and a colon on every line turns prose into a slide.", howToFix: "Write the points as sentences or a plain list.",
+  },
+  { patterns: [/^[ \t]{0,6}(?:(?:[-*+]|\d+[.)])[ \t]{1,3})?\*\*[^*\n]{1,12}(?:\*\*[：:]|[：:]\*\*)/gm], min: MIN, perK: PER_K },
+);
+
+const CONNECTOR = /^(?:此外|然而|因此|[与與]此同[时時]|另一方面|[总總]之)/;
+
+const connectorOpener = customRule(
+  {
+    id: `${P}.connector-opener`, name: "段首连接词", severity: "info",
+    why: "Paragraph after paragraph opens with the same kind of connector.", howToFix: "Vary the openers or drop them.",
+  },
+  (input, rule) => {
+    const paras = zhParagraphs(input.masked);
+    const hits: Array<[number, number]> = [];
+    for (const [s, e] of paras) {
+      const para = input.masked.slice(s, e);
+      const lead = para.length - para.trimStart().length;
+      const m = para.slice(lead).match(CONNECTOR);
+      if (m) hits.push([s + lead, s + lead + m[0].length]);
+    }
+    if (hits.length < 3 || hits.length < 0.4 * paras.length) return [];
+    return hits.map(([s, e]) => finding(rule, input, s, e));
+  },
+);
+
+const rules: Rule[] = [
+  assistantLeftover, citationArtifact, emojiHeadingRule(P), eraOpener, firstSecondLast,
+  notBut, stockPhrase, inflatedSignificance, connectorOpener, dashDensity, boldLabel,
+];
 
 export const proseZh: Pack = { id: "prose-zh", name: "Prose (Chinese)", lang: "zh", inputKinds: ["text"], rules, recipe };

@@ -110,6 +110,13 @@ export function zhParagraphs(masked: string): Array<[number, number]> {
   return out;
 }
 
+// Segmenting a long Chinese text is the slow part, and every density rule that fires asks for the same count.
+let lastCount: { text: string; words: number } | undefined;
+function cachedWordCount(text: string): number {
+  if (lastCount?.text !== text) lastCount = { text, words: wordCount(text) };
+  return lastCount.words;
+}
+
 // Flags every match of every pattern, but only when the count and the density per 1000 words both reach the bar.
 export function densityRule(meta: RuleMeta, opts: { patterns: RegExp[]; min: number; perK: number }): Rule {
   for (const p of opts.patterns) if (!p.global) throw new Error(`rule ${meta.id}: pattern ${p} needs the g flag`);
@@ -120,7 +127,7 @@ export function densityRule(meta: RuleMeta, opts: { patterns: RegExp[]; min: num
     spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     const kept: Array<[number, number]> = [];
     for (const sp of spans) if (!kept.length || sp[0] >= kept[kept.length - 1][1]) kept.push(sp);
-    if (kept.length < opts.min || (kept.length * 1000) / Math.max(wordCount(input.masked), 1) < opts.perK) return [];
+    if (kept.length < opts.min || (kept.length * 1000) / Math.max(cachedWordCount(input.masked), 1) < opts.perK) return [];
     return kept.map(([s, e]) => finding(rule, input, s, e));
   });
 }

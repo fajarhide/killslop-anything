@@ -1,6 +1,6 @@
 import { finding } from "../../core/rule";
 import type { Finding, Input, Pack, Rule } from "../../core/types";
-import { citationArtifactRule, customRule, emojiHeadingRule, ZH_SENT, zhParagraphs } from "../shared";
+import { citationArtifactRule, customRule, densityRule, emojiHeadingRule, ZH_SENT, zhParagraphs } from "../shared";
 import recipe from "./recipe.md" with { type: "text" };
 
 const P = "prose.ja";
@@ -63,18 +63,22 @@ const helpfulCloser = customRule(
   },
 );
 
-// Flags the match of `opener` at the start of each paragraph.
+// Spans of the match of `opener` at the start of each paragraph, and the paragraph count.
+function openers(masked: string, opener: RegExp): [Array<[number, number]>, number] {
+  const paras = zhParagraphs(masked);
+  const hits: Array<[number, number]> = [];
+  for (const [s, e] of paras) {
+    const para = masked.slice(s, e);
+    const lead = para.length - para.trimStart().length;
+    const m = para.slice(lead).match(opener);
+    if (m) hits.push([s + lead, s + lead + m[0].length]);
+  }
+  return [hits, paras.length];
+}
+
 function paragraphOpenerRule(id: string, name: string, why: string, howToFix: string, opener: RegExp): Rule {
-  return customRule({ id, name, severity: "info", why, howToFix }, (input, rule) => {
-    const out: Finding[] = [];
-    for (const [s, e] of zhParagraphs(input.masked)) {
-      const para = input.masked.slice(s, e);
-      const lead = para.length - para.trimStart().length;
-      const m = para.slice(lead).match(opener);
-      if (m) out.push(finding(rule, input, s + lead, s + lead + m[0].length));
-    }
-    return out;
-  });
+  return customRule({ id, name, severity: "info", why, howToFix }, (input, rule) =>
+    openers(input.masked, opener)[0].map(([s, e]) => finding(rule, input, s, e)));
 }
 
 const seoCloser = paragraphOpenerRule(
@@ -109,8 +113,109 @@ const firstSecondLast = customRule(
   },
 );
 
+// Provisional bars, tuned on test/corpus/clean/ja later.
+const MIN = 3, PER_K = 4;
+// The gap stays inside one sentence and is bounded so each start scans at most 40 characters.
+const GAP = "[^。！？!?\\n]{1,40}?";
+
+const stockPhrase = densityRule(
+  {
+    id: `${P}.stock-phrase`, name: "定型句", severity: "info",
+    why: "Stock phrases that announce a point instead of making it.", howToFix: "Cut the phrase and keep the claim.",
+  },
+  { patterns: [/と言えるでしょう|と言えます|重要なのは|注目すべきは|することが大切です|結論として|総じて/g], min: MIN, perK: PER_K },
+);
+
+const inflatedSignificance = densityRule(
+  {
+    id: `${P}.inflated-significance`, name: "意義の誇張", severity: "info",
+    why: "Claims of importance with nothing behind them.", howToFix: "Name the concrete effect instead.",
+  },
+  {
+    patterns: [/重要な役割を果た[しすせ]|欠かせない存在|大きな可能性を秘めて|新たな時代を切り[開拓]|不可欠です|多岐にわた[るり]|浮き彫りに[しすな]/g],
+    min: MIN, perK: PER_K,
+  },
+);
+
+const notBut = densityRule(
+  {
+    id: `${P}.not-but`, name: "ではなく…こそ", severity: "info",
+    why: "Frames each point against a claim nobody made.", howToFix: "Say the point directly.",
+  },
+  {
+    patterns: [re(`単なる${GAP}ではなく`, "g"), re(`ではなく${GAP}こそ`, "g"), /というよりも(?=[^。！？!?\n])/g],
+    min: MIN, perK: PER_K,
+  },
+);
+
+// A run of dashes is one match, so a single ―― counts once.
+const dashDensity = densityRule(
+  {
+    id: `${P}.dash-density`, name: "ダッシュの多用", severity: "info",
+    why: "Dashes used as a rhythm habit.", howToFix: "Keep one where a pause is meant; use 、 or 。 elsewhere.",
+  },
+  { patterns: [/[\u2014\u2015]+/g], min: MIN, perK: PER_K },
+);
+
+const boldLabel = densityRule(
+  {
+    id: `${P}.bold-label`, name: "太字ラベル", severity: "info",
+    why: "A bold label and a colon on every line turns prose into a slide.", howToFix: "Write the points as sentences or a plain list.",
+  },
+  { patterns: [/^[ \t]{0,6}(?:(?:[-*+]|\d+[.)])[ \t]{1,3})?\*\*[^*\n]{1,12}(?:\*\*[：:]|[：:]\*\*)/gm], min: MIN, perK: PER_K },
+);
+
+// また only with a comma after it: または and またがる are not connectors.
+const CONNECTOR = /^(?:さらに|加えて|一方で|そのため|結論として|総じて|また(?=[、，,]))/;
+
+const connectorOpener = customRule(
+  {
+    id: `${P}.connector-opener`, name: "段落頭の接続詞", severity: "info",
+    why: "Paragraph after paragraph opens with the same kind of connector.", howToFix: "Vary the openers or drop them.",
+  },
+  (input, rule) => {
+    const [hits, n] = openers(input.masked, CONNECTOR);
+    if (hits.length < 3 || hits.length < 0.4 * n) return [];
+    return hits.map(([s, e]) => finding(rule, input, s, e));
+  },
+);
+
+// The four characters before the stop include the verb stem, so できます。 and 表示されます。 differ.
+// Splitting on stops keeps a long line with no stop linear; a [^。]+[。] scan would retry from every start.
+const STOP = /[。！？]/g;
+
+const endingRepeat = customRule(
+  {
+    id: `${P}.ending-repeat`, name: "文末の繰り返し", severity: "info",
+    why: "Four or more sentences in a row end the same way.", howToFix: "Merge or reorder sentences so the endings vary.",
+  },
+  (input, rule) => {
+    const out: Finding[] = [];
+    for (const [s, e] of zhParagraphs(input.masked)) {
+      let run: Array<[number, number]> = [], key = "";
+      const flush = () => {
+        if (run.length >= 4) for (const [a, b] of run) out.push(finding(rule, input, a, b));
+        run = [];
+      };
+      const para = input.masked.slice(s, e);
+      let prev = 0;
+      for (const m of para.matchAll(STOP)) {
+        const body = para.slice(prev, m.index);
+        prev = m.index! + 1;
+        // Sentences shorter than four characters never count and break the run.
+        const k = body.trim().length >= 4 ? body.slice(-4) : "";
+        if (k !== key) { flush(); key = k; }
+        if (k) run.push([s + m.index! - 4, s + prev]);
+      }
+      flush();
+    }
+    return out;
+  },
+);
+
 const rules: Rule[] = [
   assistantLeftover, helpfulCloser, citationArtifactRule(P, "引用の残り"), emojiHeadingRule(P), seoCloser, firstSecondLast, eraOpener,
+  stockPhrase, inflatedSignificance, notBut, connectorOpener, endingRepeat, dashDensity, boldLabel,
 ];
 
 export const proseJa: Pack = { id: "prose-ja", name: "Prose (Japanese)", lang: "ja", inputKinds: ["text"], rules, recipe };

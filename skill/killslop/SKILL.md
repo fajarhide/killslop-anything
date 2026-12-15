@@ -194,6 +194,13 @@ Per rule:
 | `prose.ja.seo-closer` | info | The SEO-blog sign-off question that adds nothing. | End the post on the last real point. |
 | `prose.ja.first-second-last` | info | A three-step scaffold that orders points without connecting them. | Keep the steps that are real steps; join the rest. |
 | `prose.ja.era-opener` | info | A scene-setting opener that fits any topic. | Delete it and start with the fact. |
+| `prose.ja.stock-phrase` | info | Stock phrases that announce a point instead of making it. | Cut the phrase and keep the claim. |
+| `prose.ja.inflated-significance` | info | Claims of importance with nothing behind them. | Name the concrete effect instead. |
+| `prose.ja.not-but` | info | Frames each point against a claim nobody made. | Say the point directly. |
+| `prose.ja.connector-opener` | info | Paragraph after paragraph opens with the same kind of connector. | Vary the openers or drop them. |
+| `prose.ja.ending-repeat` | info | Four or more sentences in a row end the same way. | Merge or reorder sentences so the endings vary. |
+| `prose.ja.dash-density` | info | Dashes used as a rhythm habit. | Keep one where a pause is meant; use 、 or 。 elsewhere. |
+| `prose.ja.bold-label` | info | A bold label and a colon on every line turns prose into a slide. | Write the points as sentences or a plain list. |
 
 ## Pack commit
 

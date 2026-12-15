@@ -222,7 +222,8 @@ function renderCompare(key: string) {
 }
 
 function ruleCount(): number {
-  return run(["rules"]).split("\n").filter((l) => l.includes("\t")).length;
+  // Packs share rules (commit borrows prose-en rules, pr reuses commit rules), so count unique ids.
+  return new Set(run(["rules"]).split("\n").filter((l) => l.includes("\t")).map((l) => l.split("\t")[0])).size;
 }
 
 function posterHtml(s: Sample, rules: number): string {

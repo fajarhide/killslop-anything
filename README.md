@@ -18,7 +18,7 @@ English · [Bahasa Indonesia](README.id.md)
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 60 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 47 rules across English, Indonesian, commits and PRs. Skips fenced code, inline code, URLs and comments. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
 killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
 

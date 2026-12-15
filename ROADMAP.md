@@ -24,8 +24,8 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 
 ## 0.1.x: finish release 1
 
-- Native-speaker review of the Indonesian rules (`docs/review/prose-id-rules.md`), then fixes.
-- Indonesian before and after examples.
+- Done: native-speaker review of the Indonesian rules (`docs/review/prose-id-rules.md`), with the fixes listed in CHANGELOG.md.
+- Done: Indonesian before and after examples in `showcase/prose-id/`.
 - Minors from the release 1 review: a code fence indented under a list item, a dash at the start of a line, keeping a backup when `hook install --force` replaces an existing hook, one binary file aborting a whole run, `UTILIZE` fixed as `Use`, and `core.commentChar`.
 
 ## Release 2: code and web UI

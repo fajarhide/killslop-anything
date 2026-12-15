@@ -19,7 +19,7 @@ jobs:
       # The rule fixtures are sloppy on purpose, so the self-check skips them.
       - run: node dist/cli.js check --pack code $(git ls-files 'src/*.ts' 'scripts/*.ts' 'scripts/*.sh' ':!:src/packs/*/fixtures/*')
       - run: bun scripts/check-dashes.ts
-  # Runs this branch's own action on its pull requests. Notes only, never fails on findings.
+  # Runs this branch's own action on its pull requests. It never fails on findings, only on a misconfiguration or a failed run.
   killslop:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

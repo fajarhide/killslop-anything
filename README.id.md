@@ -134,7 +134,7 @@ killslop rules --pack prose-id             # daftar aturan di satu pack
 
 ## Pakai di CI
 
-GitHub Action ini memeriksa isi PR dengan pack `pr` dan baris yang ditambahkan pull request dengan pack yang cocok untuk tiap file. Temuan muncul sebagai anotasi di tab "Files changed" dan sebagai laporan lengkap di ringkasan job. Secara bawaan alat ini hanya melapor, dan langkahnya tetap lolos.
+GitHub Action ini memeriksa isi PR dengan pack `pr` dan baris yang ditambahkan pull request dengan pack yang cocok untuk tiap file. Temuan muncul sebagai anotasi di tab "Files changed" dan sebagai laporan lengkap di ringkasan job. Secara bawaan alat ini hanya melapor, dan langkahnya tetap lolos. Checkout ke sha head membuat nomor baris cocok dengan diff PR.
 
 ```yaml
 name: killslop

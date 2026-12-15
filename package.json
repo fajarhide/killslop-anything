@@ -38,9 +38,7 @@
   "files": [
     "dist",
     "skill",
-    "AGENTS.md",
-    "action.yml",
-    "action"
+    "AGENTS.md"
   ],
   "engines": {
     "node": ">=18.3"

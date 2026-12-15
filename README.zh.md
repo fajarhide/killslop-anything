@@ -137,7 +137,7 @@ killslop rules --pack prose-zh             # 列出某个规则包的规则
 
 ## 在 CI 中使用
 
-这个 GitHub Action 用 `pr` 规则包检查 PR 描述，并按每个文件对应的规则包检查 pull request 新增的行。问题以注释形式显示在 "Files changed" 里，完整报告写在 job 摘要中。默认只报告，这一步照常通过。
+这个 GitHub Action 用 `pr` 规则包检查 PR 描述，并按每个文件对应的规则包检查 pull request 新增的行。问题以注释形式显示在 "Files changed" 里，完整报告写在 job 摘要中。默认只报告，这一步照常通过。检出 head sha 能让行号与 PR 的 diff 一致。
 
 ```yaml
 name: killslop

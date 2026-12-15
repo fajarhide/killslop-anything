@@ -133,7 +133,7 @@ killslop rules --pack prose-id             # list the rules in one pack
 
 ## Use it in CI
 
-The GitHub Action checks the PR body with the `pr` pack and the lines a pull request adds with the pack each file picks. Findings show as annotations on "Files changed" and as a full report in the job summary. By default it only reports and the step passes.
+The GitHub Action checks the PR body with the `pr` pack and the lines a pull request adds with the pack each file picks. Findings show as annotations on "Files changed" and as a full report in the job summary. By default it only reports and the step passes. The checkout of the head sha makes line numbers match the PR diff.
 
 ```yaml
 name: killslop

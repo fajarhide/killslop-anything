@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { choosePack } from "../../src/core/choose";
+import { choosePacks } from "../../src/core/choose";
 import { check } from "../../src/core/run";
 import { score, wordCount } from "../../src/core/score";
 import type { Finding } from "../../src/core/types";
@@ -68,9 +68,9 @@ test("loadText keeps git messages as git messages even with a source path", () =
   expect(loadText({ path: "a.go", text: "Fix x", kind: "git-message" }).kind).toBe("git-message");
 });
 
-test("choosePack picks code for source input", () => {
-  expect(choosePack(loadText({ path: "main.go", text: "package main\n" }), {}).id).toBe("code");
-  expect(choosePack(loadText({ path: "main.go", text: "package main\n" }), { pack: "prose-en" }).id).toBe("prose-en");
+test("choosePacks picks code for source input", () => {
+  expect(choosePacks(loadText({ path: "main.go", text: "package main\n" }), {})[0].id).toBe("code");
+  expect(choosePacks(loadText({ path: "main.go", text: "package main\n" }), { pack: "prose-en" })[0].id).toBe("prose-en");
 });
 
 test("score of a source file divides by all words", () => {

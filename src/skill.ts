@@ -36,7 +36,7 @@ ${loop("below")}
 
 ${packs.map((p) => `- \`${p.id}\`: ${p.name}`).join("\n")}
 
-The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\`, \`prose-zh\` or \`prose-ja\` by language.
+The CLI picks the packs for each input: \`--pack\` wins and gives one, git messages get \`commit\`, UI files (.css .scss .html .htm .vue .svelte .astro) get \`ui\`, .jsx and .tsx get both \`code\` and \`ui\` with one result per pack, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\`, \`prose-zh\` or \`prose-ja\` by language.
 
 ${packs.map((p) => `## Pack ${p.id}\n\n${demote(p.recipe)}\n\n${ruleTable(p)}`).join("\n\n")}
 `;

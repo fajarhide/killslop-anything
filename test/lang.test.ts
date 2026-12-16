@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { choosePack } from "../src/core/choose";
+import { choosePacks } from "../src/core/choose";
 import { maskText } from "../src/core/mask";
 import { detectLanguage } from "../src/lang";
 import { loadText } from "../src/loaders/text";
@@ -43,21 +43,21 @@ test("detectLanguage: kana share decides between zh, ja and en", () => {
   expect(detectLanguage("我".repeat(380) + "ア".repeat(20))).toBe("en"); // 5% kana
 });
 
-test("choosePack: README files stay on their language packs", () => {
+test("choosePacks: README files stay on their language packs", () => {
   for (const [f, id] of [["README.md", "prose-en"], ["README.id.md", "prose-id"], ["README.zh.md", "prose-zh"], ["README.ja.md", "prose-ja"]] as const) {
     const input = loadText({ path: f, text: readFileSync(f, "utf8") });
-    expect(choosePack(input, {}).id).toBe(id);
+    expect(choosePacks(input, {})[0].id).toBe(id);
   }
 });
 
-test("choosePack: Chinese text picks prose-zh", () => {
+test("choosePacks: Chinese text picks prose-zh", () => {
   const input = loadText({ path: "note.md", text: "部署分三步。首先备份数据库，然后停止旧版本的服务，最后启动新版本并检查日志。" });
-  expect(choosePack(input, {}).id).toBe("prose-zh");
+  expect(choosePacks(input, {})[0].id).toBe("prose-zh");
 });
 
-test("choosePack: Japanese text picks prose-ja", () => {
+test("choosePacks: Japanese text picks prose-ja", () => {
   const input = loadText({ path: "note.md", text: "デプロイは三段階です。まずデータベースをバックアップし、次に古いサービスを止め、最後に新しい版を起動します。" });
-  expect(choosePack(input, {}).id).toBe("prose-ja");
+  expect(choosePacks(input, {})[0].id).toBe("prose-ja");
 });
 
 test("detectLanguage: ja needs 15% kana and 35% Han plus kana", () => {

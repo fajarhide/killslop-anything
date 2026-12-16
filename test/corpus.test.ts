@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { choosePack } from "../src/core/choose";
+import { choosePacks } from "../src/core/choose";
 import { check } from "../src/core/run";
 import { loadText } from "../src/loaders/text";
 
@@ -15,7 +15,7 @@ for (const dir of Object.keys(PACK)) {
       const path = join(ROOT, dir, f);
       const kind = dir === "commit" ? "git-message" : "text";
       const input = loadText({ path, text: readFileSync(path, "utf8"), kind });
-      const pack = choosePack(input, {});
+      const pack = choosePacks(input, {})[0];
       expect(pack.id).toBe(PACK[dir]);
       const bad = check(input, [pack]).filter((x) => x.severity !== "info").map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
       expect(bad).toEqual([]);
@@ -25,7 +25,7 @@ for (const dir of Object.keys(PACK)) {
       test(`clean corpus ${dir}/${f} has no findings at all`, () => {
         const path = join(ROOT, dir, f);
         const input = loadText({ path, text: readFileSync(path, "utf8"), kind: "text" });
-        const hits = check(input, [choosePack(input, {})]).map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
+        const hits = check(input, [choosePacks(input, {})[0]]).map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
         expect(hits).toEqual([]);
       });
   }
@@ -40,7 +40,7 @@ for (const lang of LANGS) {
       const path = join(ROOT, "code", lang, f);
       // No kind: the extension picks the language.
       const input = loadText({ path, text: readFileSync(path, "utf8") });
-      const pack = choosePack(input, {});
+      const pack = choosePacks(input, {})[0];
       expect(pack.id).toBe(PACK.code);
       const bad = check(input, [pack]).filter((x) => x.severity !== "info").map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
       expect(bad).toEqual([]);

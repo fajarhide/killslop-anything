@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { choosePack } from "../src/core/choose";
+import { choosePacks } from "../src/core/choose";
 import { applyFixes } from "../src/core/fix";
 import { check } from "../src/core/run";
 import { detectLanguage } from "../src/lang";
@@ -19,7 +19,7 @@ It is not just a logger, it is a platform. Let us dive in.
 
 test("a balanced English and Chinese file stays on prose-en and keeps its English findings", () => {
   const input = loadText({ path: "README.md", text: BILINGUAL });
-  const pack = choosePack(input, {});
+  const pack = choosePacks(input, {})[0];
   expect(pack.id).toBe("prose-en");
   const found = check(input, [pack]);
   expect(found.some((x) => x.severity === "error")).toBe(true);

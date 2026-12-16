@@ -26,8 +26,9 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `commit`: Commit messages
 - `pr`: PR bodies
 - `code`: Source code comments and leftovers
+- `ui`: Web UI
 
-The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language.
+The CLI picks the packs for each input: `--pack` wins and gives one, git messages get `commit`, UI files (.css .scss .html .htm .vue .svelte .astro) get `ui`, .jsx and .tsx get both `code` and `ui` with one result per pack, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language.
 
 ## Pack prose-en
 
@@ -337,3 +338,12 @@ Per rule:
 | `code.emoji-output` | warn | Emoji in program output is decoration; it breaks on plain terminals and in logs, and reads as generated. | Print words: `done`, `failed`, or a plain status prefix. |
 | `code.tf-restating-description` | warn | A description that only spells out the variable name tells the reader nothing the name did not. | Say what the value is for, what it affects, or which values are valid. |
 | `code.ts-escape-hatch` | info | @ts-ignore, @ts-nocheck and `as any` switch off the checks TypeScript is there for. | Fix the type, narrow it, or use @ts-expect-error with the reason. |
+
+## Pack ui
+
+### Rewrite recipe: web UI
+
+Placeholder; the full recipe lands with the ui rules.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |

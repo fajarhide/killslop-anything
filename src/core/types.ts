@@ -3,7 +3,7 @@ import type { Lang } from "../loaders/source/langs";
 export type Severity = "error" | "warn" | "info";
 
 // Release 1 reads only text and git messages; the rest are declared so later packs plug in.
-export type InputKind = "text" | "git-message" | "source" | "page" | "diagram" | "timeline" | "dom" | "model-output";
+export type InputKind = "text" | "git-message" | "source" | "markup" | "page" | "diagram" | "timeline" | "dom" | "model-output";
 
 export type Location =
   | { kind: "text"; line: number; col: number; endLine: number; endCol: number; offset: number; endOffset: number }
@@ -13,7 +13,7 @@ export type Location =
   | { kind: "time"; path: string; startMs: number; endMs: number };
 
 export interface TextInput {
-  kind: "text" | "git-message" | "source";
+  kind: "text" | "git-message" | "source" | "markup";
   path?: string;
   text: string;
   format: "plain" | "markdown";

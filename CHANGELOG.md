@@ -4,13 +4,14 @@
 
 The `ui` pack: the stock look of generated web pages, in CSS, Tailwind classes and markup.
 
-- `.css`, `.scss`, `.html`, `.htm`, `.vue`, `.svelte` and `.astro` files now go to the `ui` pack. Before 0.6.0 a file named on the command line was checked as prose, and a directory walk skipped them; `--pack prose-en` (or another prose pack) still checks one as prose. `.jsx` and `.tsx` files now run both `code` and `ui`. `--pack` still forces one pack.
+- `.css`, `.scss`, `.html`, `.htm`, `.vue`, `.svelte` and `.astro` files now go to the `ui` pack. Before 0.6.0 a file named on the command line was checked as prose, and a directory walk skipped them; `--pack prose-en` (or another prose pack) still checks one as prose. A dash in the copy of an `.html` or `.vue` file was a prose `error` and made `check` exit 1; with `ui` it is not reported, so the same run exits 0. `.jsx` and `.tsx` files now run both `code` and `ui`. `--pack` still forces one pack.
 - JSON output has one entry per file and pack, so a `.tsx` path appears twice. The entry shape is unchanged. This changes what a JSON consumer can expect, and it ships in a minor version because the project is before 1.0.
 - 18 rules. 17 are `info`: `purple-gradient`, `gradient-text`, `glow-shadow`, `cream-terracotta`, `middle-dot-meta`, `spaced-dash-label`, `glass-stack`, `eyebrow-caps`, `hero-pill`, `arrow-buttons`, `icon-card-grid`, `uniform-card-kit`, `emoji-icons`, `stat-banner`, `fake-terminal`, `placeholder-people` and `sparkle-icons`. `ui.cluster` is the one `warn`: it fires when a file has at least 4 distinct `ui` rules and one of them is strong. No `ui` rule has a fix.
 - The ui score is 0 unless `ui.cluster` fires, and then `min(100, 20 * D)` with D the distinct rules in the cluster. `info` notes never raise it, so `--max-score` and the Action's `fail-on: score` keep passing on stock templates.
-- Colour, font and icon lists sit in one data file, each entry with its source and date.
-- `killslop shot <before> <after>` renders two HTML files or URLs, writes `before.png`, `after.png` and `compare.png`, and reports text below WCAG AA contrast as `info`. It needs Playwright, which is not a dependency; without it `shot` prints the install command and exits 2.
+- Colour, icon and placeholder-name lists sit in one data file, each entry with its source and date.
+- `killslop shot <before> <after>` renders two HTML files or URLs, writes `before.png`, `after.png` and `compare.png`, and reports text below WCAG AA contrast as `info`. It needs Playwright, which is not a dependency; without it `shot` prints the install command and exits 2. Under `npx` or a global install it also finds Playwright installed in the current project.
 - Tested on 43 human-made UI files from 7 projects, all committed before 2021-06-29, and on 27 stock template files from Bootstrap, Start Bootstrap, Flowbite, Tailwind Labs and shadcn/ui. Both sets get zero `warn` and `error` and a ui score of 0.
+- Directory walks now skip `coverage/` and `*.min.css` and `*.min.html` files, for every pack.
 - `showcase/ui/1`: a landing page before and after, drawn in `assets/compare-ui.png`.
 
 ## 0.5.0

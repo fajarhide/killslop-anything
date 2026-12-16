@@ -4,22 +4,22 @@ killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: Eng
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
-## Why five areas are not out yet
+## Why the other areas are not out yet
 
-Five of the ten areas are out after 0.3.0. Each of the other five needs something the released packs did not have to build:
+After 0.6.0, releases 1 and 2 are complete, along with Chinese and Japanese prose and the GitHub Action from release 3. Each area still left (docs, diagrams, the model leaderboard, the web demo, the browser extension, motion and video) needs something the released packs did not have to build:
 
-- **A different parser.** Prose is lines of text. Code needs a syntax tree per language, UI needs CSS and markup, diagrams need a graph, video needs a timeline.
-- **A renderer for the before and after.** A text diff is enough for prose. UI, diagrams and video only make sense as two screenshots, two images or two clips, which means a headless browser or a render step.
+- **A different parser.** Docs need structure rules across a page or a folder, diagrams need a graph, video needs a timeline.
+- **A renderer for the before and after.** A text diff is enough for prose. Diagrams and video only make sense as two images or two clips, which means a render step like the headless browser behind `killslop shot`.
 - **Money or a review process.** The model leaderboard pays for API calls on every run. The web demo needs hosting and a quota. The browser extension goes through store review.
 - **Its own rules, fixtures and clean corpus.** Every pack has to meet the same precision bar as release 1 before it ships, and that is most of the work.
 
-Shipping all ten at once would have meant ten thin packs, which the design lists as an anti-goal.
+Shipping every area at once would have meant thin packs, which the design lists as an anti-goal.
 
 ## The bar every pack has to meet
 
 - Each rule has at least one sample it must flag and one near miss it must leave alone.
 - A corpus of plain, well-made work in that area (edited prose, clean code, designed pages) produces zero `error` and `warn` findings.
-- Each pack has two or three before and after pairs in `showcase/`, and CI checks that every "after" scores lower than its "before".
+- Each pack has two or three before and after pairs in `showcase/` (`ui` ships one, a full landing page), and CI checks that every "after" scores lower than its "before".
 - The CLI stays light. Heavy tools (a browser, a renderer) are optional and only load for the packs that need them.
 
 ## 0.1.x: finish release 1

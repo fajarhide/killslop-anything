@@ -18,7 +18,7 @@ This page is a machine-assisted translation, and native review and PRs are welco
 
 <p align="center"><img src="assets/poster.png" width="840" alt="修改前：showcase/prose-en/2/before.md 得分 100，11 处问题已高亮并编号。修改后：重写版本得分 0，11 处问题全部修好。右侧是 killslop-anything 字标和说明：找出 AI 腔，改掉它，展示差异。109 条规则，覆盖英文、印尼文、中文和日文文章、提交信息、PR、代码和网页界面。跳过代码块、行内代码和网址。用前后差异和得分证明修改有效。npx killslop-anything check README.md"></p>
 
-killslop-anything 检查英文、印尼文和中文文章、提交信息和 PR 描述，找出让文字读起来像机器写的说法：`值得注意的是`、`首先` `其次` `最后`、结尾的 `希望这些内容对你有帮助`、英文的 `delve` 和 `Great question!`、滥用的破折号。从 0.2.0 起，它还检查 AI 助手在源代码里留下的注释和残留，支持 Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform。从 0.3.0 起支持中文，简体和繁体都能检查。从 0.5.0 起支持面向博客和文档的日文：`近年、〜が注目を集めています`、`重要な役割を果たします`、结尾的 `いかがでしたか？`。从 0.6.0 起检查网页界面源码（CSS、Tailwind 类名、HTML、JSX、Vue 和 Svelte），找出生成式落地页的默认样式：紫色渐变、渐变文字、标题上方的公告胶囊、一排相同的图标卡片。每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
+killslop-anything 检查英文、印尼文和中文文章、提交信息和 PR 描述，找出让文字读起来像机器写的说法：`值得注意的是`、`首先` `其次` `最后`、结尾的 `希望这些内容对你有帮助`、英文的 `delve` 和 `Great question!`、滥用的破折号。从 0.2.0 起，它还检查 AI 助手在源代码里留下的注释和残留，支持 Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform。从 0.3.0 起支持中文，简体和繁体都能检查。从 0.5.0 起支持面向博客和文档的日文：`近年、〜が注目を集めています`、`重要な役割を果たします`、结尾的 `いかがでしたか？`。从 0.6.0 起检查网页界面源码（CSS、Tailwind 类名、HTML、JSX、TSX、Vue、Svelte 和 Astro），找出生成式落地页的默认样式：紫色渐变、渐变文字、标题上方的公告胶囊、一排相同的图标卡片。每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
 
 [快速开始](#快速开始) · [示例](#前后对比) · [命令](#命令) · [在 CI 中使用](#在-ci-中使用) · [智能体技能](#智能体技能) · [规则](#规则) · [常见问题](#常见问题) · [路线图](#路线图) · [更新日志](CHANGELOG.md)
 
@@ -71,7 +71,9 @@ draft.md: score 100 (prose-zh, 12 findings)
 
 ### 网页界面
 
-<p align="center"><img src="assets/compare-ui.png" width="100%" alt="落地页修改前后对比，用 killslop shot 渲染。修改前：深色页面，紫到粉的渐变、渐变标题文字、公告胶囊、三个带箭头的按钮、一排大数字和六张相同的玻璃卡片，配闪光和火箭图标；ui 得分 100，44 处问题，其中一条是 ui.cluster 警告。修改后：布局和文案不变，浅蓝的港口海图底色、深蓝标题、一个黄色主按钮、其他操作改成普通链接、数字写进一句注明来源的话、功能画成浮动码头两侧的泊位；ui 得分 0，没有问题。差异：score 100 -> 0 (44 findings fixed)。"></p>
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="落地页修改前后对比，用 killslop shot 渲染。修改前：深色页面，紫到粉的渐变、渐变标题文字、公告胶囊、三个带箭头的按钮、一排大数字和六张相同的玻璃卡片，配闪光和火箭图标；ui 得分 100，44 处问题，其中一条是 ui.cluster 警告。修改后：文案不变，浅蓝的港口海图底色、深蓝标题、一个黄色主按钮，其他操作改成普通链接；标题旁是 Pontoon A 的泊位图，数字写进两条码头棕色线之间的一句普通的话，下面是泊位规划面板、潮汐表和四个以棕色线分隔的功能；ui 得分 0，没有问题。差异：score 100 -> 0 (44 findings fixed)。"></p>
+
+修改后的页面依照 [showcase/ui/1/DESIGN.md](showcase/ui/1/DESIGN.md)，这是为这个虚构品牌写的简短设计说明。
 
 <details>
 <summary>更多示例：印尼文和日文文章、PR 描述、项目 README、Go 和 Terraform</summary>
@@ -223,7 +225,7 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 ## 工作原理
 
-<p align="center"><img src="assets/how-it-works.svg" width="900" alt="killslop-anything 的工作流程。输入的文本或 git 提交信息经过四步：1 Mask 遮住代码块、行内代码、网址和 HTML 注释。2 Check 选定一个规则包，按每 1000 词给出 0 到 100 的得分。3 Fix 应用安全的机械替换，或由你的智能体按规则包的改写指南只重写被标出的片段。输出统一格式的 diff 和得分变化。"></p>
+<p align="center"><img src="assets/how-it-works.svg" width="900" alt="killslop-anything 的工作流程。输入的文本或 git 提交信息经过四步：1 Mask 遮住代码块、行内代码、网址和 HTML 注释。2 Check 为输入选定规则包（.tsx 文件同时用 code 和 ui），按每 1000 词给出 0 到 100 的得分。3 Fix 应用安全的机械替换，或由你的智能体按规则包的改写指南只重写被标出的片段。输出统一格式的 diff 和得分变化。"></p>
 
 1. 遮盖：代码、网址、链接目标和 HTML 注释在原位置被清空，所以行号和列号保持准确。
 2. 选定规则包：`--pack` 优先；git 提交信息用 `commit`；界面文件用 `ui`；`.jsx` 和 `.tsx` 用 `code` 和 `ui`；其他源文件按扩展名用 `code`；其他文本由语言检测选 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。

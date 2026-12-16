@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { check } from "../../src/core/run";
+import { loadText } from "../../src/loaders/text";
+import { ui } from "../../src/packs/ui";
 import { scanUi } from "../../src/packs/ui/scan";
 
 // One 300k-character line: every scanner must stay a single forward pass, unclosed input ends at EOF.
@@ -16,5 +19,28 @@ for (const [name, path, text] of CASES)
   test(`scanUi reads a ${text.length}-char line (${name}) in under 1s`, () => {
     const start = performance.now();
     scanUi(text + "\n", path);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+// TSX generics, <T, with no closing ">": the tag reader must not run to EOF for each one.
+test("scanUi reads 300k chars of unclosed TSX generics in under 1s", () => {
+  const text = "const f = <T,".repeat(N / 13) + "\n";
+  const start = performance.now();
+  scanUi(text, "long.tsx");
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
+// The structure rules walk siblings and descendants; deep nesting must stay linear through check.
+const CHECK_CASES: Array<[string, string, string]> = [
+  ["nested grids", "grid.html", '<div class="grid grid-cols-3">'.repeat(N / 30)],
+  ["nested dots", "dots.html", '<span class="rounded-full bg-red-500">'.repeat(N / 38)],
+  ["nested jsx grids", "grid.tsx", 'x = <div className="grid grid-cols-3">'.repeat(N / 38)],
+];
+
+for (const [name, path, text] of CHECK_CASES)
+  test(`ui pack checks a ${text.length}-char line (${name}) in under 1s`, () => {
+    const input = loadText({ path, text: text + "\n" });
+    const start = performance.now();
+    check(input, [ui]);
     expect(performance.now() - start).toBeLessThan(1000);
   });

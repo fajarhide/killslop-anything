@@ -305,7 +305,7 @@ Density rules fire only when a file has at least 3 matches and at least 4 per 1,
 | `prose.ja.seo-closer` | `info` | no | Paragraph opening `いかがでしたか？` |
 | `prose.ja.era-opener` | `info` | no | Paragraph opening `現代社会において`, `近年…が注目を集めています` |
 | `prose.ja.first-second-last` | `info` | no | `まず`, `次に`, `最後に` scaffold in one paragraph |
-| `prose.ja.stock-phrase` | `info` | no | `と言えるでしょう`, `重要なのは`, `注目すべきは`, `結論として`, `総じて` (density) |
+| `prose.ja.stock-phrase` | `info` | no | `と言えるでしょう`, `と言えます`, `重要なのは`, `注目すべきは`, `することが大切です`, `結論として`, `総じて` (density) |
 | `prose.ja.inflated-significance` | `info` | no | `重要な役割を果たす`, `欠かせない存在`, `大きな可能性を秘めている`, `不可欠です` (density) |
 | `prose.ja.not-but` | `info` | no | `単なるXではなくY`, `XではなくYこそ`, `というよりも` (density) |
 | `prose.ja.connector-opener` | `info` | no | 3 or more paragraphs, and at least 40% of them, open with `さらに`, `加えて`, `一方で`, `そのため`, `結論として`, `総じて`, `また、` |

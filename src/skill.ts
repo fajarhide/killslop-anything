@@ -47,6 +47,8 @@ Use these steps when asked to clean up AI-sounding prose, a commit message, a PR
 ${loop("in `skill/killslop/SKILL.md`")}
 
 List every rule with \`npx killslop-anything rules\`, or one pack with \`--pack <id>\` (${packs.map((p) => p.id).join(", ")}).
+
+Inside a checkout of this repo, \`npx killslop-anything\` (or \`@<version>\` equal to the checkout's version) runs the checkout itself, not the npm package, and fails with \`killslop: command not found\` until it is built. There, run \`bun run build\` and use \`node dist/cli.js\` instead.
 `;
   return { skill, agents };
 }

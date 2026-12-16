@@ -306,7 +306,7 @@ Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan mini
 | `prose.ja.seo-closer` | `info` | tidak | Paragraf yang dibuka `いかがでしたか？` |
 | `prose.ja.era-opener` | `info` | tidak | Paragraf yang dibuka `現代社会において` atau `近年…が注目を集めています` |
 | `prose.ja.first-second-last` | `info` | tidak | Rangka `まず`, `次に`, `最後に` dalam satu paragraf |
-| `prose.ja.stock-phrase` | `info` | tidak | `と言えるでしょう`, `重要なのは`, `注目すべきは`, `結論として`, `総じて` (kepadatan) |
+| `prose.ja.stock-phrase` | `info` | tidak | `と言えるでしょう`, `と言えます`, `重要なのは`, `注目すべきは`, `することが大切です`, `結論として`, `総じて` (kepadatan) |
 | `prose.ja.inflated-significance` | `info` | tidak | `重要な役割を果たす`, `欠かせない存在`, `大きな可能性を秘めている`, `不可欠です` (kepadatan) |
 | `prose.ja.not-but` | `info` | tidak | `単なるXではなくY`, `XではなくYこそ`, `というよりも` (kepadatan) |
 | `prose.ja.connector-opener` | `info` | tidak | 3 paragraf atau lebih, dan minimal 40% dari semua paragraf, dibuka `さらに`, `加えて`, `一方で`, `そのため`, `結論として`, `総じて`, `また、` |

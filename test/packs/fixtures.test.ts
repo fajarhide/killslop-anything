@@ -19,7 +19,9 @@ function fixtureDir(ruleId: string): string | undefined {
 function load(pack: Pack, dir: string, file: string) {
   // Source fixtures get their language from the file extension.
   const kind = pack.inputKinds.includes("source") ? undefined : pack.inputKinds.includes("text") ? "text" : "git-message";
-  return loadText({ path: join(dir, file), text: readFileSync(join(dir, file), "utf8"), kind });
+  // ui fixtures load under their bare name: ui.placeholder-people skips any path under a fixtures directory.
+  const path = pack.id === "ui" ? file : join(dir, file);
+  return loadText({ path, text: readFileSync(join(dir, file), "utf8"), kind });
 }
 
 const seen = new Set<string>();

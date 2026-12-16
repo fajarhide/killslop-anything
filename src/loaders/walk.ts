@@ -6,7 +6,7 @@ import { EXT } from "./source/index";
 import { UI_EXT } from "./text";
 
 const MARKDOWN = new Set([".md", ".mdx", ".markdown"]);
-const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", ".terraform"]);
+const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", "coverage", ".terraform"]);
 const GENERATED = /Code generated.*DO NOT EDIT|@generated/is;
 
 export const skipDir = (n: string) => n.startsWith(".") || SKIP_DIRS.has(n);
@@ -37,7 +37,7 @@ function walk(dir: string): string[] {
 }
 
 function isGenerated(path: string): boolean {
-  if (/\.min\.js$|\.pb\.go$/.test(path)) return true;
+  if (/\.min\.(?:js|css|html)$|\.pb\.go$/.test(path)) return true;
   try {
     const fd = openSync(path, "r");
     try {

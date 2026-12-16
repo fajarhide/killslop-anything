@@ -42,6 +42,12 @@ test("drops minified and generated files", () => {
   expect(names(d, expandPaths([d], "/"))).toEqual(["ok.go"]);
 });
 
+test("drops minified CSS and HTML and a coverage directory", () => {
+  const d = tree({ "a.css": "", "a.min.css": "", "p.html": "", "p.min.html": "", "coverage/lcov-report/index.html": "", "coverage/x.ts": "" });
+  expect(names(d, expandPaths([d], "/"))).toEqual(["a.css", "p.html"]);
+  expect(names(d, expandPaths([d], "/", getPack("ui")))).toEqual(["a.css", "p.html"]);
+});
+
 test("--pack code keeps only source; a prose pack keeps only markdown and text", () => {
   const d = tree({ "a.go": "", "r.md": "", "n.txt": "" });
   expect(names(d, expandPaths([d], "/", getPack("code")))).toEqual(["a.go"]);

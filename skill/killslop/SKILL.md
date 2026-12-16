@@ -347,3 +347,11 @@ Placeholder; the full recipe lands with the ui rules.
 
 | Rule | Severity | Why it reads as slop | Fix |
 | --- | --- | --- | --- |
+| `ui.purple-gradient` | info | A purple, violet or indigo gradient into pink, blue or cyan is the most repeated default treatment on landing pages. | Use the brand's own colour as a flat fill, or a gradient between two tones of it; keep gradients for one deliberate spot. |
+| `ui.gradient-text` | info | Text clipped to a gradient background is a stock hero treatment, and it lowers contrast at the gradient's light end. | Set the heading in one solid colour; carry emphasis with weight, size or a single accent word. |
+| `ui.glow-shadow` | info | A saturated shadow with no offset reads as a neon glow, a default decoration on cards and buttons. | Use a neutral shadow with a small downward offset to show elevation, or a border; keep any glow for one focal element. |
+| `ui.cream-terracotta` | info | A warm cream ground with a terracotta or clay accent is the 2026 default palette that vendor design guidance names. | Pick the palette from the subject (its materials, photos or existing brand) and move away from the stock warm pair. |
+| `ui.middle-dot-meta` | info | Three or more items joined with spaced middle dots ('A · B · C') is template chrome that vendor design guidance names. | Give each item its own element with a label, or keep the one item the reader needs; use a list where order matters. |
+| `ui.spaced-dash-label` | info | A label built as 'WORD, spaced dash, fragment' is template chrome that vendor design guidance names. | Write the label as a short sentence, or split it into a small heading and a line of text. |
+| `ui.emoji-icons` | info | An emoji in front of every heading, list item, nav link or button stands in for an icon set and renders differently on every platform. | Use one icon set drawn for the interface, or drop the icon when the text already says it. |
+| `ui.placeholder-people` | info | Stock demo names and 555 numbers left in shipped UI tell the reader the content is filler. | Use the real content, or a placeholder that clearly reads as one (a grey block, 'Your name'), and keep demo data in stories and fixtures. |

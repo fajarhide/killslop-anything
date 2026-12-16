@@ -121,6 +121,9 @@ function isGlow(layer: string): boolean {
 
 const SHADOW_CLS = /^shadow-([a-z]+-\d{2,3}(?:\/\d{1,3})?)$/;
 
+/** Glow findings with zero offset (CSS or `shadow-[0_0_...]`). Only these count as strong for ui.cluster: a colour class like `shadow-cyan-500/50` next to `shadow-lg` is in Tailwind's own docs. */
+export const zeroOffsetGlows = new WeakSet<Finding>();
+
 const glowShadow = uiRule(
   {
     id: "ui.glow-shadow", name: "coloured glow shadow", severity: "info",
@@ -135,7 +138,12 @@ const glowShadow = uiRule(
         const color = m && parseColor(m[1]!);
         if (color && chroma(color) >= MIN_CHROMA) out.push(finding(r, input, ...c.span));
       }
-    for (const d of doc.decls) if (d.prop.toLowerCase() === "box-shadow" && shadowLayers(d.value).some(isGlow)) out.push(declFinding(input, r, d));
+    for (const d of doc.decls)
+      if (d.prop.toLowerCase() === "box-shadow" && shadowLayers(d.value).some(isGlow)) {
+        const f = declFinding(input, r, d);
+        zeroOffsetGlows.add(f);
+        out.push(f);
+      }
     return out;
   },
 );

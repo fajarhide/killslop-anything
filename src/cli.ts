@@ -124,8 +124,10 @@ function readFilesFrom(list: string, pack?: Pack): { paths: string[]; ranges: Ma
 
 function inRanges(f: Finding, r: Ranges | undefined): boolean {
   if (!r) return true;
+  const inside = (line: number) => r.some(([a, b]) => line >= a && line <= b);
+  if (f.contributors) return f.contributors.some((c) => inside(c.line));
   const line = "line" in f.location ? f.location.line : undefined;
-  return line === undefined || r.some(([a, b]) => line >= a && line <= b);
+  return line === undefined || inside(line);
 }
 
 // A file that cannot be read is reported and skipped, so one binary file does not hide the others.

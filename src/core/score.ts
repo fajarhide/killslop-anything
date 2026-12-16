@@ -30,8 +30,11 @@ export function wordCount(text: string): number {
 // The ui pack scores only a cluster: 20 per distinct other ui rule, so lone info findings stay at 0.
 export function score(findings: Finding[], input: Input, packId?: string): number {
   if (packId === "ui") {
-    if (!findings.some((f) => f.ruleId === "ui.cluster")) return 0;
-    return Math.min(100, 20 * new Set(findings.filter((f) => f.ruleId.startsWith("ui.") && f.ruleId !== "ui.cluster").map((f) => f.ruleId)).size);
+    const cluster = findings.find((f) => f.ruleId === "ui.cluster");
+    if (!cluster) return 0;
+    // D comes from the cluster's own contributors when it has them, so a line range that keeps the cluster keeps its score.
+    const ids = cluster.contributors?.map((c) => c.ruleId) ?? findings.map((f) => f.ruleId);
+    return Math.min(100, 20 * new Set(ids.filter((id) => id.startsWith("ui.") && id !== "ui.cluster")).size);
   }
   const sum = findings.reduce((s, f) => s + WEIGHT[f.severity], 0);
   const words = Math.max(WORD_FLOOR, wordCount(input.kind === "source" ? input.text : input.masked));

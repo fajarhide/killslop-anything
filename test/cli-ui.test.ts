@@ -104,3 +104,13 @@ test("ui score: a cluster gives 20 per distinct rule, capped at 100", () => {
   expect(score([cluster, ui("ui.a"), ui("ui.b"), ui("ui.c"), ui("ui.d"), ui("ui.e")], css, "ui")).toBe(100);
   expect(score([cluster, ui("ui.a"), ui("ui.b"), ui("ui.c"), ui("ui.d"), ui("ui.e"), ui("ui.f")], css, "ui")).toBe(100);
 });
+
+test("check --max-score 30 on a .tsx with only ui info findings exits 0 and the ui score is 0", () => {
+  const tsx = 'export const Hero = () => <h1 className="bg-gradient-to-r from-violet-600 to-pink-500 p-8">Hello</h1>;\n';
+  const d = dir({ "a.tsx": tsx });
+  const j = JSON.parse(run(["check", "--json", join(d, "a.tsx")]).out);
+  const entry = j.find((e: { pack: string }) => e.pack === "ui");
+  expect(entry.findings.map((f: { ruleId: string }) => f.ruleId)).toEqual(["ui.purple-gradient"]);
+  expect(entry.score).toBe(0);
+  expect(run(["check", "--max-score", "30", join(d, "a.tsx")]).code).toBe(0);
+});

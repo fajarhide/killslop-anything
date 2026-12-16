@@ -33,6 +33,8 @@ export interface Finding {
   location: Location;
   match: string;
   fix?: Fix;
+  /** The findings a cluster finding is built from, so a line range can keep it when it touches any of them. */
+  contributors?: Array<{ ruleId: string; line: number }>;
 }
 
 export interface Rule {

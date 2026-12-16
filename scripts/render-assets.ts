@@ -14,6 +14,11 @@
 // Chinese samples also need NotoSansSC.ttf (ofl/notosanssc, the variable font) there as the CJK fallback,
 // and Japanese samples NotoSansJP.ttf (ofl/notosansjp, the variable font).
 // The fonts are only used for rendering and are not committed.
+//
+// A showcase/ui/<n>/ pair is drawn as two screenshots: each .tsx default export is rendered to HTML
+// with React, styled with Tailwind v3 and shot with `killslop shot`. That path needs react, react-dom,
+// lucide-react, tailwindcss@3 and playwright installed with `npm i --no-save` in the checkout; none
+// of them is a dependency of the package.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -38,6 +43,7 @@ const NAMED: Record<string, { out: string; title: string }> = {
   "code/1": { out: "compare-code.png", title: "Source code comments, before and after" },
   "prose-zh/1": { out: "compare-zh.png", title: "Chinese prose, before and after" },
   "prose-ja/1": { out: "compare-ja.png", title: "Japanese prose, before and after" },
+  "ui/1": { out: "compare-ui.png", title: "Web UI, before and after" },
 };
 const PACK_TITLE: Record<string, string> = {
   "prose-en": "English prose",
@@ -47,6 +53,7 @@ const PACK_TITLE: Record<string, string> = {
   commit: "Commit message",
   pr: "PR body",
   code: "Source code",
+  ui: "Web UI",
 };
 const POSTER_SAMPLE = "prose-en/2";
 
@@ -156,9 +163,27 @@ function legend(findings: Finding[]): string {
     .join("");
 }
 
+// UI findings come in dozens, so each rule shows its count instead of a badge per finding.
+function countLegend(findings: Finding[]): string {
+  const counts = new Map<string, number>();
+  for (const f of byPosition(findings)) counts.set(f.ruleId, (counts.get(f.ruleId) ?? 0) + 1);
+  // The cluster is the one warn, so it leads.
+  return [...counts]
+    .sort(([a], [b]) => Number(b === "ui.cluster") - Number(a === "ui.cluster"))
+    .map(([rule, n]) => `<div class="row"><span class="nums"><span class="n">${n}</span></span><code>${esc(rule.replace(/^ui\./, ""))}</code></div>`)
+    .join("");
+}
+
+// The PNG size goes into the tag so the page height is right before the image loads.
+function shotImg(png: string): string {
+  const buf = readFileSync(png);
+  return `<img src="file://${png}" width="${buf.readUInt32BE(16)}" height="${buf.readUInt32BE(20)}" style="display:block;width:100%;height:auto" alt="">`;
+}
+
 const plural = (n: number) => `${n} finding${n === 1 ? "" : "s"}`;
 
-function compareHtml(s: Sample, title: string): string {
+// shots holds the before and after screenshots for a ui sample, which replace the marked text.
+function compareHtml(s: Sample, title: string, shots?: { before: string; after: string }): string {
   const prose = s.pack.startsWith("prose-");
   const bodyClass = prose ? "sans" : "code";
   const { before, after } = s;
@@ -166,7 +191,7 @@ function compareHtml(s: Sample, title: string): string {
     <div class="doc">
       <div class="docbar"><span class="dots"><i></i><i></i><i></i></span><span class="path">${esc(side.path)}</span>
         <span class="count ${good ? "good" : "bad"}">${plural(side.result.findings.length)}</span></div>
-      <div class="body ${bodyClass}">${markText(side.text, side.result.findings, prose)}</div>
+      ${shots ? shotImg(good ? shots.after : shots.before) : `<div class="body ${bodyClass}">${markText(side.text, side.result.findings, prose)}</div>`}
     </div>`;
   return `
 <div class="canvas bg" id="root" style="width:100%">
@@ -177,7 +202,7 @@ function compareHtml(s: Sample, title: string): string {
       <div class="top"><span class="stamp bad">BEFORE · SCORE ${before.result.score}</span>
       ${doc(before, false)}</div>
       <div class="cmd">$ killslop check --pack ${esc(s.pack)} ${esc(before.path)}</div>
-      <div class="legend">${legend(before.result.findings)}</div>
+      <div class="legend">${(shots ? countLegend : legend)(before.result.findings)}</div>
     </div>
     <div class="card">
       <div class="top"><span class="stamp good">AFTER · SCORE ${after.result.score}</span>
@@ -219,11 +244,40 @@ function shoot(out: string, html: string, width: number, height: number | undefi
   console.log(`assets/${out}  ${width * scale}x${height * scale}`);
 }
 
-function renderCompare(key: string) {
+// Renders the before and after .tsx of a ui sample to HTML and shoots both with `killslop shot`.
+async function uiShots(s: Sample): Promise<{ before: string; after: string }> {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const dir = join(tmp, s.key.replace("/", "-"));
+  mkdirSync(dir);
+  const bodies: Record<string, string> = {};
+  for (const side of ["before", "after"] as const) {
+    const mod = await import(join(ROOT, s[side].path));
+    bodies[side] = renderToStaticMarkup(createElement(mod.default));
+    writeFileSync(join(dir, `${side}.body.html`), bodies[side]);
+  }
+  // The sans and serif stacks stand in for the fonts a real project would load.
+  const config = `module.exports = { content: [${JSON.stringify(join(dir, "*.body.html"))}], theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], serif: ["Charter", "Bitstream Charter", "Georgia", "serif"] } } } };`;
+  writeFileSync(join(dir, "tailwind.config.cjs"), config);
+  writeFileSync(join(dir, "in.css"), "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n");
+  const tw = spawnSync(join(ROOT, "node_modules/.bin/tailwindcss"), ["-c", join(dir, "tailwind.config.cjs"), "-i", join(dir, "in.css"), "-o", join(dir, "tw.css")], { encoding: "utf8" });
+  if (tw.status !== 0) throw new Error(`tailwindcss failed: ${tw.stderr || tw.error}`);
+  const style = fontCss + readFileSync(join(dir, "tw.css"), "utf8");
+  for (const side of ["before", "after"] as const)
+    writeFileSync(join(dir, `${side}.html`), `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${style}</style></head><body>${bodies[side]}</body></html>`);
+  run(["shot", join(dir, "before.html"), join(dir, "after.html"), "--out", dir, "--width", "1280", "--full-page"]);
+  return { before: join(dir, "before.png"), after: join(dir, "after.png") };
+}
+
+async function renderCompare(key: string) {
   const s = loadSample(key);
   const named = NAMED[key];
   const title = named?.title ?? `${PACK_TITLE[s.pack] ?? s.pack}, before and after`;
   const out = named?.out ?? `compare-${key.replace("/", "-")}.png`;
+  if (s.pack === "ui") {
+    shoot(out, page(compareHtml(s, title, await uiShots(s)), 1200), 1200, undefined, 2);
+    return;
+  }
   // Mono cards widen so lines up to about 75 columns keep their breaks (12.5px JetBrains Mono is 7.5px a column).
   const cols = Math.max(...[s.before.text, s.after.text].flatMap((t) => t.split("\n").map((l) => l.replace(/\t/g, "    ").length)));
   const width = s.pack.startsWith("prose-") ? 1200 : Math.min(1400, Math.max(1200, Math.ceil(2 * (cols * 7.5 + 96) + 110)));
@@ -257,7 +311,7 @@ function posterHtml(s: Sample, rules: number): string {
     <div class="eyebrow">Offline · deterministic · <b>zero model calls</b></div>
     <div style="font-size:52px;font-weight:800;line-height:1.04;letter-spacing:-0.035em">Find AI slop, fix it, <span class="lime">show the diff.</span></div>
     <div style="display:grid;gap:10px">
-      <div class="check"><span><b>${rules} rules</b> for English, Indonesian, Chinese and Japanese prose, commits, PRs and code</span></div>
+      <div class="check"><span><b>${rules} rules</b> for English, Indonesian, Chinese and Japanese prose, commits, PRs, code and web UI</span></div>
       <div class="check"><span><b>Skips</b> fenced code, inline code and URLs in prose</span></div>
       <div class="check"><span><b>Proves</b> the fix with a before and after diff and score</span></div>
     </div>
@@ -300,7 +354,7 @@ function avatarHtml(): string {
 
 try {
   const args = process.argv.slice(2).map((a) => a.replace(/^showcase\//, "").replace(/\/$/, ""));
-  for (const key of args.length ? args : Object.keys(NAMED)) renderCompare(key);
+  for (const key of args.length ? args : Object.keys(NAMED)) await renderCompare(key);
   if (!args.length) {
     const s = loadSample(POSTER_SAMPLE);
     shoot("poster.png", page(posterHtml(s, ruleCount()), 1280), 1280, 640, 2);

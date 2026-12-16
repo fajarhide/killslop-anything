@@ -10,7 +10,8 @@
 # - Clean set: every commit is dated before 2021-06-29, the day the GitHub Copilot
 #   preview opened, so no file can come from a code model.
 # - Template set: any date. A source is used only when its licence allows copying
-#   it as test data (MIT here); Tailwind UI and Flowbite Blocks are left out.
+#   it as test data (MIT, and CC BY 3.0 for Bootstrap's docs); Tailwind UI and
+#   Flowbite Blocks are left out.
 #
 # Needs git and curl.
 # Usage: scripts/fetch-ui-corpus.sh clean|template <out-dir> [work-dir]
@@ -42,8 +43,8 @@ vitejs/vite                  f3643d8e74db07a0c3014987e8c87d4fec31f5a9  packages/
 "
 
 TEMPLATE="
-twbs/bootstrap                         6e1f75f420f68e1d52733b8e407fc7c3766c9dba  site/content/docs/5.3/examples          ^(album|carousel|cover|dashboard|features|heroes|pricing|product)/index\.html$  8  MIT
-twbs/bootstrap                         6e1f75f420f68e1d52733b8e407fc7c3766c9dba  site/content/docs/5.3/examples          ^(carousel|cover|product)/[a-z]+\.css$  3  MIT
+twbs/bootstrap                         6e1f75f420f68e1d52733b8e407fc7c3766c9dba  site/content/docs/5.3/examples          ^(album|carousel|cover|dashboard|features|heroes|pricing|product)/index\.html$  8  MIT,CC-BY-3.0
+twbs/bootstrap                         6e1f75f420f68e1d52733b8e407fc7c3766c9dba  site/content/docs/5.3/examples          ^(carousel|cover|product)/[a-z]+\.css$  3  MIT,CC-BY-3.0
 StartBootstrap/startbootstrap-creative b1762d8c690a2379c078c776dc0830bdd81c6f55  .                                       ^(dist/index\.html|src/scss/sections/.*\.scss)$  3  MIT
 themesberg/tailwind-landing-page       3c1d9f3e574471fe9a6c0375439137068d5bdc33  .                                       ^index\.html$  1  MIT
 themesberg/flowbite-admin-dashboard    229df7ff25808ab2bbda65f03f2397a05f7b4288  content                                 ^(pages/pricing|authentication/sign-in|crud/products)\.html$  3  MIT

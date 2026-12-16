@@ -95,10 +95,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <p className="mx-auto max-w-6xl border-y-4 border-[#8c7b62] px-6 py-5 text-lg">
-        400+ marinas book 12K berths a week on Tideline, and uptime last year was 99.9%.
-      </p>
-
       <section id="features" className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-4xl font-extrabold tracking-tight">Everything your harbour office needs</h2>
         <div className="mt-8 grid grid-cols-12 gap-6">

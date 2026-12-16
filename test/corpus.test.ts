@@ -6,7 +6,7 @@ import { check } from "../src/core/run";
 import { loadText } from "../src/loaders/text";
 
 const ROOT = join(import.meta.dir, "corpus/clean");
-const PACK: Record<string, string> = { en: "prose-en", id: "prose-id", commit: "commit", zh: "prose-zh" };
+const PACK: Record<string, string> = { en: "prose-en", id: "prose-id", commit: "commit", zh: "prose-zh", ja: "prose-ja" };
 
 for (const dir of Object.keys(PACK)) {
   for (const f of readdirSync(join(ROOT, dir))) {
@@ -20,9 +20,9 @@ for (const dir of Object.keys(PACK)) {
       const bad = check(input, [pack]).filter((x) => x.severity !== "info").map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
       expect(bad).toEqual([]);
     });
-    // Chinese has no other clean check, so every prose-zh rule, info included, must stay silent.
-    if (dir === "zh")
-      test(`clean corpus zh/${f} has no findings at all`, () => {
+    // Chinese and Japanese have no other clean check, so every rule, info included, must stay silent.
+    if (dir === "zh" || dir === "ja")
+      test(`clean corpus ${dir}/${f} has no findings at all`, () => {
         const path = join(ROOT, dir, f);
         const input = loadText({ path, text: readFileSync(path, "utf8"), kind: "text" });
         const hits = check(input, [choosePack(input, {})]).map((x) => `${x.ruleId} ${JSON.stringify(x.match)}`);
@@ -52,6 +52,6 @@ test("corpus sizes meet the release bar", () => {
   expect(readdirSync(join(ROOT, "en")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "id")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "commit")).length).toBeGreaterThanOrEqual(20);
-  expect(readdirSync(join(ROOT, "zh")).filter((f) => f.endsWith(".md") && f !== "SOURCES.md").length).toBeGreaterThanOrEqual(20);
+  for (const dir of ["zh", "ja"]) expect(readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".md") && f !== "SOURCES.md").length).toBeGreaterThanOrEqual(20);
   for (const lang of LANGS) expect(readdirSync(join(ROOT, "code", lang)).length).toBeGreaterThanOrEqual(10);
 });

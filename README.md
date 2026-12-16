@@ -4,7 +4,7 @@
 
 Find AI slop in your writing, fix it, and prove the fix with a before and after.
 
-English · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh.md)
+English · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
 
 [![ci](https://img.shields.io/github/actions/workflow/status/fajarhide/killslop-anything/ci.yml?branch=main&style=flat-square&label=ci&labelColor=0b1220)](https://github.com/fajarhide/killslop-anything/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/killslop-anything?style=flat-square&color=b6ff3b&labelColor=0b1220&logo=npm&logoColor=white)](https://www.npmjs.com/package/killslop-anything)
@@ -13,9 +13,9 @@ English · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh.md)
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 77 rules for English, Indonesian and Chinese prose, commits, PRs and code. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 91 rules for English, Indonesian, Chinese and Japanese prose, commits, PRs and code. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
-killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Since 0.3.0 it checks Chinese prose too, in Simplified and Traditional characters: `值得注意的是`, `首先` `其次` `最后`, a closing `希望这些内容对你有帮助`. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
+killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Since 0.3.0 it checks Chinese prose too, in Simplified and Traditional characters: `值得注意的是`, `首先` `其次` `最后`, a closing `希望这些内容对你有帮助`. Since 0.5.0 it checks Japanese prose for blogs and docs: `近年、〜が注目を集めています`, `重要な役割を果たします`, a closing `いかがでしたか？`. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
 
 [Quick start](#quick-start) · [Examples](#before-and-after) · [Commands](#commands) · [Use it in CI](#use-it-in-ci) · [Agent skill](#agent-skill) · [Rules](#rules) · [FAQ](#faq) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -62,7 +62,7 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 <p align="center"><img src="assets/compare-code.png" width="100%" alt="TypeScript before and after. Before: score 100 with 11 findings (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). After: score 0 with 0 findings, the empty catch now rethrows anything but a missing file and the comments are gone or say why. Diff: score 100 -> 0 (11 findings fixed)."></p>
 
 <details>
-<summary>More examples: Indonesian and Chinese prose, PR body, project READMEs, Go and Terraform</summary>
+<summary>More examples: Indonesian, Chinese and Japanese prose, PR body, project READMEs, Go and Terraform</summary>
 
 ### Indonesian prose
 
@@ -71,6 +71,10 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 ### Chinese prose
 
 <p align="center"><img src="assets/compare-zh.png" width="100%" alt="Chinese prose before and after. Before: score 100 with 12 findings (emoji-heading, era-opener, inflated-significance, stock-phrase, first-second-last, assistant-leftover). After: score 0 with 0 findings, naming the two slow jobs, three workers and a 40 ms response at 1,000 requests. Diff: score 100 -> 0 (12 findings fixed)."></p>
+
+### Japanese prose
+
+<p align="center"><img src="assets/compare-ja.png" width="100%" alt="Japanese prose before and after. Before: score 78 with 14 findings (emoji-heading, era-opener, inflated-significance, first-second-last, stock-phrase, seo-closer, helpful-closer). After: score 0 with 0 findings, stating the three review rules and the drop from 8 to 3 production bugs a month. Diff: score 78 -> 0 (14 findings fixed)."></p>
 
 ### PR body
 
@@ -97,11 +101,12 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 | `prose-en` | English docs, READMEs, posts | 20 |
 | `prose-id` | Indonesian prose | 17 |
 | `prose-zh` | Chinese prose, Simplified and Traditional | 11 |
+| `prose-ja` | Japanese blog posts and docs | 14 |
 | `commit` | Git commit messages | 13 |
 | `pr` | Pull request descriptions | 10 |
 | `code` | Comments and leftovers in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform | 19 |
 
-The pack is picked for you: git messages get `commit`, source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en`, `prose-id` or `prose-zh` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
+The pack is picked for you: git messages get `commit`, source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
 
 Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does. In `.jsx` and `.tsx` files it fixes nothing and only reports, because the scanner does not read JSX text yet.
 
@@ -209,16 +214,16 @@ The agent runs `check`, rewrites only the flagged spans (code, URLs and quotes s
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="How killslop-anything works. Input text or git message goes through four steps: 1 Mask blanks out fenced code, inline code, URLs and HTML comments. 2 Check picks one pack (prose-en, prose-id, commit or pr) and scores 0 to 100 per 1,000 words. 3 Fix applies safe mechanical replacements or your agent rewrites only flagged spans using the pack recipe. Output renders a unified diff and score change."></p>
 
 1. **Mask**: code, URLs, link targets and HTML comments are blanked in place, so line and column numbers stay right.
-2. **Pick one pack**: `--pack` wins, git messages get `commit`, source files get `code` by extension, other text gets `prose-en`, `prose-id` or `prose-zh` from the language detector.
+2. **Pick one pack**: `--pack` wins, git messages get `commit`, source files get `code` by extension, other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` from the language detector.
 3. **Check and score**: each rule reports exact spans as `error`, `warn` or `info`, and the file gets a score per 1,000 words.
 4. **Fix or rewrite**: `fix` applies safe replacements; your agent handles phrasing and structure, then `diff` confirms the drop.
 
 ## Rules
 
-There are 77 unique rules: 47 from release 1, 19 in the `code` pack and 11 in `prose-zh`. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
+There are 91 unique rules: 47 from release 1, 19 in the `code` pack, 11 in `prose-zh` and 14 in `prose-ja`. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
 
 <details>
-<summary>All 77 rules by pack</summary>
+<summary>All 91 rules by pack</summary>
 
 #### `prose-en` (20 rules)
 
@@ -287,6 +292,29 @@ Density rules fire only when a file has at least 3 matches and the rate reaches 
 
 `prose-zh` has no dash `error`, because a double dash is standard Chinese punctuation. The rules were tuned on a clean corpus and still wait for a native reviewer.
 
+#### `prose-ja` (14 rules)
+
+Density rules fire only when a file has at least 3 matches and at least 4 per 1,000 words, both required. Japanese words are counted with `Intl.Segmenter`.
+
+| Rule ID | Severity | Autofix | Checks |
+| --- | --- | --- | --- |
+| `prose.ja.assistant-leftover` | `warn` | no | Chat replies left in the text: `もちろんです！` at a line start, `素晴らしい質問ですね`, `AI言語モデルとして`, `私の知識は…時点` |
+| `prose.ja.citation-artifact` | `warn` | yes | `?utm_source=chatgpt.com` in links and `turn0search0` citation tokens from a pasted chatbot answer |
+| `prose.ja.emoji-heading` | `warn` | no | Decorative emoji inside Markdown headings |
+| `prose.ja.helpful-closer` | `info` | no | A paragraph that ends with `参考になれば幸いです`, `お役に立てれば幸いです` or `ご不明な点があれば…` |
+| `prose.ja.seo-closer` | `info` | no | Paragraph opening `いかがでしたか？` |
+| `prose.ja.era-opener` | `info` | no | Paragraph opening `現代社会において`, `近年…が注目を集めています` |
+| `prose.ja.first-second-last` | `info` | no | `まず`, `次に`, `最後に` scaffold in one paragraph |
+| `prose.ja.stock-phrase` | `info` | no | `と言えるでしょう`, `重要なのは`, `注目すべきは`, `結論として`, `総じて` (density) |
+| `prose.ja.inflated-significance` | `info` | no | `重要な役割を果たす`, `欠かせない存在`, `大きな可能性を秘めている`, `不可欠です` (density) |
+| `prose.ja.not-but` | `info` | no | `単なるXではなくY`, `XではなくYこそ`, `というよりも` (density) |
+| `prose.ja.connector-opener` | `info` | no | 3 or more paragraphs, and at least 40% of them, open with `さらに`, `加えて`, `一方で`, `そのため`, `結論として`, `総じて`, `また、` |
+| `prose.ja.ending-repeat` | `info` | no | 4 or more sentences in a row in one paragraph with the same last 5 characters, such as `しています。` |
+| `prose.ja.dash-density` | `info` | no | Dashes as a rhythm habit; a run such as `――` counts once (density) |
+| `prose.ja.bold-label` | `info` | no | Lines that open with a bold label and a colon, such as `**場所：**` (density) |
+
+`prose-ja` has no dash `error`, because `――` is standard Japanese punctuation, and `いかがでしたか` is only `info`, because Japanese blogs used it long before AI. The rules were tuned on a clean corpus and still wait for a native reviewer.
+
 #### `commit` (13 rules) and `pr` (10 rules)
 
 | Rule ID | Severity | In `pr` | Checks |
@@ -339,9 +367,9 @@ Flagging good writing is worse than missing a tell, so when a rule and real writ
 
 | Check | Coverage | Bar |
 | --- | --- | --- |
-| Rule fixtures | 77 rules, 291 fixture files (`58` EN, `52` ID, `46` ZH, `25` commit, `110` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
-| Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits), 51 Chinese texts (`23` official, `20` docs, `8` literature) and 74 source files from 15 open-source projects, all from before 2022 | Zero `error` or `warn` findings; zero findings of any level for Chinese |
-| Showcase | 12 before and after pairs | Every "after" scores lower, with zero `error` findings |
+| Rule fixtures | 91 rules, 360 fixture files (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
+| Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits), 51 Chinese texts (`23` official, `20` docs, `8` literature), 35 Japanese texts (`27` docs and Wikipedia, `8` essays and laws) and 74 source files from 15 open-source projects, all from before 2022 | Zero `error` or `warn` findings; zero findings of any level for Chinese and Japanese |
+| Showcase | 14 before and after pairs | Every "after" scores lower, with zero `error` findings |
 
 Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source projects (three per language, at tags from before 2022). It reported zero `error` findings in all seven languages.
 
@@ -352,12 +380,12 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 - **Will `fix` touch my code blocks or URLs?** No. They are masked before any rule or fix runs.
 - **Will `fix` change my source code?** No. In source files it only deletes banner and end-marker comments and replaces dashes inside comments, and in `.jsx` and `.tsx` files it changes nothing. Everything else goes to your agent through the recipe.
 - **Why did `--pack commit` flag the first line of my PR description?** `commit` treats line 1 as a git subject line. Use `--pack pr` for PR bodies.
-- **The language guess is wrong on a short draft.** Pass `--pack prose-en`, `--pack prose-id` or `--pack prose-zh`. A mixed-language draft runs one prose pack, never both.
+- **The language guess is wrong on a short draft.** Pass `--pack prose-en`, `--pack prose-id`, `--pack prose-zh` or `--pack prose-ja`. A mixed-language draft runs one prose pack, never both.
 - **How do I update?** `npx killslop-anything@latest check ...` or `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code, 0.3.0 adds Chinese prose and 0.4.0 adds the GitHub Action; the rest are planned, in this order:
+"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code, 0.3.0 adds Chinese prose, 0.4.0 adds the GitHub Action and 0.5.0 adds Japanese prose; the rest are planned, in this order:
 
 | Area | Status |
 | --- | --- |
@@ -365,6 +393,7 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 | Code | release 2, available now in 0.2.0 |
 | Chinese prose (`prose-zh`) | available now in 0.3.0; rules wait for a native reviewer |
 | GitHub Action | available now in 0.4.0 |
+| Japanese prose (`prose-ja`) | available now in 0.5.0; rules wait for a native reviewer |
 | Web UI | release 2, next |
 | Docs and diagrams | release 3 |
 | Model leaderboard and a web demo | release 4 |
@@ -392,6 +421,7 @@ Rule ideas come from these projects. The rules here are written from scratch.
 - [desloppify](https://github.com/peteromallet/desloppify) (custom license): ideas only for the code pack, no code or phrase lists copied
 - [Wikipedia:AI生成文的特徵](https://zh.wikipedia.org/wiki/Wikipedia:AI生成文的特徵) (CC BY-SA): ideas only for the `prose-zh` pack
 - [humanizer-zh by ninggui](https://github.com/ninggui/humanizer-zh) and [humanizer-zh by deedeekong07-alt](https://github.com/deedeekong07-alt/humanizer-zh) (MIT): ideas only for the `prose-zh` pack
+- [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (CC BY-SA): ideas only for the chat leftovers and citation artifacts in `prose-ja`
 
 ## License
 

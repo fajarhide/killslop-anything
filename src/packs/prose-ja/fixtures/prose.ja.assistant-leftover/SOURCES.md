@@ -1,0 +1,1 @@
+<!-- The phrases here are builder translations, not quotes from a Japanese source, and await native review. flag.md translates the "Certainly!" and "Absolutely! Here's an in-depth essay" openers quoted under "Collaborative communication" in English Wikipedia, Wikipedia:Signs of AI writing. flag-4.md follows its "Statements about knowledge cutoffs" section. -->

@@ -1,0 +1,1 @@
+<!-- flag-2.md quotes the heading "✨ About Me" from the "Canned user pages" example in English Wikipedia, Wikipedia:Signs of AI writing, which lists emoji at the start of section titles as a sign. -->

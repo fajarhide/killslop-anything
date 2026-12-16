@@ -3,9 +3,10 @@ import { closeSync, lstatSync, openSync, readSync, readdirSync, statSync } from 
 import { extname, join, resolve } from "node:path";
 import type { Pack } from "../core/types";
 import { EXT } from "./source/index";
+import { UI_EXT } from "./text";
 
 const MARKDOWN = new Set([".md", ".mdx", ".markdown"]);
-const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", ".terraform"]);
+const SKIP_DIRS = new Set(["node_modules", "vendor", "target", "dist", "build", "coverage", ".terraform"]);
 const GENERATED = /Code generated.*DO NOT EDIT|@generated/is;
 
 export const skipDir = (n: string) => n.startsWith(".") || SKIP_DIRS.has(n);
@@ -36,7 +37,7 @@ function walk(dir: string): string[] {
 }
 
 function isGenerated(path: string): boolean {
-  if (/\.min\.js$|\.pb\.go$/.test(path)) return true;
+  if (/\.min\.(?:js|css|html)$|\.pb\.go$/.test(path)) return true;
   try {
     const fd = openSync(path, "r");
     try {
@@ -53,12 +54,13 @@ function isGenerated(path: string): boolean {
 
 // The test a directory walk applies to one file: a known extension for the pack, and not generated.
 export function acceptsPath(path: string, pack?: Pack): boolean {
+  const ext = extname(path).toLowerCase();
+  if (pack?.id === "ui") return (UI_EXT.has(ext) || ext === ".jsx" || ext === ".tsx") && !isGenerated(path);
   const wantSource = !pack || pack.inputKinds.includes("source");
   const wantProse = !pack || !pack.inputKinds.includes("source");
   // .txt is often data (golden files, requirements.txt, CMakeLists.txt), so only a prose pack takes it.
   const wantTxt = !!pack?.inputKinds.includes("text");
-  const ext = extname(path).toLowerCase();
-  return ((wantSource && Object.hasOwn(EXT, ext)) || (wantProse && MARKDOWN.has(ext)) || (wantTxt && ext === ".txt")) && !isGenerated(path);
+  return ((!pack && UI_EXT.has(ext)) || (wantSource && Object.hasOwn(EXT, ext)) || (wantProse && MARKDOWN.has(ext)) || (wantTxt && ext === ".txt")) && !isGenerated(path);
 }
 
 export function expandPaths(paths: string[], cwd: string, pack?: Pack): string[] {

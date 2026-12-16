@@ -19,5 +19,5 @@ export function renderDiff(before: TextInput, after: TextInput, packs: Pack[], o
   const patch = createTwoFilesPatch(before.path ?? "before", after.path ?? "after", before.text, after.text, "", "", { context: 3 });
   const body = patch.split("\n").filter((l) => !l.startsWith("====")).map((l) => (opts.color ? paint(l) : l)).join("\n");
   const fixed = Math.max(0, fb.length - fa.length);
-  return `${body.trimEnd()}\nscore ${score(fb, before)} -> ${score(fa, after)} (${fixed} findings fixed)\n`;
+  return `${body.trimEnd()}\nscore ${score(fb, before, packs[0]?.id)} -> ${score(fa, after, packs[0]?.id)} (${fixed} findings fixed)\n`;
 }

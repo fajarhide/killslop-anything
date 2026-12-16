@@ -1,25 +1,25 @@
 # Roadmap
 
-killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2. 0.3.0 added Chinese prose, 0.4.0 added the GitHub Action from release 3, and 0.5.0 added Japanese prose. This file says what comes next, in order, and why the other areas are not out yet.
+killslop-anything covers ten areas. Release 1 (0.1.0) shipped three of them: English prose, Indonesian prose, and commit messages and PR bodies. 0.2.0 added code, the first half of release 2. 0.3.0 added Chinese prose, 0.4.0 added the GitHub Action from release 3, 0.5.0 added Japanese prose, and 0.6.0 added web UI, which completes release 2. This file says what comes next, in order, and why the other areas are not out yet.
 
 There are no dates. A release ships when its packs pass the bar below, not on a calendar.
 
-## Why five areas are not out yet
+## Why the other areas are not out yet
 
-Five of the ten areas are out after 0.3.0. Each of the other five needs something the released packs did not have to build:
+After 0.6.0, releases 1 and 2 are complete, along with Chinese and Japanese prose and the GitHub Action from release 3. Each area still left (docs, diagrams, the model leaderboard, the web demo, the browser extension, motion and video) needs something the released packs did not have to build:
 
-- **A different parser.** Prose is lines of text. Code needs a syntax tree per language, UI needs CSS and markup, diagrams need a graph, video needs a timeline.
-- **A renderer for the before and after.** A text diff is enough for prose. UI, diagrams and video only make sense as two screenshots, two images or two clips, which means a headless browser or a render step.
+- **A different parser.** Docs need structure rules across a page or a folder, diagrams need a graph, video needs a timeline.
+- **A renderer for the before and after.** A text diff is enough for prose. Diagrams and video only make sense as two images or two clips, which means a render step like the headless browser behind `killslop shot`.
 - **Money or a review process.** The model leaderboard pays for API calls on every run. The web demo needs hosting and a quota. The browser extension goes through store review.
 - **Its own rules, fixtures and clean corpus.** Every pack has to meet the same precision bar as release 1 before it ships, and that is most of the work.
 
-Shipping all ten at once would have meant ten thin packs, which the design lists as an anti-goal.
+Shipping every area at once would have meant thin packs, which the design lists as an anti-goal.
 
 ## The bar every pack has to meet
 
 - Each rule has at least one sample it must flag and one near miss it must leave alone.
 - A corpus of plain, well-made work in that area (edited prose, clean code, designed pages) produces zero `error` and `warn` findings.
-- Each pack has two or three before and after pairs in `showcase/`, and CI checks that every "after" scores lower than its "before".
+- Each pack has two or three before and after pairs in `showcase/` (`ui` ships one, a full landing page), and CI checks that every "after" scores lower than its "before".
 - The CLI stays light. Heavy tools (a browser, a renderer) are optional and only load for the packs that need them.
 
 ## 0.1.x: finish release 1
@@ -37,12 +37,14 @@ Shipping all ten at once would have meant ten thin packs, which the design lists
 - Met the bar: fixtures for every rule, zero `error` and `warn` on a clean corpus of 74 files from before 2022, three pairs in `showcase/code/`.
 - Left for later: wrappers that only pass their arguments through, and fallbacks that hide missing required config. Both need more than one line of context to judge.
 
-**Web UI.**
+**Web UI.** Done in 0.6.0.
 
-- Input: CSS, Tailwind classes and markup (HTML, JSX) first; the rendered page second.
-- Candidate rules: one font and one accent gradient everywhere, emoji as icons, the same large radius and drop shadow on every card, a centered hero over three feature cards, low contrast text.
-- Fix: the agent recipe edits the source.
-- Before and after: two screenshots. The screenshot step uses a headless browser installed as an optional dependency, so `npx killslop-anything check` stays fast for everyone else.
+- The `ui` pack: 17 `info` rules over CSS, Tailwind classes and markup in HTML, JSX, TSX, Vue, Svelte and Astro files, plus `ui.cluster`, the one `warn`. A stock template can use any single pattern, so a file gets the `warn` only when at least 4 distinct patterns stack up and one of them is strong (purple gradient, gradient text, zero-offset glow, cream and terracotta, middle-dot meta, spaced-dash label). The ui score comes only from the cluster.
+- `.jsx` and `.tsx` files run both `code` and `ui`, and JSON output has one entry per file and pack.
+- Fix: the agent recipe edits the source. No rule has an autofix.
+- Before and after: `killslop shot` renders two HTML files or URLs with Playwright, writes a side-by-side image and reports text below WCAG AA contrast as `info`. Playwright is not a dependency, so `npx killslop-anything check` stays fast for everyone else.
+- Met the bar: fixtures for every rule, zero `warn` and `error` on 43 human-made UI files from before 2021-06-29 and on 27 stock template files (Bootstrap, Start Bootstrap, Flowbite, Tailwind Labs, shadcn/ui), one pair in `showcase/ui/`.
+- Left out of 0.6.0, each a candidate to return as `info` once a corpus shows it stays quiet: an indigo call to action, stock fonts, near-black backgrounds and a dark acid accent (too common in templates, and the acid accent matches this project's own brand), an accent stripe on cards, hover scale, fade-up entrances, endless animation loops, `transition-all` (a quality issue more than a look), numbered steps, generic call-to-action copy (better in a copy pack), an "AI" badge, and a single accent-coloured word in a heading. Layout that only exists after rendering, such as a centred hero or an always-dark page, stays out of `check`.
 
 ## Chinese prose
 

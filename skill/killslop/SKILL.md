@@ -1,6 +1,6 @@
 ---
 name: killslop
-description: Find and fix AI slop in English, Indonesian, Chinese or Japanese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
+description: Find and fix AI slop in English, Indonesian, Chinese or Japanese prose, commit messages, PR bodies, source code comments and web UI (CSS, Tailwind classes, markup), then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description, code comments or a generic-looking page, or to check whether text, code or UI reads as AI-written.
 ---
 
 # killslop
@@ -26,8 +26,9 @@ Never rewrite git history. For a commit, print the improved message and let the 
 - `commit`: Commit messages
 - `pr`: PR bodies
 - `code`: Source code comments and leftovers
+- `ui`: Web UI
 
-The CLI picks one pack per input: `--pack` wins, git messages get `commit`, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language.
+The CLI picks the packs for each input: `--pack` wins and gives one, git messages get `commit`, UI files (.css .scss .html .htm .vue .svelte .astro) get `ui`, .jsx and .tsx get both `code` and `ui` with one result per pack, source files get `code` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use `--lang` for stdin), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language.
 
 ## Pack prose-en
 
@@ -337,3 +338,57 @@ Per rule:
 | `code.emoji-output` | warn | Emoji in program output is decoration; it breaks on plain terminals and in logs, and reads as generated. | Print words: `done`, `failed`, or a plain status prefix. |
 | `code.tf-restating-description` | warn | A description that only spells out the variable name tells the reader nothing the name did not. | Say what the value is for, what it affects, or which values are valid. |
 | `code.ts-escape-hatch` | info | @ts-ignore, @ts-nocheck and `as any` switch off the checks TypeScript is there for. | Fix the type, narrow it, or use @ts-expect-error with the reason. |
+
+## Pack ui
+
+### Rewrite recipe: web UI
+
+The `ui` pack reads CSS, Tailwind classes and markup (HTML, JSX, TSX, Vue, Svelte, Astro) for the default look of generated landing pages. Each rule is `info`: a stock template can use any one of them. `ui.cluster` is the `warn` that matters, and it fires when one file stacks four or more of these patterns, at least one of them a strong one. Clear the cluster by removing patterns until it goes.
+
+- Remove the flagged pattern. Do not swap one stock look for another: a purple gradient turned teal, or glass cards turned into glow cards, is the same page.
+- Take colour and type from the product's own brand or content: its logo, its photos, the trade it serves. If the brand has no colours yet, use one ink and one accent, and ask the user before inventing a palette.
+- Keep the layout, the copy and the links. The recipe changes how the page looks; what it says and where things sit stay the same.
+- Keep accessibility: text contrast at WCAG AA or better, a visible focus style, real text in buttons and links, `alt` text on images.
+- When the page needs a look of its own and not only the patterns removed, follow the `no-template-ui` skill if it is installed.
+
+Per rule:
+
+- `purple-gradient`: a flat fill in the brand colour, or a gradient between two tones of it on one element at most.
+- `gradient-text`: solid text in the ink colour; mark emphasis with weight or size.
+- `glow-shadow`: a neutral shadow, a border, or nothing.
+- `cream-terracotta`: the brand's own colours. Do not keep cream and swap only the accent.
+- `middle-dot-meta`: a sentence, commas, or a real list.
+- `spaced-dash-label`: drop the dash and keep the label, or write a sentence.
+- `glass-stack`: solid panels; keep blur for one element that floats over an image.
+- `eyebrow-caps`: drop the label, or set it in normal case under the heading's own weight.
+- `hero-pill`: plain text or a link line above or below the heading, without the rounded border.
+- `arrow-buttons`: one primary action; the others become plain links without arrows.
+- `icon-card-grid`, `uniform-card-kit`: a list, a table, or cards that differ by content; drop icons that only decorate.
+- `emoji-icons`: an SVG icon from the product's set, or no icon.
+- `stat-banner`: keep a source the page already gives; otherwise drop the numbers you cannot back up, or ask the user.
+- `fake-terminal`: show the real output as a code block, without the three dots.
+- `placeholder-people`: real names and quotes with permission, or remove the testimonial.
+- `sparkle-icons`: icons that show the feature, or none.
+
+Then run `check` again on the source until `ui.cluster` is gone, and `killslop shot before.html after.html` to compare the two renders and their text contrast.
+
+| Rule | Severity | Why it reads as slop | Fix |
+| --- | --- | --- | --- |
+| `ui.purple-gradient` | info | A purple, violet or indigo gradient into pink, blue or cyan is the most repeated default treatment on landing pages. | Use the brand's own colour as a flat fill, or a gradient between two tones of it; keep gradients for one deliberate spot. |
+| `ui.gradient-text` | info | Text clipped to a gradient background is a stock hero treatment, and it lowers contrast at the gradient's light end. | Set the heading in one solid colour; carry emphasis with weight, size or a single accent word. |
+| `ui.glow-shadow` | info | A saturated shadow with no offset reads as a neon glow, a default decoration on cards and buttons. | Use a neutral shadow with a small downward offset to show elevation, or a border; keep any glow for one focal element. |
+| `ui.cream-terracotta` | info | A warm cream ground with a terracotta or clay accent is the 2026 default palette that vendor design guidance names. | Pick the palette from the subject (its materials, photos or existing brand) and move away from the stock warm pair. |
+| `ui.middle-dot-meta` | info | Three or more items joined with spaced middle dots ('A · B · C') is template chrome that vendor design guidance names. | Give each item its own element with a label, or keep the one item the reader needs; use a list where order matters. |
+| `ui.spaced-dash-label` | info | A label built as 'WORD, spaced dash, fragment' is template chrome that vendor design guidance names. | Write the label as a short sentence, or split it into a small heading and a line of text. |
+| `ui.emoji-icons` | info | An emoji in front of every heading, list item, nav link or button stands in for an icon set and renders differently on every platform. | Use one icon set drawn for the interface, or drop the icon when the text already says it. |
+| `ui.placeholder-people` | info | Stock demo names and 555 numbers left in shipped UI tell the reader the content is filler. | Use the real content, or a placeholder that clearly reads as one (a grey block, 'Your name'), and keep demo data in stories and fixtures. |
+| `ui.glass-stack` | info | Three or more blurred, see-through panels on one page is the stock glassmorphism look, and text on them loses contrast. | Keep the blur for one layer that floats over content, such as a sticky nav, and give the other panels solid backgrounds. |
+| `ui.eyebrow-caps` | info | A tiny, letter-spaced, uppercase label above every section heading is a template habit; it repeats the heading and adds noise. | Drop the label and let the heading carry the section, or fold the label's words into the heading. |
+| `ui.hero-pill` | info | A small rounded, bordered badge right above the main heading ('New', 'v2 is out') is the default hero opener. | Put real news in the heading or the line under it, or drop the badge when there is no news. |
+| `ui.arrow-buttons` | info | Ending every button and link with an arrow makes them all look equally urgent, so none stands out. | Keep an arrow on the one link that leads somewhere new, and let the other labels name the action on their own. |
+| `ui.icon-card-grid` | info | Three or six identical cards, each an icon, a title and a line, is the stock feature section and says little about the product. | Show the features at work (a screenshot, an example, a number), or vary the layout so the most important one leads. |
+| `ui.uniform-card-kit` | info | A row of cards that all share the same large radius and soft shadow is the default card kit; nothing in it is ranked. | Let the content set the shape: a list, a table or one featured item, and keep shadows for things that really float. |
+| `ui.stat-banner` | info | Three or four big numbers with short labels ('10K+ users', '99.9% uptime') is the stock social-proof band, and readers skim past it. | Keep the one number that matters and say where it comes from, or show a customer and what changed for them. |
+| `ui.fake-terminal` | info | Red, yellow and green dots drawn on a box to fake a macOS window frame is a stock hero prop. | Show the real output plainly in a code block, or use a real screenshot of the tool. |
+| `ui.sparkle-icons` | info | Sparkles, lightning bolts, rockets, robots and wands used as feature icons are the stock set; they say 'magic' instead of what the feature does. | Pick icons that show the feature itself, or drop the icons and let the text speak. |
+| `ui.cluster` | warn | One stock pattern is a choice; four or more together, with a gradient, glow or stock palette among them, make the page look like every template. | Keep the one or two patterns that serve this page and replace the rest with choices taken from the product: its colours, its content, its real numbers. |

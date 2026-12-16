@@ -27,7 +27,15 @@ export function wordCount(text: string): number {
 
 // Weighted findings per 1,000 words, floored at 50 words so one-liners do not explode, capped at 100.
 // Source files count code words too, so a file with few comments is not judged as a one-liner.
-export function score(findings: Finding[], input: Input): number {
+// The ui pack scores only a cluster: 20 per distinct other ui rule, so lone info findings stay at 0.
+export function score(findings: Finding[], input: Input, packId?: string): number {
+  if (packId === "ui") {
+    const cluster = findings.find((f) => f.ruleId === "ui.cluster");
+    if (!cluster) return 0;
+    // D comes from the cluster's own contributors when it has them, so a line range that keeps the cluster keeps its score.
+    const ids = cluster.contributors?.map((c) => c.ruleId) ?? findings.map((f) => f.ruleId);
+    return Math.min(100, 20 * new Set(ids.filter((id) => id.startsWith("ui.") && id !== "ui.cluster")).size);
+  }
   const sum = findings.reduce((s, f) => s + WEIGHT[f.severity], 0);
   const words = Math.max(WORD_FLOOR, wordCount(input.kind === "source" ? input.text : input.masked));
   return Math.min(100, Math.round((sum * 1000) / words));

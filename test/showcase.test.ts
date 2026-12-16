@@ -14,8 +14,8 @@ for (const packId of readdirSync(ROOT)) {
       const dir = join(ROOT, packId, n);
       const files = readdirSync(dir);
       const pack = getPack(packId);
-      // Source files get their kind from the extension, so the code pack leaves it to the loader.
-      const kind = packId === "code" ? undefined : packId === "commit" || packId === "pr" ? "git-message" : "text";
+      // Source and UI files get their kind from the extension, so the code and ui packs leave it to the loader.
+      const kind = packId === "code" || packId === "ui" ? undefined : packId === "commit" || packId === "pr" ? "git-message" : "text";
       const read = (prefix: string) => {
         const f = files.find((x) => x.startsWith(prefix))!;
         return loadText({ path: join(dir, f), text: readFileSync(join(dir, f), "utf8"), kind });
@@ -24,8 +24,10 @@ for (const packId of readdirSync(ROOT)) {
       const after = read("after");
       const fb = check(before, [pack]);
       const fa = check(after, [pack]);
-      expect(score(fa, after)).toBeLessThan(score(fb, before));
+      expect(score(fa, after, packId)).toBeLessThan(score(fb, before, packId));
       expect(fa.filter((x) => x.severity === "error")).toEqual([]);
+      // The ui rewrite is the page the docs show with 0 findings, so it clears every info too.
+      if (packId === "ui") expect(fa).toEqual([]);
     });
   }
 }

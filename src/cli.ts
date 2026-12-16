@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { choosePack } from "./core/choose";
+import { choosePacks } from "./core/choose";
 import { applyFixes } from "./core/fix";
 import { githubAnnotations, githubSummary } from "./core/github";
 import { renderDiff } from "./core/render";
@@ -15,6 +15,7 @@ import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
 import { acceptsPath, expandPaths, skipDir } from "./loaders/walk";
 import { getPack, packs } from "./packs";
+import { runShot } from "./shot";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
@@ -22,11 +23,13 @@ const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodi
   killslop fix [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--write]
   killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
+  killslop shot <before> <after> [--out dir] [--width 1280] [--full-page]
   killslop hook install [--block] [--force] | hook uninstall
 
 Packs: ${packs.map((p) => p.id).join(", ")}
 --lang sets the source language for stdin or an unknown extension: ${Object.keys(LANGS).join(", ")}
 --format github prints workflow annotations and appends a report to $GITHUB_STEP_SUMMARY when set.
+shot takes HTML files or http(s) URLs, writes before.png, after.png and compare.png, and reports low text contrast. It needs Playwright.
 --files-from reads one path per line, optionally path:<ranges> (3-7,12) to judge only those lines.
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
 
@@ -53,16 +56,22 @@ function readSource(path: string): { path?: string; text: string } {
   return { path: path === "-" ? undefined : path, text };
 }
 
-function load(path: string, pack?: string, lang?: Lang): { input: TextInput; pack: Pack } {
+// One entry per chosen pack, all sharing one input: .jsx and .tsx get code and ui.
+function load(path: string, pack?: string, lang?: Lang): Array<{ input: TextInput; pack: Pack }> {
   const src = readSource(path);
   const isCommitFile = src.path !== undefined && basename(src.path) === "COMMIT_EDITMSG";
   let input = isCommitFile ? loadCommitFile(src.path!) : loadText({ ...src, lang });
-  const chosen = choosePack(input, { pack });
-  if (chosen.id === "code" && input.kind !== "source")
+  const chosen = choosePacks(input, { pack });
+  const one = chosen[0];
+  if (one.id === "code" && input.kind !== "source")
     throw new UsageError(`${path}: not a source file; the code pack reads .go .rs .php .js .ts .sh .tf`);
+  if (one.id === "ui" && input.kind !== "markup" && !(input.kind === "source" && /\.[jt]sx$/i.test(path)))
+    throw new UsageError(`${path}: not a UI file; the ui pack reads .css .scss .html .htm .vue .svelte .astro .jsx .tsx`);
+  // A prose pack forced on a UI file reads it as text, as before the ui pack existed.
+  if (input.kind === "markup" && !one.inputKinds.includes("markup")) input = loadText({ ...src, kind: "text" });
   // The commit and pr packs only read git messages.
-  if ((chosen.id === "commit" || chosen.id === "pr") && input.kind !== "git-message") input = { ...input, kind: "git-message" };
-  return { input, pack: chosen };
+  if ((one.id === "commit" || one.id === "pr") && input.kind !== "git-message") input = { ...input, kind: "git-message" };
+  return chosen.map((p) => ({ input, pack: p }));
 }
 
 let skipped = false;
@@ -118,15 +127,17 @@ function readFilesFrom(list: string, pack?: Pack): { paths: string[]; ranges: Ma
 
 function inRanges(f: Finding, r: Ranges | undefined): boolean {
   if (!r) return true;
+  const inside = (line: number) => r.some(([a, b]) => line >= a && line <= b);
+  if (f.contributors) return f.contributors.some((c) => inside(c.line));
   const line = "line" in f.location ? f.location.line : undefined;
-  return line === undefined || r.some(([a, b]) => line >= a && line <= b);
+  return line === undefined || inside(line);
 }
 
 // A file that cannot be read is reported and skipped, so one binary file does not hide the others.
 // The run still exits 2 when the file was named; one found by a directory walk only gets the note.
 function tryLoad(path: string, pack?: string, lang?: Lang): Array<{ input: TextInput; pack: Pack }> {
   try {
-    return [load(path, pack, lang)];
+    return load(path, pack, lang);
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
     note(e.message);
@@ -197,13 +208,13 @@ function main(argv: string[]): number {
     const loaded = paths.flatMap((p) => tryLoad(p, values.pack, lang));
     if (values.git) {
       const input = loadGitMessage(values.git, process.cwd());
-      loaded.push({ input: { ...input, path: `git:${values.git}` }, pack: choosePack(input, { pack: values.pack, git: values.git }) });
+      for (const pack of choosePacks(input, { pack: values.pack, git: values.git })) loaded.push({ input: { ...input, path: `git:${values.git}` }, pack });
     }
     let code = 0;
     const report = loaded.map(({ input, pack }) => {
       const all = check(input, [pack]);
       const findings = all.filter((f) => inRanges(f, ranges.get(input.path ?? "")));
-      const s = score(findings, input);
+      const s = score(findings, input, pack.id);
       if (findings.some((f) => f.severity === "error") || (maxScore !== undefined && s > maxScore)) code = 1;
       return { path: label(input, "<stdin>"), pack: pack.id, score: s, findings, older: all.length - findings.length };
     });
@@ -229,25 +240,34 @@ function main(argv: string[]): number {
 
   if (cmd === "fix") {
     if (!raw || (raw.length === 0 && filesFrom === undefined)) throw new UsageError("no input: pass files, directories or - for stdin");
-    for (const { input, pack } of paths!.flatMap((p) => tryLoad(p, values.pack, lang))) {
-      const result = applyFixes(input.text, check(input, [pack]).filter((f) => inRanges(f, ranges.get(input.path ?? ""))));
+    for (const path of paths!) {
+      const entries = tryLoad(path, values.pack, lang);
+      if (!entries.length) continue;
+      const input = entries[0].input;
+      const fixesFor = (ps: Pack[]) => applyFixes(input.text, check(input, ps).filter((f) => inRanges(f, ranges.get(input.path ?? ""))));
       if (values.write && input.path) {
+        // Every pack of the file in one pass, so one write cannot undo another.
+        const result = fixesFor(entries.map((e) => e.pack));
         if (result.text !== input.text) writeFileSync(input.path, result.text);
         process.stdout.write(`${input.path}: ${result.applied} fixed, ${result.skipped} skipped\n`);
-      } else {
-        const after = { ...loadText({ path: input.path, text: result.text, kind: input.kind, lang: input.source?.lang }) };
-        process.stdout.write(renderDiff(input, after, [pack], { color }));
-      }
+      } else
+        entries.forEach(({ pack }, k) => {
+          const text = fixesFor([pack]).text;
+          // A second pack with nothing to fix (ui never has fixes) would print an empty diff block.
+          if (k > 0 && text === input.text) return;
+          const after = loadText({ path: input.path, text, kind: input.kind, lang: input.source?.lang });
+          process.stdout.write(renderDiff(input, after, [pack], { color }));
+        });
     }
     return skipped ? 2 : 0;
   }
 
   if (cmd === "diff") {
     if (rest.length !== 2) throw new UsageError("diff needs two files: <before> <after>");
-    const before = load(rest[0], values.pack, lang);
+    const befores = load(rest[0], values.pack, lang);
     const afterSrc = readSource(rest[1]);
-    const after = loadText({ ...afterSrc, kind: before.input.kind, lang: before.input.source?.lang });
-    process.stdout.write(renderDiff(before.input, after, [before.pack], { color }));
+    const after = loadText({ ...afterSrc, kind: befores[0].input.kind, lang: befores[0].input.source?.lang });
+    for (const before of befores) process.stdout.write(renderDiff(before.input, after, [before.pack], { color }));
     return 0;
   }
 
@@ -269,9 +289,13 @@ function main(argv: string[]): number {
   throw new UsageError(`unknown command "${cmd}"`);
 }
 
-try {
-  process.exitCode = main(process.argv.slice(2));
-} catch (e) {
-  process.stderr.write(`killslop: ${(e as Error).message}\n`);
-  process.exitCode = 2;
-}
+const argv = process.argv.slice(2);
+// shot is async and has its own options, so it skips the strict parser in main.
+if (argv[0] === "shot") runShot(argv.slice(1)).then((code) => (process.exitCode = code));
+else
+  try {
+    process.exitCode = main(argv);
+  } catch (e) {
+    process.stderr.write(`killslop: ${(e as Error).message}\n`);
+    process.exitCode = 2;
+  }

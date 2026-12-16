@@ -111,3 +111,25 @@ test("./ and absolute paths through a dot directory are checked; vendor/ is stil
   expect(r.err).not.toContain("b.md: in a skipped directory");
   expect(r.err).toContain("vendor/x.md: in a skipped directory, skipped");
 });
+
+const CLUSTER = readFileSync(join(import.meta.dir, "../src/packs/ui/fixtures/ui.cluster/flag-1.tsx"), "utf8");
+
+function uiEntry(list: string) {
+  const d = mkdtempSync(join(tmpdir(), "ks-ff-"));
+  writeFileSync(join(d, "a.tsx"), CLUSTER);
+  writeFileSync(join(d, "list"), list);
+  return JSON.parse(run(["check", "--json", "--files-from", "list"], d).out).find((e: { pack: string }) => e.pack === "ui");
+}
+
+test("a range on one cluster contributor's line keeps the cluster and its score", () => {
+  // Line 7 holds only the hero pill.
+  const e = uiEntry("a.tsx:7\n");
+  expect(e.findings.map((f: { ruleId: string }) => f.ruleId)).toEqual(["ui.cluster", "ui.hero-pill"]);
+  expect(e.score).toBe(100);
+});
+
+test("a range on no cluster contributor drops the cluster", () => {
+  const e = uiEntry("a.tsx:1-5\n");
+  expect(e.findings).toEqual([]);
+  expect(e.score).toBe(0);
+});

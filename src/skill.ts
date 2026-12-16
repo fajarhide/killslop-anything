@@ -21,7 +21,7 @@ function ruleTable(p: Pack): string {
 export function buildSkill(packs: Pack[]): { skill: string; agents: string } {
   const skill = `---
 name: killslop
-description: Find and fix AI slop in English, Indonesian, Chinese or Japanese prose, commit messages, PR bodies and source code comments, then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description or code comments, or to check whether text or code reads as AI-written.
+description: Find and fix AI slop in English, Indonesian, Chinese or Japanese prose, commit messages, PR bodies, source code comments and web UI (CSS, Tailwind classes, markup), then show a before and after with a score. Use when asked to unslop, de-AI, clean up or tighten a draft, README, commit message, PR description, code comments or a generic-looking page, or to check whether text, code or UI reads as AI-written.
 ---
 
 # killslop
@@ -36,13 +36,13 @@ ${loop("below")}
 
 ${packs.map((p) => `- \`${p.id}\`: ${p.name}`).join("\n")}
 
-The CLI picks one pack per input: \`--pack\` wins, git messages get \`commit\`, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\`, \`prose-zh\` or \`prose-ja\` by language.
+The CLI picks the packs for each input: \`--pack\` wins and gives one, git messages get \`commit\`, UI files (.css .scss .html .htm .vue .svelte .astro) get \`ui\`, .jsx and .tsx get both \`code\` and \`ui\` with one result per pack, source files get \`code\` by extension (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform; use \`--lang\` for stdin), other text gets \`prose-en\`, \`prose-id\`, \`prose-zh\` or \`prose-ja\` by language.
 
 ${packs.map((p) => `## Pack ${p.id}\n\n${demote(p.recipe)}\n\n${ruleTable(p)}`).join("\n\n")}
 `;
   const agents = `# killslop-anything
 
-Use these steps when asked to clean up AI-sounding prose, a commit message, a PR body or code comments in this repo or any other.
+Use these steps when asked to clean up AI-sounding prose, a commit message, a PR body, code comments or a generic-looking web page in this repo or any other.
 
 ${loop("in `skill/killslop/SKILL.md`")}
 

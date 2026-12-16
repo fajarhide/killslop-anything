@@ -18,6 +18,8 @@ jobs:
       - run: node dist/cli.js check README.md README.id.md README.zh.md README.ja.md CHANGELOG.md AGENTS.md skill/killslop/SKILL.md ROADMAP.md
       # The rule fixtures are sloppy on purpose, so the self-check skips them.
       - run: node dist/cli.js check --pack code $(git ls-files 'src/*.ts' 'scripts/*.ts' 'scripts/*.sh' ':!:src/packs/*/fixtures/*')
+      # The ui pack on this repo's own UI files; a "before" showcase file is sloppy on purpose.
+      - run: node dist/cli.js check --pack ui --max-score 0 $(git ls-files '*.css' '*.html' '*.jsx' '*.tsx' ':!:src/packs/*/fixtures/*' ':!:test/corpus/*' ':!:showcase/*/*/before.*')
       - run: bun scripts/check-dashes.ts
   # Runs this branch's own action on its pull requests. It never fails on findings, only on a misconfiguration or a failed run.
   killslop:

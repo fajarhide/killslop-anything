@@ -44,3 +44,12 @@ for (const [name, path, text] of CHECK_CASES)
     check(input, [ui]);
     expect(performance.now() - start).toBeLessThan(1000);
   });
+
+// 20k flat sibling cards in one parent: every rule that walks siblings must stay linear in the sibling count.
+test("ui pack checks 20k sibling cards in one parent in under 1s", () => {
+  const text = "<section>" + '<div class="rounded-xl shadow-md"><p>9%</p><p>Two words</p></div>'.repeat(20_000) + "</section>\n";
+  const input = loadText({ path: "cards.html", text });
+  const start = performance.now();
+  check(input, [ui]);
+  expect(performance.now() - start).toBeLessThan(1000);
+});

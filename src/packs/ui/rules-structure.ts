@@ -175,7 +175,9 @@ const uniformCardKit = uiRule(
         const round = findCls(el, CARD_ROUND), shadow = round && findCls(el, CARD_SHADOW);
         if (!round || !shadow) continue;
         const key = `${round.base} ${shadow.base}`;
-        by.set(key, [...(by.get(key) ?? []), [round, shadow]]);
+        const cards = by.get(key);
+        if (cards) cards.push([round, shadow]);
+        else by.set(key, [[round, shadow]]);
       }
       for (const cards of by.values()) if (cards.length >= 3) out.push(...cards.map((cs) => clsFinding(input, r, cs)));
     }
@@ -208,7 +210,8 @@ const statBanner = uiRule(
         const words = label?.text.split(/\s+/).length ?? 0;
         return num && STAT.test(num.text) && words >= 2 && words <= 4 ? [num] : [];
       });
-      if (stats.length === 3 || stats.length === 4) out.push(...stats.map((s) => finding(r, input, s.at, s.at + s.text.length)));
+      // Bare integers are step numbers or years; a real stat row has a unit or a decimal somewhere.
+      if ((stats.length === 3 || stats.length === 4) && stats.some((s) => !/^\d+$/.test(s.text))) out.push(...stats.map((s) => finding(r, input, s.at, s.at + s.text.length)));
     }
     return out;
   },

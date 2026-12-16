@@ -1,7 +1,7 @@
 {
   "name": "killslop-anything",
-  "version": "0.5.0",
-  "description": "Find and fix AI slop in anything: prose (English, Indonesian, Chinese and Japanese), commit messages, PR bodies and source code comments. Shows a before and after.",
+  "version": "0.6.0",
+  "description": "Find and fix AI slop in anything: prose (English, Indonesian, Chinese and Japanese), commit messages, PR bodies, source code comments and web UI. Shows a before and after.",
   "license": "MIT",
   "author": "fajarhide",
   "repository": {
@@ -30,6 +30,9 @@
     "claude-code",
     "agent-skill",
     "code-comments",
+    "ui",
+    "tailwind",
+    "css",
     "cli"
   ],
   "type": "module",

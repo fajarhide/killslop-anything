@@ -13,9 +13,9 @@ Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandi
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 91 aturan untuk prosa Inggris, Indonesia, Mandarin, dan Jepang, commit, PR, dan kode."></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 109 aturan untuk prosa Inggris, Indonesia, Mandarin, dan Jepang, commit, PR, kode, dan web UI."></p>
 
-killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Sejak 0.3.0 prosa Mandarin juga diperiksa, baik aksara sederhana maupun tradisional: `值得注意的是`, `首先` `其次` `最后`, atau kalimat penutup `希望这些内容对你有帮助`. Sejak 0.5.0 prosa Jepang untuk blog dan dokumentasi juga diperiksa: `近年、〜が注目を集めています`, `重要な役割を果たします`, atau penutup `いかがでしたか？`. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
+killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Sejak 0.3.0 prosa Mandarin juga diperiksa, baik aksara sederhana maupun tradisional: `值得注意的是`, `首先` `其次` `最后`, atau kalimat penutup `希望这些内容对你有帮助`. Sejak 0.5.0 prosa Jepang untuk blog dan dokumentasi juga diperiksa: `近年、〜が注目を集めています`, `重要な役割を果たします`, atau penutup `いかがでしたか？`. Sejak 0.6.0 kode web UI (CSS, class Tailwind, HTML, JSX, Vue, dan Svelte) juga diperiksa untuk tampilan bawaan landing page buatan generator: gradien ungu, teks bergradien, pill pengumuman di atas judul, dan grid kartu ikon yang seragam. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
 
 [Mulai cepat](#mulai-cepat) · [Contoh](#sebelum-dan-sesudah) · [Perintah](#perintah) · [Pakai di CI](#pakai-di-ci) · [Skill agen](#skill-agen) · [Aturan](#aturan) · [Tanya jawab](#tanya-jawab) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -62,6 +62,10 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 <p align="center"><img src="assets/compare-code.png" width="100%" alt="Perbandingan kode TypeScript. Sebelum: skor 100 dengan 11 temuan (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). Sesudah: skor 0 dengan 0 temuan, catch kosong kini melempar ulang semua error kecuali file yang tidak ada."></p>
 
+### Web UI
+
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Perbandingan landing page sebelum dan sesudah, dirender dengan killslop shot. Sebelum: halaman gelap dengan gradien ungu ke pink, judul bergradien, pill pengumuman, tiga tombol berpanah, deretan angka besar, dan enam kartu kaca seragam berikon sparkle dan roket; skor ui 100 dengan 44 temuan, satu di antaranya warn ui.cluster. Sesudah: tata letak dan teks yang sama di halaman putih gading dengan judul serif biru tua, satu tombol utama kuning, angka dalam satu baris, dan fitur sebagai daftar tiga kolom biasa; skor ui 0 dengan 0 temuan. Diff: score 100 -> 0 (44 findings fixed)."></p>
+
 <details>
 <summary>Contoh lain: prosa Inggris, Mandarin, dan Jepang, isi PR, README proyek, Go dan Terraform</summary>
 
@@ -106,8 +110,9 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 | `commit` | Pesan commit git | 13 |
 | `pr` | Deskripsi pull request | 10 |
 | `code` | Komentar dan sisa kode di Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform | 19 |
+| `ui` | CSS, class Tailwind, dan markup di file HTML, JSX, TSX, Vue, Svelte, dan Astro | 18 |
 
-Pack dipilih otomatis: pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
+Pack dipilih otomatis: pesan git memakai `commit`, file UI (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) memakai `ui`, file `.jsx` dan `.tsx` memakai `code` dan `ui` dengan satu hasil untuk masing-masing, file kode lain memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
 
 Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah. Di file `.jsx` dan `.tsx` tidak ada yang diperbaiki, hanya dilaporkan, karena scanner belum bisa membaca teks JSX.
 
@@ -125,14 +130,17 @@ killslop fix catatan.md                    # cetak perbaikan aman sebagai diff
 killslop fix --write catatan.md            # tulis perbaikannya ke file
 killslop diff sebelum.md sesudah.md        # diff beserta perubahan skor
 killslop rules --pack prose-id             # daftar aturan di satu pack
+killslop shot sebelum.html sesudah.html    # screenshot, gambar berdampingan, dan cek kontras
 ```
+
+`shot` menerima dua file HTML atau URL dan menulis `before.png`, `after.png`, dan `compare.png` (`--out dir`, `--width 1280`, `--full-page`). Teks dengan kontras di bawah WCAG AA juga dilaporkan sebagai `info`. Perintah ini butuh Playwright, yang bukan dependensi paket: `npm i -D playwright && npx playwright install chromium`.
 
 <details>
 <summary>Exit code, keluaran JSON, dan rumus skor</summary>
 
 - **Exit code**: `0` jika bersih, `1` jika ada temuan bertingkat `error` (saat ini em dash dan en dash) atau skor melebihi `--max-score`, `2` jika argumen salah, file tidak ada, file biner, atau bukan UTF-8 valid.
-- **JSON**: `--json` (atau `--format json`) mencetak array objek `{ path, pack, score, findings }`. Tiap objek juga punya `older`, jumlah temuan di luar rentang baris `--files-from` (0 tanpa rentang).
-- **Skor**: `min(100, round(sum * 1000 / max(50, wordCount)))`, dengan bobot `error = 10`, `warn = 4`, `info = 1`. Batas bawah 50 kata mencegah satu temuan langsung membuat skor commit pendek mentok.
+- **JSON**: `--json` (atau `--format json`) mencetak array objek `{ path, pack, score, findings }`. Tiap objek juga punya `older`, jumlah temuan di luar rentang baris `--files-from` (0 tanpa rentang). Ada satu objek per file dan pack, jadi path `.tsx` muncul dua kali, sekali untuk `code` dan sekali untuk `ui`.
+- **Skor**: `min(100, round(sum * 1000 / max(50, wordCount)))`, dengan bobot `error = 10`, `warn = 4`, `info = 1`. Batas bawah 50 kata mencegah satu temuan langsung membuat skor commit pendek mentok. Skor `ui` bernilai 0 kecuali `ui.cluster` muncul, dan saat itu nilainya `min(100, 20 * D)`, dengan D jumlah aturan `ui` berbeda di dalam cluster, jadi catatan `info` di template bawaan tidak pernah menaikkannya.
 - **Warna**: `fix` dan `diff` berwarna di terminal kecuali `NO_COLOR` disetel.
 
 </details>
@@ -179,7 +187,7 @@ Sistem CI lain bisa menjalankan CLI-nya langsung:
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-Repo ini menjalankan action tersebut di pull request-nya sendiri, dan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya di tiap push, ditambah pack `code` pada kodenya sendiri.
+Repo ini menjalankan action tersebut di pull request-nya sendiri, dan pemeriksaan yang sama pada README, CHANGELOG, dan file skill-nya di tiap push, ditambah pack `code` pada kodenya sendiri dan pack `ui` pada file UI-nya sendiri.
 
 ## Hook commit
 
@@ -215,16 +223,16 @@ Agen menjalankan `check`, menulis ulang hanya bagian yang ditandai (kode, URL, d
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="Alur kerja killslop-anything: 1 Mask menutupi blok kode, inline code, URL, dan komentar HTML; 2 Check memilih satu pack dan memberi skor 0 sampai 100 per 1.000 kata; 3 Fix menjalankan perbaikan mekanis atau agen menulis ulang rentang yang ditandai lalu menghasilkan diff sebelum dan sesudah."></p>
 
 1. **Masking**: kode, URL, target tautan, dan komentar HTML dikosongkan di tempat, jadi nomor baris dan kolom tetap tepat.
-2. **Pilih satu pack**: `--pack` diprioritaskan, pesan git memakai `commit`, file kode memakai `code` sesuai ekstensinya, teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` dari detektor bahasa.
+2. **Pilih pack**: `--pack` diprioritaskan, pesan git memakai `commit`, file UI memakai `ui`, `.jsx` dan `.tsx` memakai `code` dan `ui`, file kode lain memakai `code` sesuai ekstensinya, teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` dari detektor bahasa.
 3. **Periksa dan beri skor**: tiap aturan melaporkan rentang yang tepat sebagai `error`, `warn`, atau `info`, dan file mendapat skor per 1.000 kata.
 4. **Perbaiki atau tulis ulang**: `fix` menerapkan penggantian yang aman; agen Anda menangani kalimat dan struktur, lalu `diff` memastikan skornya turun.
 
 ## Aturan
 
-Ada 91 aturan unik: 47 dari rilis 1, 19 di pack `code`, 11 di `prose-zh`, dan 14 di `prose-ja`. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
+Ada 109 aturan unik: 47 dari rilis 1, 19 di pack `code`, 11 di `prose-zh`, 14 di `prose-ja`, dan 18 di `ui`. `commit` meminjam tiga aturan bersama dari `prose-en`, dan `pr` sama dengan `commit` tanpa tiga aturan baris subjek.
 
 <details>
-<summary>Daftar lengkap 91 aturan per pack</summary>
+<summary>Daftar lengkap 109 aturan per pack</summary>
 
 #### `prose-en` (20 aturan)
 
@@ -360,6 +368,31 @@ Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan mini
 
 `change-narration`, `assistant-voice`, dan `swallowed-error` bertingkat `info` karena kode buatan manusia yang rapi juga memakai bentuk yang sama ("Note that", `catch` kosong yang disengaja). Temuannya tetap muncul di laporan, tetapi tidak menggagalkan build.
 
+#### `ui` (18 aturan)
+
+Tiap pola sendirian bertingkat `info`, karena template bawaan seperti Bootstrap, Flowbite, dan shadcn/ui memakai sebagian pola ini apa adanya. `ui.cluster` satu-satunya `warn`: aturan ini muncul saat satu file memuat minimal 4 aturan `ui` yang berbeda dan salah satunya aturan kuat (gradien ungu, teks bergradien, glow tanpa offset, krem dan terakota, meta bertitik tengah, label dengan dash berspasi). Tidak ada aturan `ui` yang punya autofix.
+
+| ID aturan | Tingkat | Yang diperiksa |
+| --- | --- | --- |
+| `ui.cluster` | `warn` | 4 pola `ui` berbeda atau lebih dalam satu file, minimal satu pola kuat |
+| `ui.purple-gradient` | `info` | Gradien dari ungu, violet, atau indigo ke pink, biru, atau cyan (`from-purple-600 to-pink-500`, `linear-gradient`) |
+| `ui.gradient-text` | `info` | Teks yang dipotong ke gradien (`bg-clip-text text-transparent`) |
+| `ui.glow-shadow` | `info` | Bayangan berwarna pekat tanpa offset, atau class bayangan berwarna seperti `shadow-purple-500/50` |
+| `ui.cream-terracotta` | `info` | Latar krem dengan aksen terakota atau tanah liat |
+| `ui.middle-dot-meta` | `info` | Tiga item atau lebih yang digabung dengan titik tengah berspasi |
+| `ui.spaced-dash-label` | `info` | Label huruf kapital diikuti em dash atau en dash berspasi |
+| `ui.emoji-icons` | `info` | Emoji sebagai ikon judul, item daftar, link navigasi, atau tombol |
+| `ui.placeholder-people` | `info` | `John Doe`, `Jane Doe`, `+1 (555)` di luar story, fixture, dan test |
+| `ui.glass-stack` | `info` | Tiga panel buram tembus pandang atau lebih dalam satu file |
+| `ui.eyebrow-caps` | `info` | Label kecil huruf kapital berjarak lebar tepat sebelum judul |
+| `ui.hero-pill` | `info` | Pill bulat bergaris tepat sebelum `h1` |
+| `ui.arrow-buttons` | `info` | Tiga tombol atau link atau lebih yang diakhiri panah |
+| `ui.icon-card-grid` | `info` | Grid 3 atau 6 kartu dengan class yang sama, masing-masing berikon |
+| `ui.uniform-card-kit` | `info` | Tiga kartu bersebelahan atau lebih dengan radius besar dan bayangan yang sama |
+| `ui.stat-banner` | `info` | Deretan 3 atau 4 angka besar dengan label pendek (`99.9%`, `10K+`) |
+| `ui.fake-terminal` | `info` | Titik merah, kuning, dan hijau yang meniru bingkai jendela |
+| `ui.sparkle-icons` | `info` | Tiga atau lebih dari `Sparkles`, `Zap`, `Rocket`, `Bot`, `Wand2` sebagai ikon fitur |
+
 </details>
 
 ## Akurasi
@@ -368,9 +401,10 @@ Menandai tulisan yang bagus lebih buruk daripada melewatkan satu ciri, jadi saat
 
 | Pemeriksaan | Cakupan | Standar lolos |
 | --- | --- | --- |
-| Fixture aturan | 91 aturan, 360 file fixture (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` kode) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
+| Fixture aturan | 109 aturan, 427 file fixture (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` kode, `67` UI) | Tiap aturan menandai contoh `flag*` dan membiarkan contoh mirip `clean*` |
 | Korpus bersih | 40 tulisan manusia (`10` EN, `10` ID, `20` commit), 51 teks Mandarin (`23` dokumen resmi, `20` dokumentasi, `8` sastra), 35 teks Jepang (`27` dokumentasi dan Wikipedia, `8` esai dan undang-undang), dan 74 file kode dari 15 proyek open source, semuanya dari sebelum 2022 | Nol temuan `error` maupun `warn`; untuk Mandarin dan Jepang nol temuan di semua tingkat |
-| Showcase | 14 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
+| Korpus UI | 43 file UI buatan manusia dari 7 proyek, semuanya dari sebelum 2021-06-29, dan 27 file template bawaan (Bootstrap, Start Bootstrap, Flowbite, Tailwind Labs, shadcn/ui) | Nol `warn` maupun `error` dari `ui` dan skor ui 0; catatan `info` boleh ada dan dihitung |
+| Showcase | 15 pasang sebelum dan sesudah | Tiap versi "sesudah" berskor lebih rendah, tanpa temuan `error` |
 
 Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open source besar (tiga per bahasa, di tag sebelum 2022). Hasilnya nol temuan `error` di ketujuh bahasa.
 
@@ -382,11 +416,12 @@ Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open 
 - **Apakah `fix` mengubah kode sumber saya?** Tidak. Di file kode, `fix` hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, dan di file `.jsx` dan `.tsx` tidak mengubah apa pun. Sisanya dikerjakan agen Anda lewat resep.
 - **Kenapa `--pack commit` menandai baris pertama deskripsi PR saya?** `commit` membaca baris 1 sebagai baris subjek git. Pakai `--pack pr` untuk isi PR.
 - **Bahasanya salah tebak pada draf pendek.** Pakai `--pack prose-en`, `--pack prose-id`, `--pack prose-zh`, atau `--pack prose-ja`. Draf campur bahasa menjalankan satu pack prosa, tidak pernah keduanya.
+- **Apakah pack `ui` menggagalkan build saya di halaman Bootstrap atau shadcn/ui?** Tidak. Template bawaan yang dipakai apa adanya paling banyak mendapat catatan `info` dan skor ui 0. Hanya file yang menumpuk banyak pola yang mendapat warn `ui.cluster`.
 - **Bagaimana cara memperbarui?** `npx killslop-anything@latest check ...` atau `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, 0.2.0 menambah kode, 0.3.0 menambah prosa Mandarin, 0.4.0 menambah GitHub Action, dan 0.5.0 menambah prosa Jepang; sisanya direncanakan dengan urutan ini:
+"Anything" berarti sepuluh wilayah. Rilis 1 mencakup tiga yang pertama, 0.2.0 menambah kode, 0.3.0 menambah prosa Mandarin, 0.4.0 menambah GitHub Action, 0.5.0 menambah prosa Jepang, dan 0.6.0 menambah web UI; sisanya direncanakan dengan urutan ini:
 
 | Wilayah | Status |
 | --- | --- |
@@ -395,7 +430,7 @@ Sebelum 0.2.0, pack `code` juga dijalankan pada 27.540 file dari 21 proyek open 
 | Prosa Mandarin (`prose-zh`) | sudah tersedia di 0.3.0; aturannya menunggu peninjau penutur asli |
 | GitHub Action | sudah tersedia di 0.4.0 |
 | Prosa Jepang (`prose-ja`) | sudah tersedia di 0.5.0; aturannya menunggu peninjau penutur asli |
-| Web UI | rilis 2, berikutnya |
+| Web UI (`ui`) | sudah tersedia di 0.6.0 |
 | Dokumentasi dan diagram | rilis 3 |
 | Leaderboard model dan demo web | rilis 4 |
 | Ekstensi browser, motion, dan video | rilis 5 |

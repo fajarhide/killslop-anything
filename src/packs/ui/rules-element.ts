@@ -198,7 +198,7 @@ const middleDotMeta = uiRule(
   },
 );
 
-const DASH_LABEL = /^[A-Z][A-Z0-9 ]{1,}\s[—–]\s/;
+const DASH_LABEL = /^[A-Z][A-Z0-9 ]{1,}\s[\u2014\u2013]\s/;
 
 const spacedDashLabel = uiRule(
   {

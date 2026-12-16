@@ -43,6 +43,6 @@ describe("ui element rules", () => {
 
   test("dot and dash text spans point at the source", () => {
     expect(hits("middle-dot-meta", "a.html", "<p>\n  a · b · c\n</p>")).toEqual(["a · b · c"]);
-    expect(hits("spaced-dash-label", "a.html", "<p>NEW — fast</p>")).toEqual(["NEW — "]);
+    expect(hits("spaced-dash-label", "a.html", "<p>NEW \u2014 fast</p>")).toEqual(["NEW \u2014 "]);
   });
 });

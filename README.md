@@ -13,9 +13,9 @@ English · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh.md) · [
 
 </div>
 
-<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 91 rules for English, Indonesian, Chinese and Japanese prose, commits, PRs and code. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
+<p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 109 rules for English, Indonesian, Chinese and Japanese prose, commits, PRs, code and web UI. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
-killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Since 0.3.0 it checks Chinese prose too, in Simplified and Traditional characters: `值得注意的是`, `首先` `其次` `最后`, a closing `希望这些内容对你有帮助`. Since 0.5.0 it checks Japanese prose for blogs and docs: `近年、〜が注目を集めています`, `重要な役割を果たします`, a closing `いかがでしたか？`. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
+killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Since 0.3.0 it checks Chinese prose too, in Simplified and Traditional characters: `值得注意的是`, `首先` `其次` `最后`, a closing `希望这些内容对你有帮助`. Since 0.5.0 it checks Japanese prose for blogs and docs: `近年、〜が注目を集めています`, `重要な役割を果たします`, a closing `いかがでしたか？`. Since 0.6.0 it checks web UI source (CSS, Tailwind classes, HTML, JSX, Vue and Svelte) for the stock look of a generated landing page: a purple gradient, gradient text, an announcement pill over the heading, a grid of identical icon cards. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
 
 [Quick start](#quick-start) · [Examples](#before-and-after) · [Commands](#commands) · [Use it in CI](#use-it-in-ci) · [Agent skill](#agent-skill) · [Rules](#rules) · [FAQ](#faq) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -61,6 +61,10 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 <p align="center"><img src="assets/compare-code.png" width="100%" alt="TypeScript before and after. Before: score 100 with 11 findings (banner, change-narration, swallowed-error, debug-leftover, placeholder, debug-output, emoji-output, assistant-signoff, dash). After: score 0 with 0 findings, the empty catch now rethrows anything but a missing file and the comments are gone or say why. Diff: score 100 -> 0 (11 findings fixed)."></p>
 
+### Web UI
+
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Landing page before and after, rendered with killslop shot. Before: a dark page with a purple to pink gradient, gradient headline text, an announcement pill, three arrow buttons, a row of big stats and six identical glass cards with sparkle and rocket icons; ui score 100 with 44 findings, one of them the ui.cluster warn. After: the same layout and copy on an off-white page with navy serif headings, one yellow primary button, the stats in one line and the features as a plain three-column list; ui score 0 with 0 findings. Diff: score 100 -> 0 (44 findings fixed)."></p>
+
 <details>
 <summary>More examples: Indonesian, Chinese and Japanese prose, PR body, project READMEs, Go and Terraform</summary>
 
@@ -105,8 +109,9 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 | `commit` | Git commit messages | 13 |
 | `pr` | Pull request descriptions | 10 |
 | `code` | Comments and leftovers in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform | 19 |
+| `ui` | CSS, Tailwind classes and markup in HTML, JSX, TSX, Vue, Svelte and Astro files | 18 |
 
-The pack is picked for you: git messages get `commit`, source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
+The pack is picked for you: git messages get `commit`, UI files (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) get `ui`, `.jsx` and `.tsx` files get both `code` and `ui` with one result for each, other source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
 
 Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does. In `.jsx` and `.tsx` files it fixes nothing and only reports, because the scanner does not read JSX text yet.
 
@@ -124,14 +129,17 @@ killslop fix notes.md                      # print the safe fixes as a diff
 killslop fix --write notes.md              # write them to the file
 killslop diff before.md after.md           # diff plus the score change
 killslop rules --pack prose-id             # list the rules in one pack
+killslop shot before.html after.html       # screenshots, a side-by-side image and a contrast check
 ```
+
+`shot` takes two HTML files or URLs and writes `before.png`, `after.png` and `compare.png` (`--out dir`, `--width 1280`, `--full-page`). It also reports text below WCAG AA contrast as `info`. It needs Playwright, which is not a dependency: `npm i -D playwright && npx playwright install chromium`.
 
 <details>
 <summary>Exit codes, JSON output and the score formula</summary>
 
 - **Exit codes**: `0` when clean, `1` when a finding has severity `error` (dashes, for now) or a score exceeds `--max-score`, `2` on bad usage, a missing file, a binary file or invalid UTF-8.
-- **JSON**: `--json` (or `--format json`) prints an array of `{ path, pack, score, findings }` objects. Each object also has `older`, the count of findings outside the `--files-from` line ranges (0 without ranges).
-- **Score**: `min(100, round(sum * 1000 / max(50, wordCount)))`, with `error = 10`, `warn = 4`, `info = 1`. The 50-word floor keeps one finding from maxing out a short commit.
+- **JSON**: `--json` (or `--format json`) prints an array of `{ path, pack, score, findings }` objects. Each object also has `older`, the count of findings outside the `--files-from` line ranges (0 without ranges). There is one object per file and pack, so a `.tsx` path appears twice, once for `code` and once for `ui`.
+- **Score**: `min(100, round(sum * 1000 / max(50, wordCount)))`, with `error = 10`, `warn = 4`, `info = 1`. The 50-word floor keeps one finding from maxing out a short commit. The `ui` score is 0 unless `ui.cluster` fires, and then it is `min(100, 20 * D)`, where D is the number of distinct `ui` rules in the cluster, so `info` notes on a stock template never raise it.
 - **Colors**: `fix` and `diff` use color on a terminal unless `NO_COLOR` is set.
 
 </details>
@@ -178,7 +186,7 @@ Other CI systems can run the CLI directly:
 - run: npx killslop-anything check --max-score 10 README.md docs/*.md
 ```
 
-This repo runs the action on its own pull requests, and the same check on its README, CHANGELOG and skill files on every push, with the `code` pack on its own source.
+This repo runs the action on its own pull requests, and the same check on its README, CHANGELOG and skill files on every push, with the `code` pack on its own source and the `ui` pack on its own UI files.
 
 ## Commit hook
 
@@ -214,16 +222,16 @@ The agent runs `check`, rewrites only the flagged spans (code, URLs and quotes s
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="How killslop-anything works. Input text or git message goes through four steps: 1 Mask blanks out fenced code, inline code, URLs and HTML comments. 2 Check picks one pack (prose-en, prose-id, commit or pr) and scores 0 to 100 per 1,000 words. 3 Fix applies safe mechanical replacements or your agent rewrites only flagged spans using the pack recipe. Output renders a unified diff and score change."></p>
 
 1. **Mask**: code, URLs, link targets and HTML comments are blanked in place, so line and column numbers stay right.
-2. **Pick one pack**: `--pack` wins, git messages get `commit`, source files get `code` by extension, other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` from the language detector.
+2. **Pick the packs**: `--pack` wins, git messages get `commit`, UI files get `ui`, `.jsx` and `.tsx` get `code` and `ui`, other source files get `code` by extension, other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` from the language detector.
 3. **Check and score**: each rule reports exact spans as `error`, `warn` or `info`, and the file gets a score per 1,000 words.
 4. **Fix or rewrite**: `fix` applies safe replacements; your agent handles phrasing and structure, then `diff` confirms the drop.
 
 ## Rules
 
-There are 91 unique rules: 47 from release 1, 19 in the `code` pack, 11 in `prose-zh` and 14 in `prose-ja`. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
+There are 109 unique rules: 47 from release 1, 19 in the `code` pack, 11 in `prose-zh`, 14 in `prose-ja` and 18 in `ui`. `commit` borrows three shared rules from `prose-en`, and `pr` is `commit` without the three subject-line rules.
 
 <details>
-<summary>All 91 rules by pack</summary>
+<summary>All 109 rules by pack</summary>
 
 #### `prose-en` (20 rules)
 
@@ -359,6 +367,31 @@ Density rules fire only when a file has at least 3 matches and at least 4 per 1,
 
 `change-narration`, `assistant-voice` and `swallowed-error` are `info` because careful human code uses the same shapes ("Note that", a deliberate empty `catch`). They show up in the report and do not fail a build on their own.
 
+#### `ui` (18 rules)
+
+Each pattern on its own is `info`, because stock templates such as Bootstrap, Flowbite and shadcn/ui use some of them as shipped. `ui.cluster` is the one `warn`: it fires when a file has at least 4 distinct `ui` rules and one of them is strong (purple gradient, gradient text, zero-offset glow, cream and terracotta, middle-dot meta, spaced-dash label). No `ui` rule has an autofix.
+
+| Rule ID | Severity | Checks |
+| --- | --- | --- |
+| `ui.cluster` | `warn` | 4 or more distinct `ui` patterns in one file, at least one strong |
+| `ui.purple-gradient` | `info` | Gradient from purple, violet or indigo to pink, blue or cyan (`from-purple-600 to-pink-500`, `linear-gradient`) |
+| `ui.gradient-text` | `info` | Text clipped to a gradient (`bg-clip-text text-transparent`) |
+| `ui.glow-shadow` | `info` | Saturated shadow with no offset, or a coloured shadow class such as `shadow-purple-500/50` |
+| `ui.cream-terracotta` | `info` | Cream background with a terracotta or clay accent |
+| `ui.middle-dot-meta` | `info` | Three or more items joined with spaced middle dots |
+| `ui.spaced-dash-label` | `info` | Caps label followed by a spaced em or en dash |
+| `ui.emoji-icons` | `info` | Emoji as the icon of a heading, list item, nav link or button |
+| `ui.placeholder-people` | `info` | `John Doe`, `Jane Doe`, `+1 (555)` outside stories, fixtures and tests |
+| `ui.glass-stack` | `info` | Three or more blurred, see-through panels in one file |
+| `ui.eyebrow-caps` | `info` | Small uppercase tracked label right before a heading |
+| `ui.hero-pill` | `info` | Rounded bordered pill right before the `h1` |
+| `ui.arrow-buttons` | `info` | Three or more buttons or links that end in an arrow |
+| `ui.icon-card-grid` | `info` | Grid of 3 or 6 cards with the same classes, each with an icon |
+| `ui.uniform-card-kit` | `info` | Three or more sibling cards with the same large radius and shadow |
+| `ui.stat-banner` | `info` | Row of 3 or 4 big numbers with short labels (`99.9%`, `10K+`) |
+| `ui.fake-terminal` | `info` | Red, yellow and green dots faking a window frame |
+| `ui.sparkle-icons` | `info` | Three or more of `Sparkles`, `Zap`, `Rocket`, `Bot`, `Wand2` as feature icons |
+
 </details>
 
 ## Accuracy
@@ -367,9 +400,10 @@ Flagging good writing is worse than missing a tell, so when a rule and real writ
 
 | Check | Coverage | Bar |
 | --- | --- | --- |
-| Rule fixtures | 91 rules, 360 fixture files (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` code) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
+| Rule fixtures | 109 rules, 427 fixture files (`58` EN, `52` ID, `53` ZH, `62` JA, `25` commit, `110` code, `67` UI) | Every rule flags its `flag*` samples and leaves its `clean*` near misses alone |
 | Clean corpus | 40 human-written samples (`10` EN, `10` ID, `20` commits), 51 Chinese texts (`23` official, `20` docs, `8` literature), 35 Japanese texts (`27` docs and Wikipedia, `8` essays and laws) and 74 source files from 15 open-source projects, all from before 2022 | Zero `error` or `warn` findings; zero findings of any level for Chinese and Japanese |
-| Showcase | 14 before and after pairs | Every "after" scores lower, with zero `error` findings |
+| UI corpus | 43 human-made UI files from 7 projects, all from before 2021-06-29, and 27 stock template files (Bootstrap, Start Bootstrap, Flowbite, Tailwind Labs, shadcn/ui) | Zero `warn` or `error` from `ui` and a ui score of 0; `info` notes are allowed and counted |
+| Showcase | 15 before and after pairs | Every "after" scores lower, with zero `error` findings |
 
 Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source projects (three per language, at tags from before 2022). It reported zero `error` findings in all seven languages.
 
@@ -381,11 +415,12 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 - **Will `fix` change my source code?** No. In source files it only deletes banner and end-marker comments and replaces dashes inside comments, and in `.jsx` and `.tsx` files it changes nothing. Everything else goes to your agent through the recipe.
 - **Why did `--pack commit` flag the first line of my PR description?** `commit` treats line 1 as a git subject line. Use `--pack pr` for PR bodies.
 - **The language guess is wrong on a short draft.** Pass `--pack prose-en`, `--pack prose-id`, `--pack prose-zh` or `--pack prose-ja`. A mixed-language draft runs one prose pack, never both.
+- **Will the `ui` pack fail my build on a Bootstrap or shadcn/ui page?** No. A stock template used as shipped gets at most `info` notes and a ui score of 0. Only a file that stacks several patterns gets the `ui.cluster` warn.
 - **How do I update?** `npx killslop-anything@latest check ...` or `npm update -g killslop-anything`.
 
 ## Roadmap
 
-"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code, 0.3.0 adds Chinese prose, 0.4.0 adds the GitHub Action and 0.5.0 adds Japanese prose; the rest are planned, in this order:
+"Anything" means ten areas. Release 1 covers the first three, 0.2.0 adds code, 0.3.0 adds Chinese prose, 0.4.0 adds the GitHub Action, 0.5.0 adds Japanese prose and 0.6.0 adds web UI; the rest are planned, in this order:
 
 | Area | Status |
 | --- | --- |
@@ -394,7 +429,7 @@ Before 0.2.0 the `code` pack also ran over 27,540 files in 21 large open-source 
 | Chinese prose (`prose-zh`) | available now in 0.3.0; rules wait for a native reviewer |
 | GitHub Action | available now in 0.4.0 |
 | Japanese prose (`prose-ja`) | available now in 0.5.0; rules wait for a native reviewer |
-| Web UI | release 2, next |
+| Web UI (`ui`) | available now in 0.6.0 |
 | Docs and diagrams | release 3 |
 | Model leaderboard and a web demo | release 4 |
 | Browser extension, motion and video | release 5 |

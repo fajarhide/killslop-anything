@@ -57,7 +57,8 @@ const purpleGradient = uiRule(
     }
     for (const d of doc.decls) {
       if (!GRADIENT_FN.test(d.value)) continue;
-      const hues = colorsIn(d.value).filter((c) => chroma(c) >= MIN_CHROMA).map(hue);
+      // shortcut: only the first 32 stops are compared (the pair check is quadratic); real gradients have far fewer.
+      const hues = colorsIn(d.value).filter((c) => chroma(c) >= MIN_CHROMA).slice(0, 32).map(hue);
       const hit = hues.some((a, i) => inBand(a, GRADIENT_FROM_HUES) && hues.some((b, j) => j !== i && inBand(b, GRADIENT_TO_HUES) && hueGap(a, b) >= MIN_HUE_GAP));
       if (hit) out.push(declFinding(input, r, d));
     }
@@ -246,7 +247,7 @@ const emojiIcons = uiRule(
 );
 
 // Stories, fixtures, mocks and tests hold demo people on purpose. Not "/test" alone: that would skip /testimonials/.
-const DEMO_PATH = /\.stories\.|\/fixtures\/|\/__mocks__\/|(?:^|\/)(?:tests?|__tests__|testing)\/|\.(?:test|spec)\.[jt]sx?$/i;
+const DEMO_PATH = /\.stories\.|(?:^|\/)(?:fixtures|__mocks__)\/|(?:^|\/)(?:tests?|__tests__|testing)\/|\.(?:test|spec)\.[jt]sx?$/i;
 const PEOPLE = [...PLACEHOLDER_PEOPLE, "+1 (555)"].map((p) => p.toLowerCase());
 
 const placeholderPeople = uiRule(

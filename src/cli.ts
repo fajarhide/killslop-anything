@@ -251,10 +251,13 @@ function main(argv: string[]): number {
         if (result.text !== input.text) writeFileSync(input.path, result.text);
         process.stdout.write(`${input.path}: ${result.applied} fixed, ${result.skipped} skipped\n`);
       } else
-        for (const { pack } of entries) {
-          const after = loadText({ path: input.path, text: fixesFor([pack]).text, kind: input.kind, lang: input.source?.lang });
+        entries.forEach(({ pack }, k) => {
+          const text = fixesFor([pack]).text;
+          // A second pack with nothing to fix (ui never has fixes) would print an empty diff block.
+          if (k > 0 && text === input.text) return;
+          const after = loadText({ path: input.path, text, kind: input.kind, lang: input.source?.lang });
           process.stdout.write(renderDiff(input, after, [pack], { color }));
-        }
+        });
     }
     return skipped ? 2 : 0;
   }

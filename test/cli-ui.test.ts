@@ -114,3 +114,27 @@ test("check --max-score 30 on a .tsx with only ui info findings exits 0 and the 
   expect(entry.score).toBe(0);
   expect(run(["check", "--max-score", "30", join(d, "a.tsx")]).code).toBe(0);
 });
+
+// The code pack reports but never fixes in JSX and TSX, and ui has no fixes, so a .tsx has nothing to apply.
+const DASH_TSX = "// retry \u2014 then fail\nexport const A = () => <div className=\"p-4\">Hello</div>;\n";
+
+test("fix without --write on a .tsx prints the code block only, not an empty ui one", () => {
+  const d = dir({ "a.tsx": DASH_TSX });
+  const r = run(["fix", join(d, "a.tsx")]);
+  expect(r.out.match(/^score /gm)).toHaveLength(1);
+  expect(r.out.match(/^--- /gm)).toHaveLength(1);
+});
+
+test("fix --write on a .tsx runs one pass for both packs and leaves the file alone", () => {
+  const d = dir({ "a.tsx": DASH_TSX });
+  const r = run(["fix", "--write", join(d, "a.tsx")]);
+  expect(r.out).toBe(`${join(d, "a.tsx")}: 0 fixed, 0 skipped\n`);
+  expect(readFileSync(join(d, "a.tsx"), "utf8")).toBe(DASH_TSX);
+});
+
+test("diff on a .tsx prints one block per pack", () => {
+  const d = dir({ "b.tsx": DASH_TSX, "a.tsx": TSX });
+  const r = run(["diff", join(d, "b.tsx"), join(d, "a.tsx")]);
+  expect(r.out.match(/^score /gm)).toHaveLength(2);
+  expect(r.out.match(/^--- /gm)).toHaveLength(2);
+});

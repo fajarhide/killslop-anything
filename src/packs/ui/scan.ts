@@ -304,11 +304,10 @@ function scanJsx(ctx: Ctx): void {
   const operandStart = (set: string) => last < 0 || set.includes(text[last]!) || (isIdent(text[last]) && JSX_AFTER_WORD.has(wordBefore(last)));
   const openTag = (lt: number, parent: UiEl | undefined): number => {
     if (text[lt + 1] === ">") { stack.push({ k: "jsx", el: parent }); return lt + 2; }
-    // A generic arrow, <T,>( or <T extends U>(, is not an element. The first two shapes are caught before
+    // A generic arrow, <T,>( or <T extends U>( or <T>(, is not an element. These shapes are caught before
     // readTag, which would otherwise run to EOF on every unclosed "<T," and go quadratic.
-    if (/^[A-Z]\w?(?:,| extends)/.test(text.slice(lt + 1, lt + 12))) return lt + 1;
+    if (/^[A-Z]\w?(?:,| extends|>\()/.test(text.slice(lt + 1, lt + 12))) return lt + 1;
     const tag = readTag(text, lt);
-    if (/^[A-Z]\w?$/.test(tag.name) && text[tag.end] === "(") return lt + 1;
     const el = element(ctx, tag, lt, parent, false);
     if (!tag.selfClosing && tag.end < n) stack.push({ k: "jsx", el });
     last = tag.end - 1;

@@ -23,6 +23,13 @@ describe("ui element rules", () => {
     expect(hits("placeholder-people", "src/testimonials/Card.tsx", jsx)).toEqual(["John Doe"]);
   });
 
+  test("repo-relative fixtures and __mocks__ paths count as demo", () => {
+    const jsx = "export const A = () => <p>John Doe</p>;";
+    expect(hits("placeholder-people", "fixtures/people.tsx", jsx)).toEqual([]);
+    expect(hits("placeholder-people", "__mocks__/people.tsx", jsx)).toEqual([]);
+    expect(hits("placeholder-people", "src/myfixtures/people.tsx", jsx)).toEqual(["John Doe"]);
+  });
+
   test("every element rule skips source that is not JSX or TSX", () => {
     const text = '<div class="bg-gradient-to-r from-indigo-500 to-pink-500 shadow-indigo-500/50">🚀 John Doe · a · b</div>';
     for (const r of ui.rules) {

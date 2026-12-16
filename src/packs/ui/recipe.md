@@ -22,7 +22,7 @@ Per rule:
 - `arrow-buttons`: one primary action; the others become plain links without arrows.
 - `icon-card-grid`, `uniform-card-kit`: a list, a table, or cards that differ by content; drop icons that only decorate.
 - `emoji-icons`: an SVG icon from the product's set, or no icon.
-- `stat-banner`: put the numbers in a sentence with their source, or drop numbers you cannot back up.
+- `stat-banner`: keep a source the page already gives; otherwise drop the numbers you cannot back up, or ask the user.
 - `fake-terminal`: show the real output as a code block, without the three dots.
 - `placeholder-people`: real names and quotes with permission, or remove the testimonial.
 - `sparkle-icons`: icons that show the feature, or none.

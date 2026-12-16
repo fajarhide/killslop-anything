@@ -53,3 +53,18 @@ test("ui pack checks 20k sibling cards in one parent in under 1s", () => {
   check(input, [ui]);
   expect(performance.now() - start).toBeLessThan(1000);
 });
+
+// Hostile inputs at 100k chars, each once a quadratic path.
+const HOSTILE: Array<[string, string, string]> = [
+  ["border-radius then spaces", "radius.html", '<div><span style="border-radius:' + " ".repeat(100_000) + '">x</span><span>y</span></div>'],
+  ["a gradient with thousands of purple stops", "stops.css", ".a{background:linear-gradient(" + "#7c3aed,".repeat(12_500) + "#7c3aed)}"],
+  ["open tags that close at the far end", "tags.tsx", "x = " + "(<A ".repeat(25_000) + ">("],
+];
+
+for (const [name, path, text] of HOSTILE)
+  test(`ui pack checks ${text.length} chars of ${name} in under 1s`, () => {
+    const input = loadText({ path, text: text + "\n" });
+    const start = performance.now();
+    check(input, [ui]);
+    expect(performance.now() - start).toBeLessThan(1000);
+  });

@@ -217,7 +217,7 @@ const statBanner = uiRule(
   },
 );
 
-const ROUND_STYLE = /border-?radius\s*:\s*['"]?\s*(?:50%|100%|9999px)/i;
+const ROUND_STYLE = /border-?radius\s*:\s*(?:['"]\s*)?(?:50%|100%|9999px)/i;
 const BG_STYLE = /background(?:-?color)?\s*:\s*['"]?\s*([^;'"},]+)/i;
 type Light = "red" | "yellow" | "green";
 const LIGHTS: Array<[Light, number, number]> = [["red", 345, 45], ["yellow", 60, 115], ["green", 120, 170]];

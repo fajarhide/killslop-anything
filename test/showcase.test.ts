@@ -26,8 +26,8 @@ for (const packId of readdirSync(ROOT)) {
       const fa = check(after, [pack]);
       expect(score(fa, after, packId)).toBeLessThan(score(fb, before, packId));
       expect(fa.filter((x) => x.severity === "error")).toEqual([]);
-      // A ui score comes only from ui.cluster, so the rewrite has to clear every warn.
-      if (packId === "ui") expect(fa.filter((x) => x.severity === "warn")).toEqual([]);
+      // The ui rewrite is the page the docs show with 0 findings, so it clears every info too.
+      if (packId === "ui") expect(fa).toEqual([]);
     });
   }
 }

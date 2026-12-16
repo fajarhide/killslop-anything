@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -14,6 +15,16 @@ type Playwright = typeof import("playwright");
 export async function loadPlaywright(): Promise<Playwright | undefined> {
   try {
     return await import("playwright");
+  } catch {
+    return loadPlaywrightFrom(process.cwd());
+  }
+}
+
+// Under npx or a global install the plain import looks next to dist/cli.js, so also try the user's project.
+export async function loadPlaywrightFrom(dir: string): Promise<Playwright | undefined> {
+  try {
+    const m = await import(pathToFileURL(createRequire(join(dir, "x.js")).resolve("playwright")).href);
+    return m.chromium ? m : m.default;
   } catch {
     return undefined;
   }
@@ -132,9 +143,14 @@ export async function runShot(argv: string[], load: () => Promise<Playwright | u
     if (positionals.length !== 2) throw new Error("shot needs two inputs: <before> <after> (HTML files or http(s) URLs)");
     const width = values.width === undefined ? 1280 : Number(values.width);
     if (!Number.isInteger(width) || width < 1) throw new Error("--width needs a whole number of pixels");
+    for (const p of positionals) {
+      if (isUrl(p)) continue;
+      const st = statSync(p, { throwIfNoEntry: false });
+      if (!st) throw new Error(`${p}: ENOENT`);
+      if (!st.isFile()) throw new Error(`${p}: not a file`);
+    }
     const pw = await load();
     if (!pw) throw new Error("shot needs Playwright: npm i -D playwright && npx playwright install chromium");
-    for (const p of positionals) if (!isUrl(p) && !existsSync(p)) throw new Error(`${p}: ENOENT`);
 
     const outDir = values.out ?? ".";
     mkdirSync(outDir, { recursive: true });

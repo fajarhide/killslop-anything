@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { contrastRatio, loadPlaywright, runShot } from "../src/shot";
+import { contrastRatio, loadPlaywright, loadPlaywrightFrom, runShot } from "../src/shot";
 
 const write = { out: process.stdout.write, err: process.stderr.write };
 afterEach(() => {
@@ -25,8 +25,15 @@ async function shot(args: string[], load?: typeof loadPlaywright) {
   }
 }
 
+// Two real HTML files, so the input checks pass and the Playwright check is reached.
+function pages() {
+  const d = mkdtempSync(join(tmpdir(), "ks-shot-"));
+  for (const f of ["a.html", "b.html"]) writeFileSync(join(d, f), "<p>x</p>");
+  return [join(d, "a.html"), join(d, "b.html")];
+}
+
 test("shot without Playwright exits 2 with the install hint and no stack trace", async () => {
-  const r = await shot(["a.html", "b.html"], async () => undefined);
+  const r = await shot(pages(), async () => undefined);
   expect(r.code).toBe(2);
   expect(r.err).toContain("shot needs Playwright: npm i -D playwright && npx playwright install chromium");
   expect(r.err).not.toMatch(/\n\s+at /);
@@ -37,6 +44,28 @@ test("shot needs two inputs", async () => {
   const r = await shot(["a.html"], async () => undefined);
   expect(r.code).toBe(2);
   expect(r.err).toContain("shot needs two inputs");
+});
+
+test("shot checks its inputs before looking for Playwright", async () => {
+  const [a] = pages();
+  let loaded = false;
+  const load = async () => ((loaded = true), undefined);
+  const missing = await shot([a, join(tmpdir(), "ks-no-such-file.html")], load);
+  expect(missing.code).toBe(2);
+  expect(missing.err).toContain("ks-no-such-file.html: ENOENT");
+  const dir = await shot([a, tmpdir()], load);
+  expect(dir.code).toBe(2);
+  expect(dir.err).toContain(`${tmpdir()}: not a file`);
+  expect(loaded).toBe(false);
+});
+
+test("loadPlaywrightFrom finds Playwright installed in the given project", async () => {
+  const d = mkdtempSync(join(tmpdir(), "ks-pw-"));
+  mkdirSync(join(d, "node_modules/playwright"), { recursive: true });
+  writeFileSync(join(d, "node_modules/playwright/package.json"), '{"name":"playwright","main":"index.js"}');
+  writeFileSync(join(d, "node_modules/playwright/index.js"), 'exports.chromium = "stub";');
+  expect((await loadPlaywrightFrom(d))?.chromium as unknown).toBe("stub");
+  expect(await loadPlaywrightFrom(mkdtempSync(join(tmpdir(), "ks-nopw-")))).toBeUndefined();
 });
 
 test("contrastRatio gives 21 for black on white and about 4.48 for #777 on white", () => {

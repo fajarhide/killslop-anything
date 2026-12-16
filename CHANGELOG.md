@@ -4,7 +4,7 @@
 
 The `ui` pack: the stock look of generated web pages, in CSS, Tailwind classes and markup.
 
-- Picked for `.css`, `.scss`, `.html`, `.htm`, `.vue`, `.svelte` and `.astro` files. `.jsx` and `.tsx` files now run both `code` and `ui`. `--pack` still forces one pack.
+- `.css`, `.scss`, `.html`, `.htm`, `.vue`, `.svelte` and `.astro` files now go to the `ui` pack. Before 0.6.0 a file named on the command line was checked as prose, and a directory walk skipped them; `--pack prose-en` (or another prose pack) still checks one as prose. `.jsx` and `.tsx` files now run both `code` and `ui`. `--pack` still forces one pack.
 - JSON output has one entry per file and pack, so a `.tsx` path appears twice. The entry shape is unchanged. This changes what a JSON consumer can expect, and it ships in a minor version because the project is before 1.0.
 - 18 rules. 17 are `info`: `purple-gradient`, `gradient-text`, `glow-shadow`, `cream-terracotta`, `middle-dot-meta`, `spaced-dash-label`, `glass-stack`, `eyebrow-caps`, `hero-pill`, `arrow-buttons`, `icon-card-grid`, `uniform-card-kit`, `emoji-icons`, `stat-banner`, `fake-terminal`, `placeholder-people` and `sparkle-icons`. `ui.cluster` is the one `warn`: it fires when a file has at least 4 distinct `ui` rules and one of them is strong. No `ui` rule has a fix.
 - The ui score is 0 unless `ui.cluster` fires, and then `min(100, 20 * D)` with D the distinct rules in the cluster. `info` notes never raise it, so `--max-score` and the Action's `fail-on: score` keep passing on stock templates.

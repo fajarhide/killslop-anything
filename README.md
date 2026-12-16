@@ -63,7 +63,7 @@ Each pair is a real file in [showcase/](showcase/), and the test suite checks th
 
 ### Web UI
 
-<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Landing page before and after, rendered with killslop shot. Before: a dark page with a purple to pink gradient, gradient headline text, an announcement pill, three arrow buttons, a row of big stats and six identical glass cards with sparkle and rocket icons; ui score 100 with 44 findings, one of them the ui.cluster warn. After: the same layout and copy on an off-white page with navy serif headings, one yellow primary button, the stats in one line and the features as a plain three-column list; ui score 0 with 0 findings. Diff: score 100 -> 0 (44 findings fixed)."></p>
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Landing page before and after, rendered with killslop shot. Before: a dark page with a purple to pink gradient, gradient headline text, an announcement pill, three arrow buttons, a row of big stats and six identical glass cards with sparkle and rocket icons; ui score 100 with 44 findings, one of them the ui.cluster warn. After: the same layout and copy on a pale harbour-chart blue with navy headings, one yellow primary button, the other actions as plain links, the stats in one sentence that names its source and the features drawn as berths on both sides of a pontoon; ui score 0 with 0 findings. Diff: score 100 -> 0 (44 findings fixed)."></p>
 
 <details>
 <summary>More examples: Indonesian, Chinese and Japanese prose, PR body, project READMEs, Go and Terraform</summary>

@@ -262,11 +262,19 @@ async function uiShots(s: Sample): Promise<{ before: string; after: string }> {
   writeFileSync(join(dir, "in.css"), "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n");
   const tw = spawnSync(join(ROOT, "node_modules/.bin/tailwindcss"), ["-c", join(dir, "tailwind.config.cjs"), "-i", join(dir, "in.css"), "-o", join(dir, "tw.css")], { encoding: "utf8" });
   if (tw.status !== 0) throw new Error(`tailwindcss failed: ${tw.stderr || tw.error}`);
-  const style = fontCss + readFileSync(join(dir, "tw.css"), "utf8");
-  for (const side of ["before", "after"] as const)
-    writeFileSync(join(dir, `${side}.html`), `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${style}</style></head><body>${bodies[side]}</body></html>`);
-  run(["shot", join(dir, "before.html"), join(dir, "after.html"), "--out", dir, "--width", "1280", "--full-page"]);
-  return { before: join(dir, "before.png"), after: join(dir, "after.png") };
+  const shots = { before: join(dir, "before.png"), after: join(dir, "after.png") };
+  const shootBoth = (minHeight: number) => {
+    // The page's root element grows to minHeight, so its own background fills the extra space.
+    const style = `${fontCss}${readFileSync(join(dir, "tw.css"), "utf8")} body > * { min-height: ${minHeight}px !important; }`;
+    for (const side of ["before", "after"] as const)
+      writeFileSync(join(dir, `${side}.html`), `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${style}</style></head><body>${bodies[side]}</body></html>`);
+    run(["shot", join(dir, "before.html"), join(dir, "after.html"), "--out", dir, "--width", "1280", "--full-page"]);
+    return [shots.before, shots.after].map((f) => readFileSync(f).readUInt32BE(20));
+  };
+  // A second pass gives both pages the taller height, so the two panels in the compare image match.
+  const heights = shootBoth(0);
+  if (heights[0] !== heights[1]) shootBoth(Math.max(...heights));
+  return shots;
 }
 
 async function renderCompare(key: string) {

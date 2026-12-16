@@ -64,7 +64,7 @@ Tiap pasangan adalah file nyata di [showcase/](showcase/), dan rangkaian tes mem
 
 ### Web UI
 
-<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Perbandingan landing page sebelum dan sesudah, dirender dengan killslop shot. Sebelum: halaman gelap dengan gradien ungu ke pink, judul bergradien, pill pengumuman, tiga tombol berpanah, deretan angka besar, dan enam kartu kaca seragam berikon sparkle dan roket; skor ui 100 dengan 44 temuan, satu di antaranya warn ui.cluster. Sesudah: tata letak dan teks yang sama di halaman putih gading dengan judul serif biru tua, satu tombol utama kuning, angka dalam satu baris, dan fitur sebagai daftar tiga kolom biasa; skor ui 0 dengan 0 temuan. Diff: score 100 -> 0 (44 findings fixed)."></p>
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="Perbandingan landing page sebelum dan sesudah, dirender dengan killslop shot. Sebelum: halaman gelap dengan gradien ungu ke pink, judul bergradien, pill pengumuman, tiga tombol berpanah, deretan angka besar, dan enam kartu kaca seragam berikon sparkle dan roket; skor ui 100 dengan 44 temuan, satu di antaranya warn ui.cluster. Sesudah: tata letak dan teks yang sama dengan latar biru pucat seperti peta pelabuhan, judul biru tua, satu tombol utama kuning, aksi lain sebagai link biasa, angka dalam satu kalimat yang menyebut sumbernya, dan fitur digambar sebagai tambatan di kedua sisi dermaga apung; skor ui 0 dengan 0 temuan. Diff: score 100 -> 0 (44 findings fixed)."></p>
 
 <details>
 <summary>Contoh lain: prosa Inggris, Mandarin, dan Jepang, isi PR, README proyek, Go dan Terraform</summary>

@@ -71,7 +71,7 @@ draft.md: score 100 (prose-zh, 12 findings)
 
 ### 网页界面
 
-<p align="center"><img src="assets/compare-ui.png" width="100%" alt="落地页修改前后对比，用 killslop shot 渲染。修改前：深色页面，紫到粉的渐变、渐变标题文字、公告胶囊、三个带箭头的按钮、一排大数字和六张相同的玻璃卡片，配闪光和火箭图标；ui 得分 100，44 处问题，其中一条是 ui.cluster 警告。修改后：布局和文案不变，米白底色、深蓝衬线标题、一个黄色主按钮、数字放进一行、功能改成普通的三列列表；ui 得分 0，没有问题。差异：score 100 -> 0 (44 findings fixed)。"></p>
+<p align="center"><img src="assets/compare-ui.png" width="100%" alt="落地页修改前后对比，用 killslop shot 渲染。修改前：深色页面，紫到粉的渐变、渐变标题文字、公告胶囊、三个带箭头的按钮、一排大数字和六张相同的玻璃卡片，配闪光和火箭图标；ui 得分 100，44 处问题，其中一条是 ui.cluster 警告。修改后：布局和文案不变，浅蓝的港口海图底色、深蓝标题、一个黄色主按钮、其他操作改成普通链接、数字写进一句注明来源的话、功能画成浮动码头两侧的泊位；ui 得分 0，没有问题。差异：score 100 -> 0 (44 findings fixed)。"></p>
 
 <details>
 <summary>更多示例：印尼文和日文文章、PR 描述、项目 README、Go 和 Terraform</summary>

@@ -15,6 +15,7 @@ import { LANGS, type Lang } from "./loaders/source/langs";
 import { loadText } from "./loaders/text";
 import { acceptsPath, expandPaths, skipDir } from "./loaders/walk";
 import { getPack, packs } from "./packs";
+import { runShot } from "./shot";
 
 const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodies and code
 
@@ -22,11 +23,13 @@ const USAGE = `killslop: find and fix AI slop in prose, commit messages, PR bodi
   killslop fix [files|dirs... | -] [--files-from <list>] [--pack <id>] [--lang <l>] [--write]
   killslop diff <before> <after> [--pack <id>] [--lang <l>]
   killslop rules [--pack <id>]
+  killslop shot <before> <after> [--out dir] [--width 1280] [--full-page]
   killslop hook install [--block] [--force] | hook uninstall
 
 Packs: ${packs.map((p) => p.id).join(", ")}
 --lang sets the source language for stdin or an unknown extension: ${Object.keys(LANGS).join(", ")}
 --format github prints workflow annotations and appends a report to $GITHUB_STEP_SUMMARY when set.
+shot takes HTML files or http(s) URLs, writes before.png, after.png and compare.png, and reports low text contrast. It needs Playwright.
 --files-from reads one path per line, optionally path:<ranges> (3-7,12) to judge only those lines.
 Exit codes: 0 clean, 1 an error-level finding or score above --max-score, 2 bad usage or input.`;
 
@@ -283,9 +286,13 @@ function main(argv: string[]): number {
   throw new UsageError(`unknown command "${cmd}"`);
 }
 
-try {
-  process.exitCode = main(process.argv.slice(2));
-} catch (e) {
-  process.stderr.write(`killslop: ${(e as Error).message}\n`);
-  process.exitCode = 2;
-}
+const argv = process.argv.slice(2);
+// shot is async and has its own options, so it skips the strict parser in main.
+if (argv[0] === "shot") runShot(argv.slice(1)).then((code) => (process.exitCode = code));
+else
+  try {
+    process.exitCode = main(argv);
+  } catch (e) {
+    process.stderr.write(`killslop: ${(e as Error).message}\n`);
+    process.exitCode = 2;
+  }

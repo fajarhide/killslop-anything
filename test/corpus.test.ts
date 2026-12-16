@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { choosePacks } from "../src/core/choose";
 import { check } from "../src/core/run";
+import { score } from "../src/core/score";
 import { loadText } from "../src/loaders/text";
 
 const ROOT = join(import.meta.dir, "corpus/clean");
@@ -48,10 +49,36 @@ for (const lang of LANGS) {
   }
 }
 
+// Clean UI source and stock templates as shipped: ui may leave info notes, never a warn, error or score.
+const UI_SETS = { clean: join(ROOT, "ui"), template: join(import.meta.dir, "corpus/template/ui") };
+const uiFiles = Object.entries(UI_SETS).flatMap(([set, dir]) => readdirSync(dir).filter((f) => f !== "SOURCES.md").map((f) => ({ set, f, path: join(dir, f) })));
+const uiRun = (path: string) => {
+  const input = loadText({ path, text: readFileSync(path, "utf8") });
+  const pack = choosePacks(input, {}).find((p) => p.id === "ui");
+  if (!pack) throw new Error(`${path} is not routed to ui`);
+  return { input, findings: check(input, [pack]) };
+};
+const infoCounts: Record<string, number> = {};
+for (const { set, f, path } of uiFiles) {
+  const { input, findings } = uiRun(path);
+  for (const x of findings) if (x.severity === "info") infoCounts[x.ruleId] = (infoCounts[x.ruleId] ?? 0) + 1;
+  test(`${set} ui corpus ${f} has no ui warn or error findings and score 0`, () => {
+    expect(findings.filter((x) => x.severity !== "info").map((x) => `${x.ruleId} ${x.message}`)).toEqual([]);
+    expect(score(findings, input, "ui")).toBe(0);
+  });
+}
+const infoSummary = Object.entries(infoCounts).sort().map(([id, n]) => `${id}=${n}`).join(", ");
+test(`ui info counts over ${uiFiles.length} clean and template files: ${infoSummary || "none"}`, () => {
+  expect(uiFiles.length).toBeGreaterThan(0);
+});
+
 test("corpus sizes meet the release bar", () => {
   expect(readdirSync(join(ROOT, "en")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "id")).length).toBeGreaterThanOrEqual(10);
   expect(readdirSync(join(ROOT, "commit")).length).toBeGreaterThanOrEqual(20);
   for (const dir of ["zh", "ja"]) expect(readdirSync(join(ROOT, dir)).filter((f) => f.endsWith(".md") && f !== "SOURCES.md").length).toBeGreaterThanOrEqual(20);
   for (const lang of LANGS) expect(readdirSync(join(ROOT, "code", lang)).length).toBeGreaterThanOrEqual(10);
+  expect(uiFiles.filter((x) => x.set === "clean").length).toBeGreaterThanOrEqual(30);
+  expect(uiFiles.filter((x) => x.set === "template").length).toBeGreaterThanOrEqual(12);
+  expect(uiFiles.filter((x) => x.set === "template" && x.f.startsWith("shadcn-ui-ui__") && x.f.endsWith(".tsx")).length).toBeGreaterThanOrEqual(3);
 });

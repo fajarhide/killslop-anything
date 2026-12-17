@@ -1,6 +1,6 @@
 {
   "name": "killslop-anything",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Find and fix AI slop in anything: prose (English, Indonesian, Chinese and Japanese), commit messages, PR bodies, source code comments and web UI. Shows a before and after.",
   "license": "MIT",
   "author": "fajarhide",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+Documentation and diagram cleanup for 0.6.0.
+
+- Split the intro and pack-selection walls of text across `README.md`, `README.id.md`, `README.zh.md` and `README.ja.md`, aligned table header casing and bold formatting, and added the missing Japanese and `Intl.Segmenter` notes in `README.zh.md`.
+- Updated `assets/how-it-works.svg` to show all 8 packs (109 rules), `.tsx` dual-pack checks (`code` and `ui`), and matching dark/lime styling.
+
 ## 0.6.0
 
 The `ui` pack: the stock look of generated web pages, in CSS, Tailwind classes and markup.

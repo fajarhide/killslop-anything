@@ -15,7 +15,9 @@ Temukan AI slop di tulisan Anda, rapikan, lalu buktikan hasilnya dengan perbandi
 
 <p align="center"><img src="assets/poster.png" width="840" alt="Sebelum: showcase/prose-en/2/before.md berskor 100 dengan 11 temuan yang ditandai dan diberi nomor. Sesudah: hasil tulis ulang berskor 0 dengan 11 temuan selesai diperbaiki. Di sampingnya wordmark killslop-anything dan ringkasan 109 aturan untuk prosa Inggris, Indonesia, Mandarin, dan Jepang, commit, PR, kode, dan web UI."></p>
 
-killslop-anything memeriksa prosa Inggris dan Indonesia, pesan commit, dan isi PR untuk frasa yang membuat tulisan terasa buatan mesin: `Mari kita selami`, `Di era digital`, `memainkan peran penting`, `Semoga bermanfaat!`, em dash, atau paragraf penutup `Kesimpulannya,`. Sejak 0.2.0 alat ini juga memeriksa komentar dan sisa kode yang ditinggalkan asisten AI di kode sumber Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform. Sejak 0.3.0 prosa Mandarin juga diperiksa, baik aksara sederhana maupun tradisional: `值得注意的是`, `首先` `其次` `最后`, atau kalimat penutup `希望这些内容对你有帮助`. Sejak 0.5.0 prosa Jepang untuk blog dan dokumentasi juga diperiksa: `近年、〜が注目を集めています`, `重要な役割を果たします`, atau penutup `いかがでしたか？`. Sejak 0.6.0 kode web UI (CSS, class Tailwind, HTML, JSX, TSX, Vue, Svelte, dan Astro) juga diperiksa untuk tampilan bawaan landing page buatan generator: gradien ungu, teks bergradien, pill pengumuman di atas judul, dan grid kartu ikon yang seragam. Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
+killslop-anything memeriksa prosa Inggris, Indonesia, Mandarin (aksara sederhana dan tradisional), dan Jepang, pesan commit, isi PR, komentar kode sumber (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform), serta kode web UI (CSS, class Tailwind, HTML, JSX, TSX, Vue, Svelte, Astro) untuk pola yang membuat hasilnya terasa buatan mesin.
+
+Tiap temuan menyebut baris, nama aturan, dan frasanya. Penulisan ulang diserahkan ke coding agent yang sudah Anda pakai, jadi alat ini berjalan offline, tidak pernah memanggil model, dan gratis.
 
 [Mulai cepat](#mulai-cepat) · [Contoh](#sebelum-dan-sesudah) · [Perintah](#perintah) · [Pakai di CI](#pakai-di-ci) · [Skill agen](#skill-agen) · [Aturan](#aturan) · [Tanya jawab](#tanya-jawab) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -114,9 +116,8 @@ Halaman sesudah mengikuti [showcase/ui/1/DESIGN.md](showcase/ui/1/DESIGN.md), pa
 | `code` | Komentar dan sisa kode di Go, Rust, PHP, JavaScript, TypeScript, shell, dan Terraform | 19 |
 | `ui` | CSS, class Tailwind, dan markup di file HTML, JSX, TSX, Vue, Svelte, dan Astro | 18 |
 
-Pack dipilih otomatis: pesan git memakai `commit`, file UI (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) memakai `ui`, file `.jsx` dan `.tsx` memakai `code` dan `ui` dengan satu hasil untuk masing-masing, file kode lain memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell), teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` sesuai bahasanya. Pakai `--pack pr` untuk isi PR karena isi PR tidak punya baris subjek git, dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap aturan ada di bagian [Aturan](#aturan).
-
-Blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, pack `code` membaca komentar, dan beberapa aturan membaca kode untuk panggilan debug, blok `catch` kosong, dan emoji di teks yang dicetak. Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah. Di file `.jsx` dan `.tsx` tidak ada yang diperbaiki, hanya dilaporkan, karena scanner belum bisa membaca teks JSX.
+- **Pemilihan pack**: pesan git memakai `commit`; file UI (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) memakai `ui`; `.jsx` dan `.tsx` memakai `code` dan `ui` dengan satu hasil untuk masing-masing; file kode lain memakai `code` sesuai ekstensinya (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` dan variannya, atau baris `#!` shell); teks lain memakai `prose-en`, `prose-id`, `prose-zh`, atau `prose-ja` sesuai bahasanya. Pakai `--pack pr` untuk isi PR (tanpa baris subjek git), dan `--lang` saat mengirim kode lewat stdin. Daftar lengkap ada di [Aturan](#aturan).
+- **Yang tidak disentuh**: blok kode, inline code, URL, target tautan, dan komentar HTML tidak pernah diperiksa, jadi contoh kode yang menyebut `utilize` tetap utuh. Di file kode, `code` membaca komentar ditambah beberapa aturan tingkat kode (panggilan debug, blok `catch` kosong, emoji di teks yang dicetak). Autofix-nya hanya menghapus komentar banner dan penanda akhir blok serta mengganti dash di dalam komentar, jadi perilaku program tidak pernah berubah. Di file `.jsx` dan `.tsx` tidak ada yang diperbaiki, hanya dilaporkan, karena scanner belum bisa membaca teks JSX.
 
 ## Perintah
 
@@ -169,7 +170,7 @@ jobs:
       - uses: fajarhide/killslop-anything@v0
 ```
 
-| input | bawaan | arti |
+| Input | Bawaan | Arti |
 | --- | --- | --- |
 | `pr-body` | `true` | Periksa isi PR dengan pack `pr`. Dilewati jika penulis PR adalah bot. |
 | `files` | `changed` | `changed` memeriksa baris yang ditambahkan PR; `none` melewati file. |
@@ -307,7 +308,7 @@ Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan kepa
 
 Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan minimal 4 per 1.000 kata, keduanya wajib. Kata Jepang dihitung dengan `Intl.Segmenter`.
 
-| ID aturan | Tingkat | Autofix | Yang diperiksa |
+| ID Aturan | Tingkat | Autofix | Yang diperiksa |
 | --- | --- | --- | --- |
 | `prose.ja.assistant-leftover` | `warn` | tidak | Sisa balasan chat: `もちろんです！` di awal baris, `素晴らしい質問ですね`, `AI言語モデルとして`, `私の知識は…時点` |
 | `prose.ja.citation-artifact` | `warn` | ya | `?utm_source=chatgpt.com` di tautan dan token sitasi `turn0search0` dari jawaban chatbot yang ditempel |
@@ -374,7 +375,7 @@ Aturan kepadatan baru menandai jika satu file punya minimal 3 kecocokan dan mini
 
 Tiap pola sendirian bertingkat `info`, karena template bawaan seperti Bootstrap, Flowbite, dan shadcn/ui memakai sebagian pola ini apa adanya. `ui.cluster` satu-satunya `warn`: aturan ini muncul saat satu file memuat minimal 4 aturan `ui` yang berbeda dan salah satunya aturan kuat (gradien ungu, teks bergradien, glow tanpa offset, krem dan terakota, meta bertitik tengah, label dengan dash berspasi). Tidak ada aturan `ui` yang punya autofix.
 
-| ID aturan | Tingkat | Yang diperiksa |
+| ID Aturan | Tingkat | Yang diperiksa |
 | --- | --- | --- |
 | `ui.cluster` | `warn` | 4 pola `ui` berbeda atau lebih dalam satu file, minimal satu pola kuat |
 | `ui.purple-gradient` | `info` | Gradien dari ungu, violet, atau indigo ke pink, biru, atau cyan (`from-purple-600 to-pink-500`, `linear-gradient`) |

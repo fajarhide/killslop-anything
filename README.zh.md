@@ -18,7 +18,9 @@ This page is a machine-assisted translation, and native review and PRs are welco
 
 <p align="center"><img src="assets/poster.png" width="840" alt="修改前：showcase/prose-en/2/before.md 得分 100，11 处问题已高亮并编号。修改后：重写版本得分 0，11 处问题全部修好。右侧是 killslop-anything 字标和说明：找出 AI 腔，改掉它，展示差异。109 条规则，覆盖英文、印尼文、中文和日文文章、提交信息、PR、代码和网页界面。跳过代码块、行内代码和网址。用前后差异和得分证明修改有效。npx killslop-anything check README.md"></p>
 
-killslop-anything 检查英文、印尼文和中文文章、提交信息和 PR 描述，找出让文字读起来像机器写的说法：`值得注意的是`、`首先` `其次` `最后`、结尾的 `希望这些内容对你有帮助`、英文的 `delve` 和 `Great question!`、滥用的破折号。从 0.2.0 起，它还检查 AI 助手在源代码里留下的注释和残留，支持 Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform。从 0.3.0 起支持中文，简体和繁体都能检查。从 0.5.0 起支持面向博客和文档的日文：`近年、〜が注目を集めています`、`重要な役割を果たします`、结尾的 `いかがでしたか？`。从 0.6.0 起检查网页界面源码（CSS、Tailwind 类名、HTML、JSX、TSX、Vue、Svelte 和 Astro），找出生成式落地页的默认样式：紫色渐变、渐变文字、标题上方的公告胶囊、一排相同的图标卡片。每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
+killslop-anything 检查英文、印尼文、中文（简体和繁体）和日文文章、提交信息、PR 描述、源代码注释（Go、Rust、PHP、JavaScript、TypeScript、shell、Terraform），以及网页界面源码（CSS、Tailwind 类名、HTML、JSX、TSX、Vue、Svelte、Astro），找出让内容读起来像机器生成的模式。
+
+每条结果都写明行号、规则和原文。重写交给你已经在用的编程智能体，所以工具完全离线运行，从不调用模型，也不花钱。
 
 [快速开始](#快速开始) · [示例](#前后对比) · [命令](#命令) · [在 CI 中使用](#在-ci-中使用) · [智能体技能](#智能体技能) · [规则](#规则) · [常见问题](#常见问题) · [路线图](#路线图) · [更新日志](CHANGELOG.md)
 
@@ -117,9 +119,8 @@ draft.md: score 100 (prose-zh, 12 findings)
 | `code` | Go、Rust、PHP、JavaScript、TypeScript、shell 和 Terraform 里的注释和残留 | 19 |
 | `ui` | HTML、JSX、TSX、Vue、Svelte 和 Astro 文件里的 CSS、Tailwind 类名和标记 | 18 |
 
-规则包会自动选择：git 提交信息用 `commit`，界面文件（`.css`、`.scss`、`.html`、`.vue`、`.svelte`、`.astro`）用 `ui`，`.jsx` 和 `.tsx` 同时用 `code` 和 `ui`，每个规则包各出一份结果，其他源文件按扩展名用 `code`（`.go`、`.rs`、`.php`、`.js`、`.ts`、`.sh`、`.tf` 及其变体，或 shell 的 `#!` 行），其他文本按语言用 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。PR 描述没有 git 标题行，所以要加 `--pack pr`；从 stdin 传入源代码时加 `--lang`。完整规则列表见[规则](#规则)。
-
-代码块、行内代码、网址、链接目标和 HTML 注释一律不检查，所以提到 `utilize` 的代码示例会原样保留。在源文件里，`code` 规则包读取注释，另有几条规则读取代码，用来找调试调用、空的 `catch` 块和打印文本里的 emoji。它的自动修复只删除横幅注释和结束标记注释，并替换注释里的破折号，程序行为不会改变。在 `.jsx` 和 `.tsx` 文件里它只报告、不修复，因为扫描器还读不了 JSX 文本。
+- **规则包选择**：git 提交信息用 `commit`；界面文件（`.css`、`.scss`、`.html`、`.vue`、`.svelte`、`.astro`）用 `ui`；`.jsx` 和 `.tsx` 同时用 `code` 和 `ui`，每个规则包各出一份结果；其他源文件按扩展名用 `code`（`.go`、`.rs`、`.php`、`.js`、`.ts`、`.sh`、`.tf` 及其变体，或 shell 的 `#!` 行）；其他文本按语言用 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。PR 描述没有 git 标题行，要加 `--pack pr`；从 stdin 传入源代码时加 `--lang`。完整规则列表见[规则](#规则)。
+- **不改动的内容**：代码块、行内代码、网址、链接目标和 HTML 注释一律不检查，所以提到 `utilize` 的代码示例会原样保留。在源文件里，`code` 规则包读取注释，另有几条规则读取代码来找调试调用、空的 `catch` 块和打印文本里的 emoji。它的自动修复只删除横幅注释和结束标记注释，并替换注释里的破折号，程序行为不会改变。在 `.jsx` 和 `.tsx` 文件里它只报告、不修复，因为扫描器还读不了 JSX 文本。
 
 ## 命令
 
@@ -143,10 +144,10 @@ killslop shot before.html after.html       # 截图、并排对比图和对比�
 <details>
 <summary>退出码、JSON 输出和得分公式</summary>
 
-- 退出码：干净时为 `0`；有 `error` 级别的问题（目前是破折号）或得分超过 `--max-score` 时为 `1`；用法错误、文件不存在、二进制文件或无效 UTF-8 时为 `2`。
-- JSON：`--json`（或 `--format json`）输出 `{ path, pack, score, findings }` 对象的数组。每个对象还有 `older`，即 `--files-from` 行范围之外的问题数（没有范围时为 0）。每个文件的每个规则包各有一个对象，所以 `.tsx` 路径会出现两次，一次是 `code`，一次是 `ui`。
-- 得分：`min(100, round(sum * 1000 / max(50, wordCount)))`，其中 `error = 10`、`warn = 4`、`info = 1`。50 词的下限让一条问题不会把一条短提交直接打满分。中文按 `Intl.Segmenter` 分词计数。`ui` 得分在没有 `ui.cluster` 时为 0，有时为 `min(100, 20 * D)`，D 是这个 cluster 里不同 `ui` 规则的数量，所以模板上的 `info` 提示不会抬高得分。
-- 颜色：在终端里 `fix` 和 `diff` 会带颜色，设置 `NO_COLOR` 可关闭。
+- **退出码**：干净时为 `0`；有 `error` 级别的问题（目前是破折号）或得分超过 `--max-score` 时为 `1`；用法错误、文件不存在、二进制文件或无效 UTF-8 时为 `2`。
+- **JSON**：`--json`（或 `--format json`）输出 `{ path, pack, score, findings }` 对象的数组。每个对象还有 `older`，即 `--files-from` 行范围之外的问题数（没有范围时为 0）。每个文件的每个规则包各有一个对象，所以 `.tsx` 路径会出现两次，一次是 `code`，一次是 `ui`。
+- **得分**：`min(100, round(sum * 1000 / max(50, wordCount)))`，其中 `error = 10`、`warn = 4`、`info = 1`。50 词的下限让一条问题不会把一条短提交直接打满分。中文按 `Intl.Segmenter` 分词计数。`ui` 得分在没有 `ui.cluster` 时为 0，有时为 `min(100, 20 * D)`，D 是这个 cluster 里不同 `ui` 规则的数量，所以模板上的 `info` 提示不会抬高得分。
+- **颜色**：在终端里 `fix` 和 `diff` 会带颜色，设置 `NO_COLOR` 可关闭。
 
 </details>
 
@@ -208,9 +209,9 @@ killslop hook uninstall
 
 CLI 负责找问题，你的编程智能体按每个规则包的改写指南负责重写。
 
-- 支持技能的任意智能体：`npx skills add fajarhide/killslop-anything`。
-- Claude Code：也可以把 [skill/killslop](skill/killslop/SKILL.md) 复制到 `~/.claude/skills/`。
-- Codex、Cursor 等智能体：读取 [AGENTS.md](AGENTS.md)。
+- **支持技能的任意智能体**：`npx skills add fajarhide/killslop-anything`。
+- **Claude Code**：也可以把 [skill/killslop](skill/killslop/SKILL.md) 复制到 `~/.claude/skills/`。
+- **Codex、Cursor 等智能体**：读取 [AGENTS.md](AGENTS.md)。
 
 然后用平常的话提要求：
 
@@ -227,10 +228,10 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 <p align="center"><img src="assets/how-it-works.svg" width="900" alt="killslop-anything 的工作流程。输入的文本或 git 提交信息经过四步：1 Mask 遮住代码块、行内代码、网址和 HTML 注释。2 Check 为输入选定规则包（.tsx 文件同时用 code 和 ui），按每 1000 词给出 0 到 100 的得分。3 Fix 应用安全的机械替换，或由你的智能体按规则包的改写指南只重写被标出的片段。输出统一格式的 diff 和得分变化。"></p>
 
-1. 遮盖：代码、网址、链接目标和 HTML 注释在原位置被清空，所以行号和列号保持准确。
-2. 选定规则包：`--pack` 优先；git 提交信息用 `commit`；界面文件用 `ui`；`.jsx` 和 `.tsx` 用 `code` 和 `ui`；其他源文件按扩展名用 `code`；其他文本由语言检测选 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。
-3. 检查并打分：每条规则以 `error`、`warn` 或 `info` 报告精确的片段，文件按每 1000 词得到一个分数。
-4. 修复或重写：`fix` 应用安全替换；措辞和结构交给你的智能体，再用 `diff` 确认分数下降。
+1. **遮盖**：代码、网址、链接目标和 HTML 注释在原位置被清空，所以行号和列号保持准确。
+2. **选定规则包**：`--pack` 优先；git 提交信息用 `commit`；界面文件用 `ui`；`.jsx` 和 `.tsx` 用 `code` 和 `ui`；其他源文件按扩展名用 `code`；其他文本由语言检测选 `prose-en`、`prose-id`、`prose-zh` 或 `prose-ja`。
+3. **检查并打分**：每条规则以 `error`、`warn` 或 `info` 报告精确的片段，文件按每 1000 词得到一个分数。
+4. **修复或重写**：`fix` 应用安全替换；措辞和结构交给你的智能体，再用 `diff` 确认分数下降。
 
 ## 规则
 
@@ -241,7 +242,7 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 #### `prose-zh`（11 条）
 
-密度类规则只有在一个文件里至少命中 3 次、并且每 1000 词的命中数达到表中数值时才会报告。
+密度类规则只有在一个文件里至少命中 3 次、并且每 1000 词的命中数达到表中数值时才会报告。中文词数用 `Intl.Segmenter` 统计。
 
 | 规则 ID | 级别 | 自动修复 | 检查内容 |
 | --- | --- | --- | --- |
@@ -373,7 +374,7 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 `change-narration`、`assistant-voice` 和 `swallowed-error` 是 `info` 级别，因为认真写的人类代码也会用同样的写法（比如 `Note that`、故意留空的 `catch`）。它们会出现在报告里，但单独出现时不会让构建失败。
 
-#### `ui`（18 条规则）
+#### `ui`（18 条）
 
 单个样式都是 `info`，因为 Bootstrap、Flowbite、shadcn/ui 这类模板原样使用时也会带上其中几种。唯一的 `warn` 是 `ui.cluster`：一个文件里至少有 4 条不同的 `ui` 规则命中，并且其中有一条强规则（紫色渐变、渐变文字、无偏移的发光阴影、米色配赤陶色、中点分隔的元信息、带空格破折号的标签）。`ui` 规则都没有自动修复。
 
@@ -415,14 +416,14 @@ CLI 负责找问题，你的编程智能体按每个规则包的改写指南负�
 
 ## 常见问题
 
-- 它能帮文字通过 AI 检测器吗？不能，以后也不会。规则标出的是让文字变空泛的习惯，读者可以逐行核对。它不猜作者是谁。
-- 它会把我的文字发到别处吗？不会。`check`、`fix`、`diff` 和钩子都在本地离线运行。
-- `fix` 会动我的代码块或网址吗？不会。它们在任何规则或修复运行之前就被遮住了。
-- `fix` 会改我的源代码吗？不会。在源文件里它只删除横幅和结束标记注释、替换注释里的破折号，在 `.jsx` 和 `.tsx` 文件里什么都不改。其余的交给你的智能体按改写指南处理。
-- 为什么 `--pack commit` 标出了我 PR 描述的第一行？`commit` 把第 1 行当作 git 标题行。PR 描述请用 `--pack pr`。
-- 短草稿的语言猜错了怎么办？加 `--pack prose-en`、`--pack prose-id`、`--pack prose-zh` 或 `--pack prose-ja`。混合语言的草稿只跑一个文章规则包，不会同时跑两个。
-- `ui` 规则包会让我的 Bootstrap 或 shadcn/ui 页面构建失败吗？不会。原样使用的模板最多只有 `info` 提示，ui 得分为 0。只有叠了很多样式的文件才会得到 `ui.cluster` 警告。
-- 怎么更新？`npx killslop-anything@latest check ...` 或 `npm update -g killslop-anything`。
+- **它能帮文字通过 AI 检测器吗？** 不能，以后也不会。规则标出的是让文字变空泛的习惯，读者可以逐行核对。它不猜作者是谁。
+- **它会把我的文字发到别处吗？** 不会。`check`、`fix`、`diff` 和钩子都在本地离线运行。
+- **`fix` 会动我的代码块或网址吗？** 不会。它们在任何规则或修复运行之前就被遮住了。
+- **`fix` 会改我的源代码吗？** 不会。在源文件里它只删除横幅和结束标记注释、替换注释里的破折号，在 `.jsx` 和 `.tsx` 文件里什么都不改。其余的交给你的智能体按改写指南处理。
+- **为什么 `--pack commit` 标出了我 PR 描述的第一行？** `commit` 把第 1 行当作 git 标题行。PR 描述请用 `--pack pr`。
+- **短草稿的语言猜错了怎么办？** 加 `--pack prose-en`、`--pack prose-id`、`--pack prose-zh` 或 `--pack prose-ja`。混合语言的草稿只跑一个文章规则包，不会同时跑两个。
+- **`ui` 规则包会让我的 Bootstrap 或 shadcn/ui 页面构建失败吗？** 不会。原样使用的模板最多只有 `info` 提示，ui 得分为 0。只有叠了很多样式的文件才会得到 `ui.cluster` 警告。
+- **怎么更新？** `npx killslop-anything@latest check ...` 或 `npm update -g killslop-anything`。
 
 ## 路线图
 

@@ -15,7 +15,9 @@ English · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh.md) · [
 
 <p align="center"><img src="assets/poster.png" width="840" alt="Before: showcase/prose-en/2/before.md at score 100 with its 11 findings highlighted and numbered. After: the rewrite at score 0 with 11 findings fixed. Beside it the killslop-anything wordmark and: Find AI slop, fix it, show the diff. 109 rules for English, Indonesian, Chinese and Japanese prose, commits, PRs, code and web UI. Skips fenced code, inline code and URLs in prose. Proves the fix with a before and after diff and score. npx killslop-anything check README.md"></p>
 
-killslop-anything checks English and Indonesian prose, commit messages and PR bodies for the phrases that make text read as machine-written: `delve`, `it's worth noting`, `stands as a testament`, `Great question!`, em dashes, a closing `In conclusion` paragraph. Since 0.2.0 it also checks the comments and leftovers an AI assistant leaves in source code, in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform. Since 0.3.0 it checks Chinese prose too, in Simplified and Traditional characters: `值得注意的是`, `首先` `其次` `最后`, a closing `希望这些内容对你有帮助`. Since 0.5.0 it checks Japanese prose for blogs and docs: `近年、〜が注目を集めています`, `重要な役割を果たします`, a closing `いかがでしたか？`. Since 0.6.0 it checks web UI source (CSS, Tailwind classes, HTML, JSX, TSX, Vue, Svelte and Astro) for the stock look of a generated landing page: a purple gradient, gradient text, an announcement pill over the heading, a grid of identical icon cards. Every finding names the line, the rule and the phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model and costs nothing.
+killslop-anything checks English, Indonesian, Chinese (Simplified and Traditional), and Japanese prose, commit messages, PR bodies, source code comments (Go, Rust, PHP, JavaScript, TypeScript, shell, Terraform), and web UI code (CSS, Tailwind classes, HTML, JSX, TSX, Vue, Svelte, Astro) for patterns that make output read as machine-generated.
+
+Every finding names the line, the rule, and the exact phrase. Rewriting is left to the coding agent you already use, so the tool runs offline, never calls a model, and costs nothing.
 
 [Quick start](#quick-start) · [Examples](#before-and-after) · [Commands](#commands) · [Use it in CI](#use-it-in-ci) · [Agent skill](#agent-skill) · [Rules](#rules) · [FAQ](#faq) · [Roadmap](#roadmap) · [Changelog](CHANGELOG.md)
 
@@ -113,9 +115,8 @@ The after page follows [showcase/ui/1/DESIGN.md](showcase/ui/1/DESIGN.md), a sho
 | `code` | Comments and leftovers in Go, Rust, PHP, JavaScript, TypeScript, shell and Terraform | 19 |
 | `ui` | CSS, Tailwind classes and markup in HTML, JSX, TSX, Vue, Svelte and Astro files | 18 |
 
-The pack is picked for you: git messages get `commit`, UI files (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) get `ui`, `.jsx` and `.tsx` files get both `code` and `ui` with one result for each, other source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line), other text gets `prose-en`, `prose-id`, `prose-zh` or `prose-ja` by language. Pass `--pack pr` for a PR body, because it has no git subject line, and `--lang` when you pipe source code on stdin. The full rule list is under [Rules](#rules).
-
-Code blocks, inline code, URLs, link targets and HTML comments are never checked, so a code sample that mentions `utilize` stays as it is. In source files the `code` pack reads comments, and a few rules read code for debug calls, empty `catch` blocks and emoji in printed text. Its autofix only deletes banner and end-marker comments and replaces dashes inside comments, so it never changes what the program does. In `.jsx` and `.tsx` files it fixes nothing and only reports, because the scanner does not read JSX text yet.
+- **Pack selection**: git messages get `commit`; UI files (`.css`, `.scss`, `.html`, `.vue`, `.svelte`, `.astro`) get `ui`; `.jsx` and `.tsx` get both `code` and `ui` with one result for each; other source files get `code` by extension (`.go`, `.rs`, `.php`, `.js`, `.ts`, `.sh`, `.tf` and their variants, or a shell `#!` line); other text gets `prose-en`, `prose-id`, `prose-zh`, or `prose-ja` by language. Pass `--pack pr` for a PR body (no git subject line) and `--lang` when piping source code on stdin. See [Rules](#rules) for the full list.
+- **What stays untouched**: code blocks, inline code, URLs, link targets, and HTML comments are never checked, so a code sample mentioning `utilize` stays as it is. In source files, `code` reads comments plus a few code-level checks (debug calls, empty `catch` blocks, emoji in printed text). Its autofix only removes banner/end-marker comments and replaces dashes inside comments, so program behavior never changes. In `.jsx` and `.tsx` files it reports only and fixes nothing, because the scanner does not read JSX text yet.
 
 ## Commands
 
@@ -168,7 +169,7 @@ jobs:
       - uses: fajarhide/killslop-anything@v0
 ```
 
-| input | default | meaning |
+| Input | Default | Meaning |
 | --- | --- | --- |
 | `pr-body` | `true` | Check the PR body with the `pr` pack. Skipped when the PR author is a bot. |
 | `files` | `changed` | `changed` checks the lines the PR adds; `none` skips files. |
